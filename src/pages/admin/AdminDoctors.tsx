@@ -200,9 +200,24 @@ export default function AdminDoctors() {
     updateDoctor(doc.id, { isAvailable: !(doc.isAvailable ?? true) });
   }
 
-  function handleDelete(id: string) {
-    deleteDoctor(id);
-    toast.success("Doctor deleted");
+  // Basic hospitals have no hospital-admin login, so only the console can delete their doctors.
+  // Premium hospitals manage their own doctors from their own admin login.
+  function isBasicHospital(hospitalId: string) {
+    return (hospitals.find((h) => h.id === hospitalId)?.plan ?? "premium") === "basic";
+  }
+
+  async function handleDelete(id: string) {
+    const doc = doctors.find((d) => d.id === id);
+    if (!doc || !isBasicHospital(doc.hospitalId)) {
+      toast.error("Premium hospital doctors are managed from the hospital's own admin login");
+      return;
+    }
+    try {
+      await deleteDoctor(id);
+      toast.success("Doctor deleted");
+    } catch (err: any) {
+      toast.error(err.message || "Failed to delete doctor");
+    }
   }
 
   return (
@@ -393,6 +408,7 @@ export default function AdminDoctors() {
                     >
                       <Edit2 className="w-4 h-4" />
                     </Button>
+                    {isBasicHospital(doctor.hospitalId) ? (
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button
@@ -427,6 +443,13 @@ export default function AdminDoctors() {
                         </AlertDialogFooter>
                       </AlertDialogContent>
                     </AlertDialog>
+                    ) : (
+                      <span
+                        className="inline-block w-9 h-8 shrink-0"
+                        title="Premium hospital: doctors are managed from the hospital's own admin login"
+                        aria-hidden="true"
+                      />
+                    )}
                   </div>
                 </TableCell>
               </TableRow>

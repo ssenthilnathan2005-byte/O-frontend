@@ -32,7 +32,7 @@ function resolvePhotoUrl(url: string | null | undefined): string | null {
 type EditHospitalForm = { name: string; area: string; address: string; phone: string; };
 
 export default function AdminHospitals() {
-  const { hospitals, doctors, addHospital, deleteHospital, updateHospitalPhoto, updateHospital } = useStore();
+  const { hospitals, doctors, addHospital, deleteHospital, deleteDoctor, updateHospitalPhoto, updateHospital } = useStore();
   const [selectedArea, setSelectedArea] = useState<string | null>(null);
   const [addOpen, setAddOpen]             = useState(false);
   const [photoDialogId, setPhotoDialogId] = useState<string | null>(null);
@@ -123,18 +123,25 @@ export default function AdminHospitals() {
 
   // ── Delete hospital ─────────────────────────────────────────────────────────
   async function handleDelete(id: string) {
+    const hospital = hospitals.find(h => h.id === id);
+    const isBasic = (hospital?.plan ?? "premium") === "basic";
+    const hospitalDoctors = doctors.filter(d => d.hospitalId === id);
+    // Premium: doctors are managed from the hospital's own admin login.
+    if (!isBasic && hospitalDoctors.length > 0) {
+      toast.error("This is a Premium hospital. Its doctors are managed from its own admin login: remove them there first, or switch the plan to Basic.");
+      return;
+    }
     try {
-      const ok = await deleteHospital(id, doctors);
-      if (!ok) {
-        const hasDoctors = doctors.some(d => d.hospitalId === id);
-        toast.error(
-          hasDoctors
-            ? "Cannot delete: this hospital has assigned doctors. Remove them first."
-            : "Failed to delete hospital. Please try again."
-        );
-      } else {
-        toast.success("Hospital deleted successfully");
+      // Basic: remove the doctors first, then the hospital.
+      if (isBasic) {
+        for (const d of hospitalDoctors) await deleteDoctor(d.id);
       }
+      await deleteHospital(id, doctors);
+      toast.success(
+        isBasic && hospitalDoctors.length > 0
+          ? `Hospital and its ${hospitalDoctors.length} doctor(s) deleted`
+          : "Hospital deleted successfully"
+      );
     } catch (err: any) {
       toast.error(err.message || "Failed to delete hospital. Please try again.");
     }
@@ -430,7 +437,11 @@ export default function AdminHospitals() {
                         <AlertDialogHeader>
                           <AlertDialogTitle>Delete Hospital</AlertDialogTitle>
                           <AlertDialogDescription>
-                            Are you sure you want to delete <strong>{hospital.name}</strong>? This action cannot be undone.
+                            Are you sure you want to delete <strong>{hospital.name}</strong>?
+                            {(hospital.plan ?? "premium") === "basic" && getDoctorCount(hospital.id) > 0
+                              ? ` This will also delete its ${getDoctorCount(hospital.id)} doctor(s) and their bookings.`
+                              : ""}{" "}
+                            This action cannot be undone.
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
