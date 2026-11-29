@@ -14,16 +14,18 @@ import {
   Pill,
   UserCog,
   Users,
+  KeyRound,
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { enquiries } from "../../api";
+import { enquiries, accessRequests } from "../../api";
 import { useStore } from "../../context/StoreContext";
 import { useRouter } from "../../router/RouterContext";
 import AdminBookings from "./AdminBookings";
 import AdminAmbulance from "./AdminAmbulance";
 import AdminDashboard from "./AdminDashboard";
 import AdminEnquiries from "./AdminEnquiries";
+import AdminAccessRequests from "./AdminAccessRequests";
 import AdminDoctors from "./AdminDoctors";
 import AdminHospitals from "./AdminHospitals";
 import AdminLabs from "./AdminLabs";
@@ -44,6 +46,7 @@ const NAV_ITEMS = [
   { path: "/super-admin/ambulance", label: "Ambulance", icon: Ambulance },
   { path: "/super-admin/labs", label: "Labs", icon: FlaskConical },
   { path: "/super-admin/enquiries", label: "Enquiries", icon: Inbox },
+  { path: "/super-admin/access-requests", label: "Access Requests", icon: KeyRound },
 ] as const;
 
 export default function AdminPanel() {
@@ -61,10 +64,21 @@ export default function AdminPanel() {
     const id = window.setInterval(poll, 60000);
     return () => { alive = false; window.clearInterval(id); };
   }, []);
-  const badge = (path: string) =>
-    path === "/super-admin/enquiries" && newEnq > 0 ? (
-      <span className="ml-auto rounded-full bg-teal-400 px-2 py-0.5 text-[10px] font-bold text-gray-900">{newEnq}</span>
+  const [newAr, setNewAr] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    const poll = () =>
+      accessRequests.list("new").then((r) => { if (alive) setNewAr(r?.counts?.new || 0); }).catch(() => {});
+    poll();
+    const id = window.setInterval(poll, 60000);
+    return () => { alive = false; window.clearInterval(id); };
+  }, []);
+  const badge = (path: string) => {
+    const n = path === "/super-admin/enquiries" ? newEnq : path === "/super-admin/access-requests" ? newAr : 0;
+    return n > 0 ? (
+      <span className="ml-auto rounded-full bg-teal-400 px-2 py-0.5 text-[10px] font-bold text-gray-900">{n}</span>
     ) : null;
+  };
 
   function renderContent() {
     switch (route.path) {
@@ -88,6 +102,8 @@ export default function AdminPanel() {
         return <AdminLabs />;
       case "/super-admin/enquiries":
         return <AdminEnquiries />;
+      case "/super-admin/access-requests":
+        return <AdminAccessRequests />;
       default:
         return <AdminDashboard />;
     }

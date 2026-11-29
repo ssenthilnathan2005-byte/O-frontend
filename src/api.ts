@@ -738,6 +738,16 @@ export const enquiries = {
     patch<{ ok: boolean }>(`/enquiries/${encodeURIComponent(id)}`, b),
 };
 
+// -- Patient access requests (public help form -> admin Access Requests inbox)
+export const accessRequests = {
+  submit: (b: { name: string; contact: string; uhid?: string; message?: string; website?: string }) =>
+    post<{ ok: boolean }>("/access-requests", b),
+  list: (status?: string) =>
+    get<any>("/access-requests" + (status ? `?status=${encodeURIComponent(status)}` : "")),
+  update: (id: string, b: { status?: string; notes?: string }) =>
+    patch<{ ok: boolean }>(`/access-requests/${encodeURIComponent(id)}`, b),
+};
+
 // -- Patient password (Google users set one; others change it)
 export const setPatientPassword = (newPassword: string) =>
   post<{ success: boolean }>("/auth/patient/set-password", { newPassword });

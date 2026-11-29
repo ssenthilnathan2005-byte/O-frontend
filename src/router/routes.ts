@@ -136,6 +136,7 @@ export const SUPER_ADMIN_PATHS = [
   "/super-admin/lab-bookings",
   "/super-admin/billing",
   "/super-admin/enquiries",
+  "/super-admin/access-requests",
 ] as const;
 
 type HospitalAdminPath = (typeof HOSPITAL_ADMIN_PATHS)[number];

@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Activity, KeyRound, Loader2, Lock, Mail, Phone, User } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { auth, patients, forgotPassword, resetPasswordByToken, recoverWithCode } from "../api";
+import { auth, patients, forgotPassword, resetPasswordByToken, recoverWithCode, accessRequests } from "../api";
 import { useStore } from "../context/StoreContext";
 import { useRouter } from "../router/RouterContext";
 
@@ -43,6 +43,7 @@ type Screen =
   | "patient-form"
   | "forgot-email"
   | "recover-code"
+  | "access-request"
   | "forgot-link-sent"
   | "forgot-new-password"
   | "uhid-start"
@@ -97,6 +98,12 @@ export default function LoginPage({
   const [recCode, setRecCode] = useState("");
   const [recPw, setRecPw] = useState("");
   const [recPw2, setRecPw2] = useState("");
+  const [arName, setArName] = useState("");
+  const [arContact, setArContact] = useState("");
+  const [arUhid, setArUhid] = useState("");
+  const [arMsg, setArMsg] = useState("");
+  const [arWebsite, setArWebsite] = useState("");
+  const [arSent, setArSent] = useState(false);
   const [resetToken, setResetToken] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -375,6 +382,29 @@ export default function LoginPage({
       setScreen("forgot-link-sent");
     } catch (err: any) {
       toast.error(err.message || "Failed to send reset email");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleAccessRequest(e: React.FormEvent) {
+    e.preventDefault();
+    const n = arName.trim();
+    const c = arContact.replace(/\D/g, "");
+    if (!n) { toast.error("Please enter your name"); return; }
+    if (!/^[6-9]\d{9}$/.test(c)) { toast.error("Enter a valid 10-digit mobile number"); return; }
+    setLoading(true);
+    try {
+      await accessRequests.submit({
+        name: n,
+        contact: c,
+        uhid: arUhid.trim() || undefined,
+        message: arMsg.trim() || undefined,
+        website: arWebsite || undefined,
+      });
+      setArSent(true);
+    } catch (err: any) {
+      toast.error(err.message || "Could not send your request");
     } finally {
       setLoading(false);
     }
@@ -728,6 +758,78 @@ export default function LoginPage({
     );
   }
 
+  // -- Ask support for help (patient has no code yet)
+  if (screen === "access-request") {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+        <div className="w-full max-w-sm bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+          {arSent ? (
+            <div className="text-center space-y-4">
+              <div className="w-14 h-14 bg-teal-100 rounded-full flex items-center justify-center mx-auto">
+                <Phone className="w-7 h-7 text-teal-600" />
+              </div>
+              <h2 className="text-xl font-bold text-gray-900">Request received</h2>
+              <p className="text-sm text-gray-500">Doctor Booked support will review your request and contact you. Please keep your phone nearby.</p>
+              <Button
+                type="button"
+                className="w-full bg-teal-500 hover:bg-teal-600 rounded-full h-11"
+                onClick={() => { setArSent(false); setArName(""); setArContact(""); setArUhid(""); setArMsg(""); setScreen("patient-form"); }}
+              >
+                Back to Login
+              </Button>
+            </div>
+          ) : (
+            <>
+              <div className="text-center mb-6">
+                <div className="w-14 h-14 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Phone className="w-7 h-7 text-teal-600" />
+                </div>
+                <h2 className="text-xl font-bold text-gray-900">Ask support for help</h2>
+                <p className="text-sm text-gray-500 mt-2">Tell us who you are and how to reach you. Support will verify you before giving access.</p>
+              </div>
+              <form onSubmit={handleAccessRequest} className="space-y-4">
+                <div className="space-y-1.5">
+                  <Label>Full Name</Label>
+                  <Input placeholder="Your full name" maxLength={80} value={arName} onChange={e => setArName(e.target.value)} autoFocus />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Mobile number to reach you</Label>
+                  <Input
+                    type="tel"
+                    inputMode="numeric"
+                    placeholder="10-digit mobile number"
+                    maxLength={10}
+                    value={arContact}
+                    onChange={e => setArContact(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>UHID (if you remember it)</Label>
+                  <Input
+                    className="uppercase tracking-widest"
+                    placeholder="e.g. DB09"
+                    maxLength={12}
+                    value={arUhid}
+                    onChange={e => setArUhid(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Message (optional)</Label>
+                  <Input placeholder="e.g. I changed my phone and cannot log in" maxLength={300} value={arMsg} onChange={e => setArMsg(e.target.value)} />
+                </div>
+                <input type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" value={arWebsite} onChange={e => setArWebsite(e.target.value)} />
+                <Button type="submit" className="w-full bg-teal-500 hover:bg-teal-600 rounded-full h-11" disabled={loading}>
+                  {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Sending...</> : "Send Request"}
+                </Button>
+                <button type="button" className="w-full text-xs text-gray-400 hover:text-gray-600 text-center" onClick={() => setScreen("recover-code")}>Back</button>
+              </form>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   // -- Recover with a one-time code from support
   if (screen === "recover-code") {
     return (
@@ -774,6 +876,7 @@ export default function LoginPage({
             <Button type="submit" className="w-full bg-teal-500 hover:bg-teal-600 rounded-full h-11" disabled={loading}>
               {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Updating...</> : "Update Password"}
             </Button>
+            <button type="button" className="w-full text-xs text-teal-600 hover:underline text-center" onClick={() => setScreen("access-request")}>Cannot get a code? Ask support for help</button>
             <button type="button" className="w-full text-xs text-gray-400 hover:text-gray-600 text-center" onClick={() => setScreen("forgot-email")}>Back</button>
           </form>
         </div>
