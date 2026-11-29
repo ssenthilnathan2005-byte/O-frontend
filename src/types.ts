@@ -152,6 +152,7 @@ export interface PatientRecord {
   id: string;
   name: string;
   email?: string;
+  uhid?: string;
   createdAt: string;
 }
 

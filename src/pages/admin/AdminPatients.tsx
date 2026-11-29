@@ -15,7 +15,7 @@ const API = (import.meta.env.VITE_API_URL ?? "").replace(/\/api$/, "");
 const NO_BOOKINGS = "__none__";
 
 interface Row {
-  patient: { id: string; name: string; email?: string; createdAt: string };
+  patient: { id: string; name: string; email?: string; uhid?: string; createdAt: string };
   bookingsHere: number;
   doctors: string[];
 }
@@ -175,6 +175,7 @@ export default function AdminPatients() {
                 />
               </TableHead>
               <TableHead>#</TableHead>
+              <TableHead>UHID</TableHead>
               <TableHead>Name</TableHead>
               <TableHead>Email</TableHead>
               <TableHead>Joined</TableHead>
@@ -196,6 +197,9 @@ export default function AdminPatients() {
                   />
                 </TableCell>
                 <TableCell className="text-muted-foreground">{idx + 1}</TableCell>
+                <TableCell>
+                  <span className="font-mono text-xs bg-muted px-2 py-0.5 rounded">{r.patient.uhid || ""}</span>
+                </TableCell>
                 <TableCell className="font-medium">{r.patient.name}</TableCell>
                 <TableCell className="text-muted-foreground">{r.patient.email ?? "—"}</TableCell>
                 <TableCell className="text-muted-foreground text-sm">

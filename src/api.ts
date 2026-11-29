@@ -517,7 +517,7 @@ export interface SessionTokenState {
 export interface PrioritySlotState {
   label: string; status: "waiting" | "ongoing" | "completed"; patientName?: string; familyMemberId?: string;
 }
-export interface PatientRecord { id: string; name: string; email?: string; createdAt: string; }
+export interface PatientRecord { id: string; name: string; email?: string; uhid?: string; createdAt: string; }
 export type AppUser =
   | { id: string; email: string; name: string; role: "patient" }
   | { id: string; code: string; doctorId: string; role: "doctor" }
