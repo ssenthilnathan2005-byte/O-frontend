@@ -132,7 +132,7 @@ type Rev = {
   byPayment: { cash: number; upi: number; insurance: number }; daily: { date: string; revenue: number }[];
 };
 type HsnInfo = { status: "ok" | "ambiguous" | "unknown" | "invalid" | "missing"; hsn: string; rate: number | null; hint: number | null; source: string | null; effectiveFrom: string | null; note: string | null; message: string };
-type GstHist = { oldRate: number | null; newRate: number | null; source: string; reason: string | null; role: string | null; at: string };
+type GstHist = { oldRate: number | null; newRate: number | null; source: string; reason: string | null; role: string | null; changedBy?: string | null; at: string };
 
 // GST % and HSN code fields that work together: the HSN code identifies the GST rate and fills it in.
 // Unclear or invalid HSN codes are never guessed: a warning asks for manual verification. A change away from the standard rate needs a reason (audited on the server).
@@ -168,23 +168,24 @@ function GstByHsn({ hsn, gst, reason, original, itemId, onChange }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [info]);
   const ok = !!info && info.status === "ok" && info.rate !== null;
+  const nice = (d: string | null) => (d ? new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "");
   const g = gst.trim();
   const differs = ok && g !== "" && Number(g) !== info!.rate;
   const needsReason = differs && g !== original.trim();
   return (
     <>
-      <Fld label="GST %" type="number" value={gst} onChange={v => onChange({ gst: v })} />
       <Fld label="HSN code (4-8 digits)" type="text" value={hsn} onChange={v => onChange({ hsn: v })} />
+      <Fld label="GST %" type="number" value={gst} onChange={v => onChange({ gst: v })} />
       <div className="col-span-2 space-y-1.5 -mt-1">
         {!digits && <p className="text-xs text-gray-400">Enter the HSN code and the GST % is filled in automatically.</p>}
-        {ok && !differs && <p className="text-xs text-emerald-700">Standard GST for HSN {info!.hsn} is {info!.rate}% (from {info!.effectiveFrom}). {info!.source}</p>}
+        {ok && !differs && <p className="text-xs text-emerald-700">Standard GST for HSN {info!.hsn} is {info!.rate}% (from {nice(info!.effectiveFrom)}). {info!.source}</p>}
         {ok && differs && (
           <p className="text-xs text-amber-700">Standard GST for HSN {info!.hsn} is {info!.rate}%, but {g}% is entered.{" "}
             <button type="button" className="underline" onClick={() => { autoRef.current = String(info!.rate); onChange({ gst: String(info!.rate), reason: "" }); }}>Use {info!.rate}%</button></p>
         )}
         {ok && info!.note && <p className="text-[11px] text-gray-500">{info!.note}</p>}
         {!!info && !ok && info.status !== "missing" && (
-          <p className="text-xs text-amber-700">{info.message} {info.hint != null ? "(General rate then: " + info.hint + "%.) " : ""}Please verify and enter the GST % manually.</p>
+          <p className="text-xs text-amber-700">{info.message} {info.hint != null ? "(General rate then: " + info.hint + "%.)" : ""}</p>
         )}
         {failed && <p className="text-xs text-gray-500">Could not check the HSN rule right now. Enter the GST % manually.</p>}
         {needsReason && <Fld label="Reason for changing GST (required, kept in the audit log)" placeholder="e.g. notified life-saving drug, Nil rated" value={reason} onChange={v => onChange({ reason: v })} />}
@@ -197,7 +198,7 @@ function GstByHsn({ hsn, gst, reason, original, itemId, onChange }: {
             {hist && (hist.length === 0
               ? <p className="text-xs text-gray-500 mt-1">No GST changes recorded yet.</p>
               : <ul className="text-xs text-gray-600 space-y-0.5 mt-1">{hist.map((h, i) => (
-                  <li key={i}>{new Date(h.at).toLocaleDateString("en-IN")}: {h.oldRate == null ? "not set" : h.oldRate + "%"} to {h.newRate}% ({h.source}{h.role ? ", " + h.role : ""}){h.reason ? " - " + h.reason : ""}</li>
+                  <li key={i}>{new Date(h.at).toLocaleDateString("en-IN")} by {h.changedBy || h.role || "staff"}: {h.oldRate == null ? "not set" : h.oldRate + "%"} to {h.newRate}% ({h.source}){h.reason ? " - " + h.reason : ""}</li>
                 ))}</ul>)}
           </div>
         )}
@@ -206,9 +207,9 @@ function GstByHsn({ hsn, gst, reason, original, itemId, onChange }: {
   );
 }
 
-type GstRow = { id: string; name: string; brandName: string | null; hsn: string | null; status: HsnInfo["status"]; suggestedRate: number | null; message: string; note: string | null; currentRate?: number };
+type GstRow = { id: string; name: string; brandName: string | null; hsn: string | null; status: HsnInfo["status"]; suggestedRate: number | null; message: string; note: string | null; currentRate?: number; setManually?: boolean; lastReason?: string | null };
 type GstReview = { counts: { total: number; withRate: number; missing: number; missingFixable: number; missingManual: number; different: number }; missing: GstRow[]; different: GstRow[] };
-function GstReviewModal({ onClose }: { onClose: () => void }) {
+function GstReviewModal({ onClose, onEdit }: { onClose: () => void; onEdit: (id: string) => void }) {
   const [d, setD] = useState<GstReview | null>(null);
   const [err, setErr] = useState("");
   const [tab, setTab] = useState<"missing" | "different">("missing");
@@ -220,7 +221,7 @@ function GstReviewModal({ onClose }: { onClose: () => void }) {
       const r = await pm<GstReview>("/gst/review");
       setD(r); setErr("");
       const s: Record<string, boolean> = {};
-      r.missing.concat(r.different).forEach(x => { if (x.status === "ok") s[x.id] = true; });
+      r.missing.forEach(x => { if (x.status === "ok") s[x.id] = true; }); // "differs" rows are never pre-ticked: the saved rate may be deliberate
       setSel(s);
     } catch (e: any) { setErr(e.message); }
   }, []);
@@ -262,13 +263,13 @@ function GstReviewModal({ onClose }: { onClose: () => void }) {
                   <button key={k} type="button" onClick={() => setTab(k)} className={"px-3 py-1.5 rounded-full text-sm border " + (tab === k ? "bg-teal-600 text-white border-teal-600" : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50")}>{l}</button>
                 ))}
               </div>
-              {tab === "different" && <p className="text-xs text-gray-500">These have a saved GST % that is not the current rule for their HSN. Some may be correct (for example a notified life-saving drug at 0%), so check before applying.</p>}
+              {tab === "different" && <p className="text-xs text-gray-500">These have a saved GST % that is not the current rule for their HSN. Some may be correct on purpose (for example a notified life-saving drug at 0%), so nothing is ticked for you. Tick only the ones that are wrong.</p>}
               <div className="overflow-x-auto rounded-lg border border-gray-100">
                 <table className="w-full">
                   <thead className="bg-gray-50"><tr>
                     <th className={TH}><input type="checkbox" aria-label="Select all" checked={fixable.length > 0 && chosen.length === fixable.length}
                       onChange={e => { const s = { ...sel }; fixable.forEach(x => { s[x.id] = e.target.checked; }); setSel(s); }} /></th>
-                    {["Medicine", "HSN", tab === "different" ? "Saved GST" : "Current", "GST rule"].map(h => <th key={h} className={TH}>{h}</th>)}
+                    {["Medicine", "HSN", tab === "different" ? "Saved GST" : "Current", "GST rule", ""].map((h, i) => <th key={h + i} className={TH}>{h}</th>)}
                   </tr></thead>
                   <tbody>
                     {list.map(x => (
@@ -277,15 +278,19 @@ function GstReviewModal({ onClose }: { onClose: () => void }) {
                         <td className={TD + " font-medium min-w-[160px]"}>{x.name}{x.brandName ? <span className="block text-xs font-normal text-gray-400">{x.brandName}</span> : null}</td>
                         <td className={TD}>{x.hsn || <span className="text-gray-400">-</span>}</td>
                         <td className={TD}>{tab === "different" ? (x.currentRate ?? "-") + "%" : <span className="text-red-600 text-xs">missing</span>}</td>
-                        <td className={TD + " text-xs " + (x.status === "ok" ? "text-emerald-700" : "text-amber-700") + " min-w-[220px]"}>{statusText(x)}</td>
+                        <td className={TD + " text-xs " + (x.status === "ok" ? "text-emerald-700" : "text-amber-700") + " min-w-[220px]"}>
+                          {statusText(x)}
+                          {x.setManually && <span className="block text-gray-500">Set by hand{x.lastReason ? ": " + x.lastReason : ""}</span>}
+                        </td>
+                        <td className={TD}><button type="button" className="text-xs text-teal-700 underline whitespace-nowrap" onClick={() => onEdit(x.id)}>Edit</button></td>
                       </tr>
                     ))}
-                    {list.length === 0 && <tr><td colSpan={5} className="px-3 py-8 text-center text-sm text-gray-400">{tab === "missing" ? "No medicines are missing a GST %" : "Every saved GST % matches its HSN rule"}</td></tr>}
+                    {list.length === 0 && <tr><td colSpan={6} className="px-3 py-8 text-center text-sm text-gray-400">{tab === "missing" ? "No medicines are missing a GST %" : "Every saved GST % matches its HSN rule"}</td></tr>}
                   </tbody>
                 </table>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <p className="text-xs text-gray-500">Rows without a tick need the HSN code or GST % entered manually in Edit.</p>
+                <p className="text-xs text-gray-500">Use Edit on any row to set its HSN code or GST % by hand.</p>
                 <button type="button" disabled={busy || chosen.length === 0} onClick={apply} className="px-3 py-2 rounded-md bg-teal-600 text-white text-sm disabled:opacity-50">{busy ? "Applying..." : "Apply rule to " + chosen.length + " selected"}</button>
               </div>
             </>
@@ -312,6 +317,8 @@ function MarginDetailsModal({ from, to, onClose }: { from: string; to: string; o
   const [d, setD] = useState<MarginDetails | null>(null);
   const [err, setErr] = useState("");
   const [tab, setTab] = useState<"med" | "rx">("med");
+  const [allCols, setAllCols] = useState(false);
+  const [busy, setBusy] = useState(false);
   const load = useCallback(async () => {
     try { setD(await pm<MarginDetails>("/revenue/margin-details?from=" + from + "&to=" + to)); setErr(""); }
     catch (e: any) { setErr(e.message); }
@@ -323,6 +330,14 @@ function MarginDetailsModal({ from, to, onClose }: { from: string; to: string; o
     return () => window.removeEventListener("pharmacy-updated", h);
   }, [load]);
   const sm = d?.summary;
+  async function zeroOther() {
+    if (!sm) return;
+    if (!window.confirm("Set 'other direct cost' to \u20B90 for the " + sm.otherCostMissingMedicines + " medicine(s) that have none entered?\n\nMedicines that already have an amount are not changed. You can still enter real amounts later in Inventory, Edit.")) return;
+    setBusy(true);
+    try { await pm("/inventory/other-cost-default", { method: "POST", body: JSON.stringify({}) }); window.dispatchEvent(new Event("pharmacy-updated")); await load(); }
+    catch (e: any) { setErr(e.message); }
+    setBusy(false);
+  }
   const neg = !!sm && sm.netMargin < 0;
   const word = sm && sm.marginKind === "gross" ? "Gross margin" : "Net margin";
   const pct = (v: number | null) => (v === null ? "N/A" : (Math.round(v * 10) / 10) + "%");
@@ -359,28 +374,39 @@ function MarginDetailsModal({ from, to, onClose }: { from: string; to: string; o
                 <p><b>Profit</b> = revenue{d.gstRegistered ? " excluding GST" : ""} − purchase cost{d.gstRegistered ? " excluding GST" : ""} − other direct costs. <b>{word} %</b> = profit ÷ revenue × 100 (markup % = profit ÷ cost, shown per medicine).</p>
                 {d.gstRegistered
                   ? <p>GST collected from customers belongs to the government, so it is taken out of revenue. GST paid to suppliers is recoverable, so it is taken out of purchase prices that include GST. Neither is counted twice.</p>
-                  : <p>This pharmacy is not set up as GST-registered, so GST is not taken out of revenue and GST paid on purchases is counted as cost.</p>}
+                  : <p>This pharmacy is not set up as GST-registered, so GST is not taken out of revenue and GST paid on purchases is counted as cost. If it is registered, set the GST type on the GST Invoice page.</p>}
                 <p>Purchase discounts saved in Inventory are already deducted from cost. Selling discounts are already in the billed amount.</p>
               </div>
-              {(neg || sm.lossMedicines > 0 || sm.missingCostPrice > 0 || sm.marginKind === "gross" || sm.gstMissingMedicines > 0) && (
-                <div className={"rounded-lg border px-3 py-2.5 text-sm space-y-1 " + (neg ? "border-red-200 bg-red-50 text-red-800" : "border-amber-200 bg-amber-50 text-amber-800")}>
-                  {neg && <p>The margin is negative because the cost of the medicines sold ({inr(sm.costOfGoods + sm.otherCosts)}) is more than the revenue ({inr(sm.revenueExGst)}).</p>}
+              {(neg || sm.lossMedicines > 0) && (
+                <div className="rounded-lg border border-red-200 bg-red-50 text-red-800 px-3 py-2.5 text-sm space-y-1">
+                  {neg && <p>The margin is negative: the cost of the medicines sold ({inr(sm.costOfGoods + sm.otherCosts)}) is more than the revenue ({inr(sm.revenueExGst)}).</p>}
                   {sm.lossMedicines > 0 && <p>{sm.lossMedicines} medicine{sm.lossMedicines === 1 ? " was" : "s were"} sold below cost. They are listed first below. Check the selling price entered at billing, or the purchase price saved in Inventory.</p>}
-                  {sm.missingCostPrice > 0 && <p>{sm.missingCostPrice} medicine{sm.missingCostPrice === 1 ? " has" : "s have"} no purchase price saved, so cost is counted as {"\u20B9"}0 and the real margin is lower than shown.</p>}
-                  {sm.marginKind === "gross" && <p>This is a gross margin, not a net margin: other direct costs (packing, handling and similar) are not entered for {sm.otherCostMissingMedicines} medicine{sm.otherCostMissingMedicines === 1 ? "" : "s"}. Add them in Inventory, Edit, to get the net margin. Enter 0 where there are none.</p>}
-                  {sm.gstMissingMedicines > 0 && <p>GST % is missing for {sm.gstMissingMedicines} medicine{sm.gstMissingMedicines === 1 ? "" : "s"}, so their GST could not be taken out of revenue. Set the GST % in Inventory for an exact figure.</p>}
+                </div>
+              )}
+              {(sm.missingCostPrice > 0 || sm.marginKind === "gross" || sm.gstMissingMedicines > 0) && (
+                <div className="rounded-lg border border-amber-200 bg-amber-50 text-amber-900 px-3 py-2.5 text-sm space-y-1.5">
+                  <p className="text-xs font-medium uppercase tracking-wide text-amber-700">To make this more accurate</p>
+                  {sm.missingCostPrice > 0 && <p>{sm.missingCostPrice} medicine{sm.missingCostPrice === 1 ? " has" : "s have"} no purchase price saved, so its cost is counted as {"\u20B9"}0 and the real margin is lower than shown.</p>}
+                  {sm.gstMissingMedicines > 0 && <p>GST % is missing for {sm.gstMissingMedicines} medicine{sm.gstMissingMedicines === 1 ? "" : "s"}, so their GST could not be taken out of revenue. Use <b>GST check</b> in Inventory to fill it in.</p>}
+                  {sm.marginKind === "gross" && (
+                    <div className="space-y-1">
+                      <p>This is a <b>gross margin</b>: other direct costs (packing, handling and similar) are not entered for {sm.otherCostMissingMedicines} medicine{sm.otherCostMissingMedicines === 1 ? "" : "s"}. If you do not track such costs, you can set them to {"\u20B9"}0 in one step and this becomes a net margin.</p>
+                      <button type="button" disabled={busy} onClick={zeroOther} className="px-3 py-1.5 rounded-md border border-amber-300 bg-white text-amber-900 text-sm hover:bg-amber-100 disabled:opacity-50">{busy ? "Saving..." : "I have no other direct costs: set to \u20B90"}</button>
+                    </div>
+                  )}
                 </div>
               )}
               <div className="flex gap-2">
                 {([["med", "By medicine"], ["rx", "By prescription"]] as const).map(([k, l]) => (
                   <button key={k} type="button" onClick={() => setTab(k)} className={"px-3 py-1.5 rounded-full text-sm border " + (tab === k ? "bg-teal-600 text-white border-teal-600" : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50")}>{l}</button>
                 ))}
+                {tab === "med" && <button type="button" onClick={() => setAllCols(v => !v)} className="ml-auto text-xs text-teal-700 underline">{allCols ? "Show fewer columns" : "Show all columns (GST, other cost, markup)"}</button>}
               </div>
               {tab === "med" ? (
                 <div className="overflow-x-auto rounded-lg border border-gray-100">
                   <table className="w-full">
                     <thead className="bg-gray-50"><tr>
-                      {["Medicine", "Tablets sold", d.gstRegistered ? "Billed (incl. GST)" : "Billed", ...(d.gstRegistered ? ["GST"] : []), d.gstRegistered ? "Revenue excl. GST" : "Revenue", "Purchase cost", "Other cost", "Margin", "Margin %", "Markup %", "Note"].map(h => <th key={h} className={TH}>{h}</th>)}
+                      {["Medicine", "Tablets sold", d.gstRegistered ? "Billed (incl. GST)" : "Billed", ...(d.gstRegistered && allCols ? ["GST"] : []), d.gstRegistered ? "Revenue excl. GST" : "Revenue", "Purchase cost", ...(allCols ? ["Other cost"] : []), "Margin", "Margin %", ...(allCols ? ["Markup %"] : []), "Note"].map(h => <th key={h} className={TH}>{h}</th>)}
                     </tr></thead>
                     <tbody>
                       {d.medicines.map((m, i) => (
@@ -388,13 +414,13 @@ function MarginDetailsModal({ from, to, onClose }: { from: string; to: string; o
                           <td className={TD + " font-medium min-w-[160px]"}>{m.name}</td>
                           <td className={TD}>{m.tablets}</td>
                           <td className={TD}>{inr(m.billed)}</td>
-                          {d.gstRegistered && <td className={TD}>{m.gstMissing ? <span className="text-amber-700" title="GST % missing">?</span> : inr(m.gst)}</td>}
+                          {d.gstRegistered && allCols && <td className={TD}>{m.gstMissing ? <span className="text-amber-700" title="GST % missing">?</span> : inr(m.gst)}</td>}
                           <td className={TD}>{inr(m.revenue)}</td>
                           <td className={TD}>{inr(m.cost)}</td>
-                          <td className={TD}>{m.kind === "net" ? inr(m.otherCost) : <span className="text-gray-400" title="Not entered">-</span>}</td>
+                          {allCols && <td className={TD}>{m.kind === "net" ? inr(m.otherCost) : <span className="text-gray-400" title="Not entered">-</span>}</td>}
                           <td className={TD + " font-semibold " + (m.margin < 0 ? "text-red-600" : "text-emerald-700")}>{inr(m.margin)}{m.kind === "gross" && <span className="block text-[10px] font-normal text-gray-400">gross</span>}</td>
                           <td className={TD}>{pct(m.marginPct)}</td>
-                          <td className={TD}>{pct(m.markupPct)}</td>
+                          {allCols && <td className={TD}>{pct(m.markupPct)}</td>}
                           <td className={TD + " " + note + (m.issue === "below_cost" ? "text-red-600" : "text-amber-700")}>
                             {m.issue ? ISSUE_TEXT[m.issue] : ""}
                             {m.issue === "below_cost" && m.soldPerTablet !== null && m.costPerTablet !== null ? " (" + rs(m.soldPerTablet) + " per tablet, cost " + rs(m.costPerTablet) + ")" : ""}
@@ -457,8 +483,8 @@ export function PharmRevenue() {
       {d && (
         <>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <Stat label="Gross revenue" value={inr(d.grossRevenue)} sub={d.prescriptions + " prescriptions"} color="text-teal-700" />
-            <Stat label="Cost of goods" value={inr(d.costOfGoods)} sub={d.costOfGoods === 0 ? "Add purchase prices in Inventory" : undefined} />
+            <Stat label="Gross revenue" value={inr(d.grossRevenue)} sub={d.prescriptions + " prescriptions" + (d.gstRegistered && d.revenueExGst != null ? " \u00B7 " + inr(d.revenueExGst) + " excl. GST" : "")} color="text-teal-700" />
+            <Stat label="Cost of goods" value={inr(d.costOfGoods)} sub={d.costOfGoods === 0 ? "Add purchase prices in Inventory" : (d.gstRegistered ? "excl. recoverable GST" : undefined)} />
             <Stat label={d.marginKind === "gross" ? "Gross margin" : "Net margin"} value={inr(d.netMargin)} sub={(d.netMarginPct == null ? "N/A" : (Math.round(d.netMarginPct * 10) / 10) + "%") + (d.gstRegistered ? " of revenue excl. GST" : " of revenue")} color={d.netMargin < 0 ? "text-red-600" : "text-emerald-700"} onClick={() => setShowMargin(true)} hint="Click to see details" />
             <Stat label="Tablets sold" value={String(d.tabletsSold)} />
           </div>
@@ -714,6 +740,15 @@ export function PharmInventory({ readOnly = false, iconActions = false }: { read
     if (nf.otherDirectCost.trim() !== "" && !(Number(nf.otherDirectCost) >= 0)) { setNErr("Other direct cost must be 0 or more"); return; }
     if (nf.hsnCode.trim() !== "" && !/^[0-9]{4,8}$/.test(nf.hsnCode.replace(/[\s.]/g, ""))) { setNErr("HSN code must be 4 to 8 digits"); return; }
     if (opening > 0 && (!nf.batchNo.trim() || !nf.expiryDate)) { setNErr("Batch number and expiry date are required when adding opening stock"); return; }
+    if (nf.gstPercent.trim() !== "" && nf.hsnCode.trim() !== "" && !nf.gstReason.trim()) {
+      try {
+        const rl = await pm<HsnInfo>("/gst/lookup?hsn=" + encodeURIComponent(nf.hsnCode.replace(/[\s.]/g, "")));
+        if (rl.status === "ok" && rl.rate !== null && gst !== rl.rate) {
+          setNErr("GST " + gst + "% differs from the standard " + rl.rate + "% for this HSN. Enter the reason under the GST field, or use " + rl.rate + "%.");
+          return;
+        }
+      } catch { /* the server checks again */ }
+    }
     setSaving(true); setNErr("");
     let newId = "";
     try {
@@ -830,7 +865,7 @@ export function PharmInventory({ readOnly = false, iconActions = false }: { read
             </button>
           );
         })()}
-        {gstOpen && <GstReviewModal onClose={() => setGstOpen(false)} />}
+        {gstOpen && <GstReviewModal onClose={() => setGstOpen(false)} onEdit={id => { setGstOpen(false); const r = rows.find(z => z.id === id); if (r) openEdit(r); }} />}
         <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search medicine or brand"
           className="border border-gray-200 rounded-md text-sm px-3 py-2 bg-white w-64" />
         <select value={brandFlt} onChange={e => setBrandFlt(e.target.value)} className="border border-gray-200 rounded-md text-sm px-2 py-2 bg-white max-w-[12rem]" aria-label="Filter by brand">
@@ -847,7 +882,7 @@ export function PharmInventory({ readOnly = false, iconActions = false }: { read
       <div className="overflow-x-auto bg-white rounded-xl border border-gray-100">
         <table className="w-full">
           <thead className="bg-gray-50"><tr>
-            {["Medicine", "Brand name", "Category", "Available", "Batches / expiry", "Supplier", "Location", "Reorder level (packs)", "MRP / pack", "Margin / pack", "Status", ""].map(h => <th key={h} className={TH}>{h}</th>)}
+            {["Medicine", "Brand name", "Category", "Available", "Batches / expiry", "Supplier", "Location", "Reorder level (packs)", "MRP / pack", "Margin / pack", "Status", ""].map(h => <th key={h} title={h === "Margin / pack" ? "Margin on one pack sold at MRP, GST excluded" : undefined} className={TH + (h === "" ? " sticky right-0 z-10 bg-gray-50" : "")}>{h}</th>)}
           </tr></thead>
           <tbody>
             {shown.map(r => (
@@ -857,7 +892,7 @@ export function PharmInventory({ readOnly = false, iconActions = false }: { read
                 <td className={TD}>{r.medCategory || "-"}</td>
                 <td className={TD}>{fmtQty(r.quantity)} {unitWord(r, r.quantity)}{availText(r) && <span className="text-xs text-gray-400"> ({availText(r)})</span>}</td>
                 <td className={TD}>{r.batches && r.batches.length > 0 ? (<div className="space-y-0.5">{r.batches.map((b, i) => (<div key={i} className="text-xs whitespace-nowrap">{b.batchNo ? "Batch " + b.batchNo : "No batch recorded"} - {b.expiryDate || "no expiry"} - {fmtQty(b.tablets / (r.packSize || 1))} {unitWord(r, b.tablets / (r.packSize || 1))}</div>))}</div>) : (r.expiryDate || "-")}</td>
-                <td className={TD}>{r.supplier || "-"}</td>
+                <td className={TD + " max-w-[9rem]"}><span className="line-clamp-2" title={r.supplier || ""}>{r.supplier || "-"}</span></td>
                 <td className={TD}>{r.location || "-"}</td>
                 <td className={TD}>{r.reorderLevel}{r.packSize > 1 && <span className="text-xs text-gray-400"> ({Math.round(r.reorderLevel * r.packSize)} {packLabels(r.medCategory).us})</span>}</td>
                 <td className={TD}>{inr(r.sellingPrice)}{r.sellingPrice != null && r.packSize > 1 && <span className="text-xs text-gray-400"> ({rs(r.sellingPrice / r.packSize)}/{packLabels(r.medCategory).us})</span>}</td>
@@ -871,8 +906,8 @@ export function PharmInventory({ readOnly = false, iconActions = false }: { read
                   )}
                 </td>
                 <td className={TD}><span className={"px-2 py-0.5 rounded-full text-xs font-medium " + STATUS_UI[r.status][1]}>{STATUS_UI[r.status][0]}</span></td>
-                <td className={TD + " whitespace-nowrap"}>{!readOnly && (iconActions ? (
-                  <div className="flex flex-nowrap items-center gap-1.5">
+                <td className={TD + " whitespace-nowrap sticky right-0 z-10 bg-white shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.15)]"}>{!readOnly && (iconActions ? (
+                  <div className="flex flex-wrap items-center gap-1.5 w-[11rem]">
                     <button type="button" title="Stock In" onClick={() => openReceive(r)} className="px-2.5 py-1 rounded-md border text-xs font-medium text-center whitespace-nowrap transition-colors border-green-200 bg-green-50 text-green-700 hover:bg-green-100">Stock In</button>
                     <button type="button" title="Stock Out" onClick={() => { setSo(r); setSoQty(""); setSoReason(""); setSoErr(""); }} className="px-2.5 py-1 rounded-md border text-xs font-medium text-center whitespace-nowrap transition-colors border-orange-200 bg-orange-50 text-orange-700 hover:bg-orange-100">Stock Out</button>
                     <button type="button" title="History" onClick={() => openHistory(r)} className="px-2.5 py-1 rounded-md border text-xs font-medium text-center whitespace-nowrap transition-colors border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100">History</button>
@@ -945,12 +980,18 @@ export function PharmInventory({ readOnly = false, iconActions = false }: { read
               <ScheduleSelect value={nf.schedule} onChange={v => setNf(p => ({ ...p, schedule: v }))} />
               <GstByHsn hsn={nf.hsnCode} gst={nf.gstPercent} reason={nf.gstReason} original=""
                 onChange={c => setNf(p => ({ ...p, ...(c.hsn !== undefined ? { hsnCode: c.hsn } : {}), ...(c.gst !== undefined ? { gstPercent: c.gst } : {}), ...(c.reason !== undefined ? { gstReason: c.reason } : {}) }))} />
-              <Fld label="Purchase discount % (optional)" type="number" value={nf.purchaseDiscountPct} onChange={v => setNf(p => ({ ...p, purchaseDiscountPct: v }))} />
-              <Fld label={"Other direct cost per " + packLabels(nf.medCategory).s + " (\u20B9, optional)"} type="number" value={nf.otherDirectCost} onChange={v => setNf(p => ({ ...p, otherDirectCost: v }))} />
-              <label className="col-span-2 flex items-start gap-2 text-sm text-gray-600">
-                <input type="checkbox" className="mt-0.5" checked={nf.purchaseIncludesGst} onChange={e => setNf(p => ({ ...p, purchaseIncludesGst: e.target.checked }))} />
-                <span>Purchase price includes GST <span className="block text-xs text-gray-400">Tick when the invoice rate already has GST in it (most do). Used only to work out margin.</span></span>
-              </label>
+              <details className="col-span-2 rounded-lg border border-gray-200 px-3 py-2">
+                <summary className="cursor-pointer select-none text-sm font-medium text-gray-700">Margin settings (optional)</summary>
+                <p className="text-xs text-gray-400 mt-1">Only used to work out your margin. You can leave all of this empty.</p>
+                <div className="grid grid-cols-2 gap-3 mt-2">
+                  <Fld label="Purchase discount %" type="number" value={nf.purchaseDiscountPct} onChange={v => setNf(p => ({ ...p, purchaseDiscountPct: v }))} />
+                  <Fld label={"Other cost per " + packLabels(nf.medCategory).s + " (\u20B9)"} placeholder="packing, handling" type="number" value={nf.otherDirectCost} onChange={v => setNf(p => ({ ...p, otherDirectCost: v }))} />
+                  <label className="col-span-2 flex items-start gap-2 text-sm text-gray-600">
+                    <input type="checkbox" className="mt-0.5" checked={nf.purchaseIncludesGst} onChange={e => setNf(p => ({ ...p, purchaseIncludesGst: e.target.checked }))} />
+                    <span>Purchase price includes GST <span className="block text-xs text-gray-400">Tick when the invoice rate already has GST in it (most do).</span></span>
+                  </label>
+                </div>
+              </details>
             </div>
             <PackPreview cat={nf.medCategory} tps={nf.tabletsPerStrip} spb={nf.stripsPerBox} mrp={nf.mrpStrip} pbox={nf.purchaseBox} boxes={nf.boxes} strips={nf.strips} tablets={nf.tablets} />
             <p className="text-xs font-semibold text-gray-500 uppercase pt-1">Opening stock (optional, can be added later with Receive stock)</p>
@@ -990,12 +1031,18 @@ export function PharmInventory({ readOnly = false, iconActions = false }: { read
               <ScheduleSelect value={pf.schedule} onChange={v => setPf(p => ({ ...p, schedule: v }))} />
               <GstByHsn hsn={pf.hsnCode} gst={pf.gstPercent} reason={pf.gstReason} original={edit.gstPercent == null ? "" : String(edit.gstPercent)} itemId={edit.id}
                 onChange={c => setPf(p => ({ ...p, ...(c.hsn !== undefined ? { hsnCode: c.hsn } : {}), ...(c.gst !== undefined ? { gstPercent: c.gst } : {}), ...(c.reason !== undefined ? { gstReason: c.reason } : {}) }))} />
-              <Fld label="Purchase discount % (optional)" type="number" value={pf.purchaseDiscountPct} onChange={v => setPf(p => ({ ...p, purchaseDiscountPct: v }))} />
-              <Fld label={"Other direct cost per " + packLabels(f.medCategory).s + " (\u20B9, optional)"} type="number" value={pf.otherDirectCost} onChange={v => setPf(p => ({ ...p, otherDirectCost: v }))} />
-              <label className="col-span-2 flex items-start gap-2 text-sm text-gray-600">
-                <input type="checkbox" className="mt-0.5" checked={pf.purchaseIncludesGst} onChange={e => setPf(p => ({ ...p, purchaseIncludesGst: e.target.checked }))} />
-                <span>Purchase price includes GST <span className="block text-xs text-gray-400">Tick when the invoice rate already has GST in it (most do). Used only to work out margin.</span></span>
-              </label>
+              <details className="col-span-2 rounded-lg border border-gray-200 px-3 py-2">
+                <summary className="cursor-pointer select-none text-sm font-medium text-gray-700">Margin settings (optional)</summary>
+                <p className="text-xs text-gray-400 mt-1">Only used to work out your margin. You can leave all of this empty.</p>
+                <div className="grid grid-cols-2 gap-3 mt-2">
+                  <Fld label="Purchase discount %" type="number" value={pf.purchaseDiscountPct} onChange={v => setPf(p => ({ ...p, purchaseDiscountPct: v }))} />
+                  <Fld label={"Other cost per " + packLabels(f.medCategory).s + " (\u20B9)"} placeholder="packing, handling" type="number" value={pf.otherDirectCost} onChange={v => setPf(p => ({ ...p, otherDirectCost: v }))} />
+                  <label className="col-span-2 flex items-start gap-2 text-sm text-gray-600">
+                    <input type="checkbox" className="mt-0.5" checked={pf.purchaseIncludesGst} onChange={e => setPf(p => ({ ...p, purchaseIncludesGst: e.target.checked }))} />
+                    <span>Purchase price includes GST <span className="block text-xs text-gray-400">Tick when the invoice rate already has GST in it (most do).</span></span>
+                  </label>
+                </div>
+              </details>
               <Fld label={"Reorder level (" + packLabels(f.medCategory).ss + ")"} type="number" value={pf.reorderLevel} onChange={v => setPf(p => ({ ...p, reorderLevel: v }))} />
             </div>
             <PackPreview cat={f.medCategory} tps={pf.tabletsPerStrip} spb={pf.stripsPerBox} mrp={pf.mrpStrip} pbox={pf.purchaseBox} />
