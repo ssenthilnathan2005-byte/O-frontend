@@ -1,4 +1,5 @@
 export type InvoiceData = {
+  supplyType?: "intra" | "inter"; buyerGstin?: string; buyerStateCode?: string | null; buyerGstinInvalid?: boolean;
   subtotal?: number | null; discountPct?: number; discountAmount?: number; cgstPct?: number; sgstPct?: number; cgstAmount?: number; sgstAmount?: number; invoiceNo?: string; gstType?: string; taxInvoiceNo?: string | null; seller?: { name: string; address: string; gstin: string; drugLicence: string }; billNo?: number | null; hospitalName: string; patientId: string; patientName: string; doctorName: string; issuedAt: string | null;
   paymentMode: string | null; lines: { name: string; tablets: number; unitPrice: number; amount: number; note?: string; manual?: boolean; hsn?: string | null; gstPercent?: number | null; adjustment?: boolean }[]; total: number | null; status: string;
 };
@@ -65,29 +66,32 @@ function taxView(inv: InvoiceData) {
   const sum = inv.lines.reduce((s, l) => s + (Number(l.amount) || 0), 0);
   const total = Number(inv.total) || 0;
   const k = sum > 0 ? total / sum : 1;
+  // Same state: CGST + SGST (half each). Different state (valid buyer GSTIN): IGST at the full rate. The GST total is the same either way.
+  const inter = inv.supplyType === "inter";
   const lines = inv.lines.map(l => {
     const rate = l.adjustment ? 0 : Number(l.gstPercent) || 0;
     const gross = r2((Number(l.amount) || 0) * k);
     const gst = gross * rate / (100 + rate);
-    const cg = r2(gst / 2), sg = r2(gst / 2);
-    return { ...l, rate, gross, cg, sg, taxable: r2(gross - cg - sg) };
+    const ig = inter ? r2(gst) : 0;
+    const cg = inter ? 0 : r2(gst / 2), sg = inter ? 0 : r2(gst / 2);
+    return { ...l, rate, gross, cg, sg, ig, taxable: r2(gross - cg - sg - ig) };
   });
   const sumOf = (f: (x: typeof lines[number]) => number) => r2(lines.reduce((s, x) => s + f(x), 0));
   const grossSum = sumOf(x => x.gross);
-  const hsn: Record<string, { hsn: string; rate: number; taxable: number; cg: number; sg: number; gross: number }> = {};
+  const hsn: Record<string, { hsn: string; rate: number; taxable: number; cg: number; sg: number; ig: number; gross: number }> = {};
   lines.forEach(l => {
     const key = (l.hsn || "-") + "|" + l.rate;
-    const e = hsn[key] || (hsn[key] = { hsn: l.hsn || "-", rate: l.rate, taxable: 0, cg: 0, sg: 0, gross: 0 });
-    e.taxable += l.taxable; e.cg += l.cg; e.sg += l.sg; e.gross += l.gross;
+    const e = hsn[key] || (hsn[key] = { hsn: l.hsn || "-", rate: l.rate, taxable: 0, cg: 0, sg: 0, ig: 0, gross: 0 });
+    e.taxable += l.taxable; e.cg += l.cg; e.sg += l.sg; e.ig += l.ig; e.gross += l.gross;
   });
-  return { lines, taxable: sumOf(x => x.taxable), cg: sumOf(x => x.cg), sg: sumOf(x => x.sg), roundOff: r2(total - grossSum), total, hsn: Object.values(hsn) };
+  return { inter, lines, taxable: sumOf(x => x.taxable), cg: sumOf(x => x.cg), sg: sumOf(x => x.sg), ig: sumOf(x => x.ig), roundOff: r2(total - grossSum), total, hsn: Object.values(hsn) };
 }
 
 function taxHtml(inv: InvoiceData, tv: NonNullable<ReturnType<typeof taxView>>): string {
   const s = inv.seller || { name: inv.hospitalName, address: "", gstin: "", drugLicence: "" };
   const date = inv.issuedAt ? new Date(inv.issuedAt).toLocaleDateString("en-IN") : "";
-  const rows = tv.lines.map((l, i) => `<tr><td>${i + 1}</td><td>${esc(l.name)}</td><td>${esc(l.hsn || "-")}</td><td class="r">${esc(qtyOf(l))}</td><td class="r">${l.rate}%</td><td class="r">${money(l.taxable)}</td><td class="r">${money(l.cg)}</td><td class="r">${money(l.sg)}</td><td class="r">${money(l.gross)}</td></tr>`).join("");
-  const hsnRows = tv.hsn.map(e => `<tr><td>${esc(e.hsn)}</td><td class="r">${e.rate}%</td><td class="r">${money(e.taxable)}</td><td class="r">${money(e.cg)}</td><td class="r">${money(e.sg)}</td><td class="r">${money(e.gross)}</td></tr>`).join("");
+  const rows = tv.lines.map((l, i) => `<tr><td>${i + 1}</td><td>${esc(l.name)}</td><td>${esc(l.hsn || "-")}</td><td class="r">${esc(qtyOf(l))}</td><td class="r">${l.rate}%</td><td class="r">${money(l.taxable)}</td>${tv.inter ? `<td class="r">${money(l.ig)}</td>` : `<td class="r">${money(l.cg)}</td><td class="r">${money(l.sg)}</td>`}<td class="r">${money(l.gross)}</td></tr>`).join("");
+  const hsnRows = tv.hsn.map(e => `<tr><td>${esc(e.hsn)}</td><td class="r">${e.rate}%</td><td class="r">${money(e.taxable)}</td>${tv.inter ? `<td class="r">${money(e.ig)}</td>` : `<td class="r">${money(e.cg)}</td><td class="r">${money(e.sg)}</td>`}<td class="r">${money(e.gross)}</td></tr>`).join("");
   const dirs = tv.lines.filter(l => l.note).map(l => '<div class="dir"><b>' + esc(l.name) + "</b>" + intakeHtml(l.note) + "</div>").join("");
   return `<!doctype html><html><head><meta charset="utf-8"><title>Tax Invoice ${esc(inv.taxInvoiceNo)}</title>
 <style>
@@ -106,15 +110,15 @@ table.ik td{border:1px solid #ccc;padding:3px 5px;text-align:center}table.ik .l{
 </style></head><body>
 <div class="top"><div><h1>${esc(s.name || inv.hospitalName)}</h1><p class="muted">${esc(s.address)}</p><p class="muted">GSTIN: <b>${esc(s.gstin)}</b>${s.drugLicence ? " &nbsp; Drug Licence: " + esc(s.drugLicence) : ""}</p></div>
 <div><h2>TAX INVOICE</h2><p class="muted" style="text-align:right">Invoice No: <b>${esc(inv.taxInvoiceNo)}</b><br>Date: ${esc(date)}<br>Bill No: ${esc(inv.billNo != null ? String(inv.billNo) : "-")}</p></div></div>
-<p class="muted">Place of Supply: ${esc(placeOf(s.gstin))} &nbsp; | &nbsp; Reverse Charge: No</p>
+<p class="muted">Place of Supply: ${esc(placeOf(tv.inter ? inv.buyerGstin || "" : s.gstin))} &nbsp; | &nbsp; Reverse Charge: No${inv.buyerGstin ? " &nbsp; | &nbsp; Buyer GSTIN: <b>" + esc(inv.buyerGstin) + "</b>" : ""}</p>
 <p style="margin:8px 0 0">Patient: <b>${esc(inv.patientName)}</b> &nbsp; Prescribed by: Dr. ${esc(inv.doctorName)}</p>
-<table><thead><tr><th>#</th><th>Medicine</th><th>HSN</th><th class="r">Qty</th><th class="r">GST %</th><th class="r">Taxable</th><th class="r">CGST</th><th class="r">SGST</th><th class="r">Amount</th></tr></thead><tbody>${rows}</tbody></table>
+<table><thead><tr><th>#</th><th>Medicine</th><th>HSN</th><th class="r">Qty</th><th class="r">GST %</th><th class="r">Taxable</th>${tv.inter ? '<th class="r">IGST</th>' : '<th class="r">CGST</th><th class="r">SGST</th>'}<th class="r">Amount</th></tr></thead><tbody>${rows}</tbody></table>
 <div class="sum"><span>Taxable value</span><span>${inr(tv.taxable)}</span></div>
-<div class="sum"><span>CGST</span><span>${inr(tv.cg)}</span></div>
-<div class="sum"><span>SGST</span><span>${inr(tv.sg)}</span></div>
+${tv.inter ? `<div class="sum"><span>IGST</span><span>${inr(tv.ig)}</span></div>` : `<div class="sum"><span>CGST</span><span>${inr(tv.cg)}</span></div>
+<div class="sum"><span>SGST</span><span>${inr(tv.sg)}</span></div>`}
 ${Math.abs(tv.roundOff) >= 0.005 ? `<div class="sum"><span>Round off / discount adjustment</span><span>${inr(tv.roundOff)}</span></div>` : ""}
 <div class="total"><span>Amount payable (${esc(inv.paymentMode || "cash")})</span><span>${inr(tv.total)}</span></div>
-<table><thead><tr><th>HSN</th><th class="r">GST %</th><th class="r">Taxable</th><th class="r">CGST</th><th class="r">SGST</th><th class="r">Total</th></tr></thead><tbody>${hsnRows}</tbody></table>
+<table><thead><tr><th>HSN</th><th class="r">GST %</th><th class="r">Taxable</th>${tv.inter ? '<th class="r">IGST</th>' : '<th class="r">CGST</th><th class="r">SGST</th>'}<th class="r">Total</th></tr></thead><tbody>${hsnRows}</tbody></table>
 <p class="muted" style="margin-top:8px">Amounts are inclusive of GST. Taxable value = amount paid less GST. Only the quantity purchased is billed.</p>
 ${dirs}
 <p style="text-align:right;margin-top:28px">For ${esc(s.name || inv.hospitalName)}<br><br><br>Authorised signatory</p>
