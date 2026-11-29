@@ -6,7 +6,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Users, Trash2, Building2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Users, Trash2, Building2, KeyRound, Copy } from "lucide-react";
+import { toast } from "sonner";
+import { patients as patientsApi } from "../../api";
 import { useStore } from "../../context/StoreContext";
 import { useMemo, useState } from "react";
 
@@ -32,6 +36,10 @@ export default function AdminPatients() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [selected, setSelected] = useState<string>("all");
+  const [search, setSearch] = useState("");
+  const [recoverFor, setRecoverFor] = useState<Row["patient"] | null>(null);
+  const [recoverBusy, setRecoverBusy] = useState(false);
+  const [recoverResult, setRecoverResult] = useState<{ code: string; expiresAt: string } | null>(null);
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const [bulkConfirm, setBulkConfirm] = useState(false);
   const [bulkDeleting, setBulkDeleting] = useState(false);
@@ -132,6 +140,35 @@ export default function AdminPatients() {
     window.location.reload();
   }
 
+  function openRecovery(p: Row["patient"]) {
+    setRecoverResult(null);
+    setRecoverFor(p);
+  }
+
+  function closeRecovery() {
+    setRecoverFor(null);
+    setRecoverResult(null);
+  }
+
+  async function generateRecovery() {
+    if (!recoverFor) return;
+    setRecoverBusy(true);
+    try {
+      const r = await patientsApi.createRecoveryCode(recoverFor.id);
+      setRecoverResult({ code: r.code, expiresAt: r.expiresAt });
+    } catch (e: any) {
+      toast.error(e.message || "Could not generate a code");
+    } finally {
+      setRecoverBusy(false);
+    }
+  }
+
+  async function copyRecoveryCode() {
+    if (!recoverResult) return;
+    try { await navigator.clipboard.writeText(recoverResult.code); toast.success("Code copied"); }
+    catch { toast.error("Could not copy. Read the code out instead."); }
+  }
+
   function renderActions(id: string) {
     return confirmId === id ? (
       <div className="flex items-center justify-center gap-2">
@@ -159,7 +196,12 @@ export default function AdminPatients() {
     );
   }
 
-  function renderTable(rows: Row[]) {
+  function renderTable(allRows: Row[]) {
+    const q = search.trim().toLowerCase();
+    const rows = q
+      ? allRows.filter((r) =>
+          `${r.patient.name} ${r.patient.email ?? ""} ${r.patient.uhid ?? ""}`.toLowerCase().includes(q))
+      : allRows;
     return (
       <div className="rounded-xl border border-border overflow-hidden bg-card">
         <Table>
@@ -209,7 +251,18 @@ export default function AdminPatients() {
                 <TableCell className="text-muted-foreground text-sm">
                   {r.doctors.length ? r.doctors.join(", ") : "—"}
                 </TableCell>
-                <TableCell className="text-center">{renderActions(r.patient.id)}</TableCell>
+                <TableCell className="text-center">
+                  <div className="inline-flex items-center gap-2">
+                    <button
+                      onClick={() => openRecovery(r.patient)}
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-lg border border-border text-xs font-medium hover:bg-muted transition-colors"
+                      title="Help this patient get back into their account"
+                    >
+                      <KeyRound className="w-3.5 h-3.5" /> Reset access
+                    </button>
+                    {renderActions(r.patient.id)}
+                  </div>
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -244,6 +297,14 @@ export default function AdminPatients() {
         </div>
       ) : (
         <>
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by name, UHID or email"
+            className="mb-4 w-full max-w-sm rounded-lg border border-border bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+          />
+
           {/* Summary cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 mb-8">
             <button
@@ -359,6 +420,55 @@ export default function AdminPatients() {
           </div>
         </>
       )}
+
+      <Dialog open={!!recoverFor} onOpenChange={(o) => { if (!o) closeRecovery(); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Reset patient access</DialogTitle>
+          </DialogHeader>
+          {recoverFor && (
+            <div className="space-y-4 text-sm">
+              <div className="rounded-lg border border-border bg-muted/40 p-3">
+                <div className="font-medium">{recoverFor.name}</div>
+                <div className="text-muted-foreground">
+                  UHID {recoverFor.uhid || "-"} | {recoverFor.email || "no email"}
+                </div>
+              </div>
+              {!recoverResult ? (
+                <>
+                  <p className="text-muted-foreground">
+                    Check that you are really speaking to this patient (full name, UHID, a recent booking) before
+                    you generate a code. A new code cancels any earlier one.
+                  </p>
+                  <Button className="w-full" onClick={generateRecovery} disabled={recoverBusy}>
+                    {recoverBusy ? "Generating..." : "Generate one-time code"}
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <div className="rounded-xl border border-teal-200 bg-teal-50 p-4 text-center">
+                    <div className="font-mono text-3xl font-bold tracking-[0.3em] text-teal-700">
+                      {recoverResult.code}
+                    </div>
+                    <div className="mt-1 text-xs text-teal-700">
+                      Valid until {new Date(recoverResult.expiresAt).toLocaleTimeString()} | works once | 5 tries
+                    </div>
+                  </div>
+                  <Button variant="outline" className="w-full" onClick={copyRecoveryCode}>
+                    <Copy className="w-4 h-4 mr-2" /> Copy code
+                  </Button>
+                  <p className="text-muted-foreground">
+                    Tell the patient: open the login page, tap <strong>Forgot password?</strong>, then
+                    <strong> Have a code from support?</strong>. Enter UHID{" "}
+                    <span className="font-mono font-semibold">{recoverFor.uhid || "-"}</span>, this code and a new
+                    password. This code is not shown again.
+                  </p>
+                </>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

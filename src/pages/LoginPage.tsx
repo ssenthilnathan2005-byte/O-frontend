@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Activity, KeyRound, Loader2, Lock, Mail, Phone, User } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { auth, patients, forgotPassword, resetPasswordByToken } from "../api";
+import { auth, patients, forgotPassword, resetPasswordByToken, recoverWithCode } from "../api";
 import { useStore } from "../context/StoreContext";
 import { useRouter } from "../router/RouterContext";
 
@@ -42,6 +42,7 @@ declare global {
 type Screen =
   | "patient-form"
   | "forgot-email"
+  | "recover-code"
   | "forgot-link-sent"
   | "forgot-new-password"
   | "uhid-start"
@@ -92,6 +93,10 @@ export default function LoginPage({
 
   // Forgot password state
   const [forgotEmail, setForgotEmail] = useState("");
+  const [recUhid, setRecUhid] = useState("");
+  const [recCode, setRecCode] = useState("");
+  const [recPw, setRecPw] = useState("");
+  const [recPw2, setRecPw2] = useState("");
   const [resetToken, setResetToken] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -370,6 +375,29 @@ export default function LoginPage({
       setScreen("forgot-link-sent");
     } catch (err: any) {
       toast.error(err.message || "Failed to send reset email");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleRecoverWithCode(e: React.FormEvent) {
+    e.preventDefault();
+    const u = recUhid.trim().toUpperCase();
+    const c = recCode.trim();
+    if (!u || !c) { toast.error("Enter your UHID and the code"); return; }
+    if (!/^\d{6}$/.test(c)) { toast.error("The code is 6 digits"); return; }
+    if (recPw.length < 6) { toast.error("Password must be at least 6 characters"); return; }
+    if (recPw !== recPw2) { toast.error("Passwords do not match"); return; }
+    setLoading(true);
+    try {
+      const res = await recoverWithCode(u, c, recPw);
+      toast.success(res.message || "Password updated. Please log in.");
+      setScreen("patient-form");
+      setPatientMode("login");
+      setPassword("");
+      setRecCode(""); setRecPw(""); setRecPw2("");
+    } catch (err: any) {
+      toast.error(err.message || "Could not reset password");
     } finally {
       setLoading(false);
     }
@@ -692,7 +720,61 @@ export default function LoginPage({
             <Button type="submit" className="w-full bg-teal-500 hover:bg-teal-600 rounded-full h-11" disabled={loading}>
               {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Sending email…</> : "Send Reset Link"}
             </Button>
+            <button type="button" className="w-full text-xs text-teal-600 hover:underline text-center" onClick={() => setScreen("recover-code")}>Have a code from support?</button>
             <button type="button" className="w-full text-xs text-gray-400 hover:text-gray-600 text-center" onClick={() => setScreen("patient-form")}>← Back to Login</button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  // -- Recover with a one-time code from support
+  if (screen === "recover-code") {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+        <div className="w-full max-w-sm bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+          <div className="text-center mb-6">
+            <div className="w-14 h-14 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Lock className="w-7 h-7 text-teal-600" />
+            </div>
+            <h2 className="text-xl font-bold text-gray-900">Code from support</h2>
+            <p className="text-sm text-gray-500 mt-2">Enter your UHID and the 6-digit code Doctor Booked support gave you, then choose a new password.</p>
+          </div>
+          <form onSubmit={handleRecoverWithCode} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label>UHID</Label>
+              <Input
+                className="uppercase tracking-widest"
+                placeholder="e.g. DB09"
+                maxLength={12}
+                value={recUhid}
+                onChange={e => setRecUhid(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
+                autoFocus
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label>6-digit code</Label>
+              <Input
+                className="tracking-widest"
+                placeholder="000000"
+                inputMode="numeric"
+                maxLength={6}
+                value={recCode}
+                onChange={e => setRecCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label>New Password</Label>
+              <Input type="password" placeholder="Minimum 6 characters" value={recPw} onChange={e => setRecPw(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Confirm New Password</Label>
+              <Input type="password" placeholder="Re-enter password" value={recPw2} onChange={e => setRecPw2(e.target.value)} />
+            </div>
+            <Button type="submit" className="w-full bg-teal-500 hover:bg-teal-600 rounded-full h-11" disabled={loading}>
+              {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Updating...</> : "Update Password"}
+            </Button>
+            <button type="button" className="w-full text-xs text-gray-400 hover:text-gray-600 text-center" onClick={() => setScreen("forgot-email")}>Back</button>
           </form>
         </div>
       </div>
@@ -1069,6 +1151,8 @@ export default function LoginPage({
                       <button type="button" className="text-teal-600 hover:underline font-medium" onClick={() => switchMode("signup")}>Sign up</button></p>
                     <p className="text-xs text-center text-gray-500 mt-1">
                       <button type="button" className="text-gray-400 hover:text-teal-600 hover:underline" onClick={() => setScreen("forgot-email")}>Forgot password?</button>
+                      <span className="mx-1 text-gray-300">|</span>
+                      <button type="button" className="text-gray-400 hover:text-teal-600 hover:underline" onClick={() => setScreen("recover-code")}>Have a code from support?</button>
                     </p>
                   </form>
                 )}

@@ -402,6 +402,8 @@ export const payments = {
 // ── Patients ──────────────────────────────────────────────────────────────────
 export const patients = {
   list: () => get<PatientRecord[]>("/patients"),
+  createRecoveryCode: (id: string) =>
+    post<{ code: string; expiresAt: string; uhid: string; name: string }>(`/patients/${id}/recovery-code`),
   getProfile: () =>
     get<{ name: string; phone: string; age: string; yearOfBirth: string; isComplete: boolean; preferredLanguage?: string; uhid?: string; area?: string; bloodGroup?: string; gender?: string }>("/patients/profile"),
   updateProfile: (data: { name: string; phone: string; yearOfBirth: string; area?: string; bloodGroup?: string; gender?: string }) =>
@@ -431,6 +433,9 @@ export const forgotPassword = (email: string) =>
 
 export const resetPasswordByToken = (token: string, newPassword: string) =>
   post<{ success: boolean; message: string }>("/auth/patient/reset-password-by-token", { token, newPassword });
+
+export const recoverWithCode = (uhid: string, code: string, newPassword: string) =>
+  post<{ success: boolean; message: string }>("/auth/patient/recover-with-code", { uhid, code, newPassword });
 
 // ── WebSocket — resilient, Railway-aware ──────────────────────────────────────
 export function connectTokenSocket(
