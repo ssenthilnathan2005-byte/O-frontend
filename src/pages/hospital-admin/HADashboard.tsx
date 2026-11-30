@@ -59,7 +59,7 @@ function rangeFor(p: Period, customFrom: string, customTo: string) {
 type Kpis = {
   revenue: number | null;
   revenuePrevious: number | null;
-  paymentSplit: { cash: number; upi: number; tpa: number } | null;
+  paymentSplit: { cash: number; upi: number; insurance: number; other: number } | null;
   receivables: number | null;
   unbilledAccounts: number | null;
   tpaApproved: number | null;
@@ -421,7 +421,7 @@ export default function HADashboard() {
   const compareText = isToday ? "vs yesterday" : "vs previous period";
 
   const split = kpis.paymentSplit;
-  const splitTotal = split ? split.cash + split.upi + split.tpa : 0;
+  const splitTotal = split ? split.cash + split.upi + split.insurance + split.other : 0;
   const splitPct = (v: number) => (splitTotal > 0 ? Math.round((v / splitTotal) * 100) : 0);
 
   // ---- Revenue chart: completed visits x doctor fee, per day (per month for long ranges) ----
@@ -567,16 +567,18 @@ export default function HADashboard() {
                     <div className="flex h-2 rounded-full overflow-hidden bg-gray-100">
                       <div className="bg-emerald-500" style={{ width: `${splitPct(split.cash)}%` }} />
                       <div className="bg-indigo-500" style={{ width: `${splitPct(split.upi)}%` }} />
-                      <div className="bg-amber-500" style={{ width: `${splitPct(split.tpa)}%` }} />
+                      <div className="bg-amber-500" style={{ width: `${splitPct(split.insurance)}%` }} />
+                      <div className="bg-gray-400" style={{ width: `${splitPct(split.other)}%` }} />
                     </div>
                     <div className="flex justify-between text-xs text-gray-500">
                       <span><span className="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1" />Cash {splitPct(split.cash)}%</span>
                       <span><span className="inline-block w-2 h-2 rounded-full bg-indigo-500 mr-1" />UPI {splitPct(split.upi)}%</span>
-                      <span><span className="inline-block w-2 h-2 rounded-full bg-amber-500 mr-1" />TPA {splitPct(split.tpa)}%</span>
+                      <span><span className="inline-block w-2 h-2 rounded-full bg-amber-500 mr-1" />Insurance {splitPct(split.insurance)}%</span>
+                      {split.other > 0 && <span><span className="inline-block w-2 h-2 rounded-full bg-gray-400 mr-1" />Other {splitPct(split.other)}%</span>}
                     </div>
                   </div>
                 ) : (
-                  <p className="text-xs text-gray-400 mt-2">Cash / UPI / TPA split: {DASH}</p>
+                  <p className="text-xs text-gray-400 mt-2">Cash / UPI / Insurance split: {DASH}</p>
                 )}
               </div>
             </MetricCard>

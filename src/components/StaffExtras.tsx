@@ -83,7 +83,7 @@ function RevenuePanel() {
             {card("Revenue", inr(k?.revenue), k?.revenuePrevious != null ? "Previous period " + inr(k.revenuePrevious) : undefined)}
             {card("Cash", inr(k?.paymentSplit?.cash))}
             {card("UPI", inr(k?.paymentSplit?.upi))}
-            {card("TPA", inr(k?.paymentSplit?.tpa))}
+            {card("Insurance", inr(k?.paymentSplit?.insurance))}
             {card("Receivables", inr(k?.receivables))}
             {card("Bookings", k?.bookings ? String(k.bookings.total) : "\u2014", k?.bookings ? k.bookings.completed + " completed" : undefined)}
           </div>

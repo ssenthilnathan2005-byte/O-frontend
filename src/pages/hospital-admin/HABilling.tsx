@@ -27,6 +27,7 @@ import type { Booking } from "../../api";
 import { useStore } from "../../context/StoreContext";
 import { useRouter } from "@/router/RouterContext";
 import { openPharmacyDrawer, periodRange } from "./PharmacyAnalytics";
+import PaymentSplitCards from "./PaymentSplitCards";
 
 const BASE = (import.meta.env.VITE_API_URL as string) || "http://localhost:4000/api";
 
@@ -491,6 +492,8 @@ export default function HABilling() {
           {bestDay && <p className="text-[11px] text-muted-foreground mt-0.5">Best day {bestDay.date}: {rupee(bestDay.amount)}</p>}
         </div>
       </div>
+
+      <PaymentSplitCards hospitalId={hospitalId} range={range} />
 
       <div className={`grid grid-cols-2 ${hasLab ? "lg:grid-cols-6" : "lg:grid-cols-5"} gap-4 mb-6`}>
         <div className={card}>
