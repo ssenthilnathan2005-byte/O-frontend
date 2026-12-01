@@ -6,6 +6,7 @@ import { getToken } from "../api";
 import { useStore } from "../context/StoreContext";
 import LabShell from "../components/layout/LabShell";
 import useModules from "../hooks/useModules";
+import InsuranceVerification from "../components/InsuranceVerification";
 
 const BASE = (import.meta.env.VITE_API_URL as string) || "http://localhost:4000/api";
 
@@ -79,7 +80,7 @@ export default function InsuranceDeskDashboard() {
   return (
     <LabShell title={user?.hospitalName || "Hospital"} subtitle="Insurance Desk Console" logo={ShieldCheck} items={navItems} active={tab} onSelect={(k) => setTab(k)} onLogout={logout}>
       <div className="w-full space-y-4 p-4 md:p-6">
-        {tab === "inbox" ? (<>
+        {tab === "verify" ? <InsuranceVerification /> : tab === "inbox" ? (<>
           <div><h1 className="text-xl font-bold text-gray-900">Insurance Inbox</h1><p className="text-sm text-gray-500">Patients sent by the front desk.</p></div>
           <div className="flex flex-wrap gap-2">
             {FILTERS.map(([k, l]) => (
