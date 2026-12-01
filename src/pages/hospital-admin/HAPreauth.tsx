@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { toast } from "sonner";
 import { Loader2, Plus, X } from "lucide-react";
 import { getToken } from "../../api";
+import PreauthFormButton from "./PreauthFormButton";
 import { useStore } from "../../context/StoreContext";
 
 const BASE = (import.meta.env.VITE_API_URL as string) || "http://localhost:4000/api";
@@ -202,6 +203,7 @@ function Detail({ id, onClose, onChanged }: { id: string; onClose: () => void; o
 
         <div className="space-y-3 border-t border-gray-100 pt-3">
           <div className="flex flex-wrap gap-2">
+            <PreauthFormButton id={r.id} />
             {editable && <button type="button" disabled={busy} onClick={save} className="rounded-lg border border-teal-600 px-3 py-1.5 text-xs font-semibold text-teal-700 hover:bg-teal-50">Save changes</button>}
             {r.status === "draft" && <button type="button" disabled={busy} onClick={submit} className="rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-700 disabled:opacity-60">Submit to insurer / TPA</button>}
             {r.status === "submitted" && actBtn("query", "Insurer raised a query")}
