@@ -1,4 +1,3 @@
-import DateInput from "@/components/DateInput";
 import { useEffect, useState } from "react";
 import { getToken } from "@/api";
 
@@ -202,11 +201,16 @@ export default function PharmImportButton() {
                   Qty and prices are for the unit in the Unit column (strips, bottles or packs if it is empty). Boxes are converted using Strips/box, and stock stays in packs.
                   Rows marked "Needs details" or "Fix" are not saved until you complete them. Medicines already in stock are restocked; new ones are created.
                 </p>
+                <p className="text-xs text-gray-500">
+                  <b>Prices:</b> the price on a supplier invoice is what the supplier charges you, so it is saved as the <b>Purchase price</b>.
+                  Your <b>Selling price</b> (what you charge customers) is not on an invoice: for a new medicine type it here or set it later in Inventory.
+                  A medicine already in stock keeps its saved selling price.
+                </p>
                 <div className="overflow-x-auto">
                   <table className="min-w-full text-xs">
                     <thead>
                       <tr className="text-left text-gray-500">
-                        {["", "Medicine", "Brand", "Category", "Qty", "Unit", "Tabs/strip", "Strips/box", "Batch", "Expiry", "Purchase price", "MRP", "GST %", "HSN code", ""].map((h, k) => <th key={k} className="px-1 py-1 font-medium">{h}</th>)}
+                        {["", "Medicine", "Brand", "Category", "Qty", "Unit", "Tabs/strip", "Strips/box", "Batch", "Expiry", "Purchase price", "Selling price", "GST %", "HSN code", ""].map((h, k) => <th key={k} className="px-1 py-1 font-medium">{h}</th>)}
                       </tr>
                     </thead>
                     <tbody>
@@ -251,9 +255,9 @@ export default function PharmImportButton() {
                             <td className="px-1 py-1 w-16"><input value={r.tabletsPerStrip} onChange={e => upd(i, "tabletsPerStrip", e.target.value)} className={inp} inputMode="numeric" /></td>
                             <td className="px-1 py-1 w-16"><input value={r.stripsPerBox} onChange={e => upd(i, "stripsPerBox", e.target.value)} className={inp} inputMode="numeric" /></td>
                             <td className="px-1 py-1 w-24"><input value={r.batchNo} onChange={e => upd(i, "batchNo", e.target.value)} className={inp + (r.batchNo ? "" : " border-amber-300")} /></td>
-                            <td className="px-1 py-1 w-40"><DateInput className="w-full" value={r.expiryDate} onChange={e => upd(i, "expiryDate", e.target.value)} /></td>
+                            <td className="px-1 py-1 w-32"><input type="date" value={r.expiryDate} onChange={e => upd(i, "expiryDate", e.target.value)} className={inp + (r.expiryDate ? "" : " border-amber-300")} /></td>
                             <td className="px-1 py-1 w-20"><input value={r.purchasePrice} onChange={e => upd(i, "purchasePrice", e.target.value)} className={inp} inputMode="decimal" /></td>
-                            <td className="px-1 py-1 w-20"><input value={r.sellingPrice} onChange={e => upd(i, "sellingPrice", e.target.value)} className={inp} inputMode="decimal" /></td>
+                            <td className="px-1 py-1 w-20"><input value={r.sellingPrice} onChange={e => upd(i, "sellingPrice", e.target.value)} className={inp} inputMode="decimal" placeholder="set later" title="Your selling price to customers. Not taken from the invoice." /></td>
                             <td className="px-1 py-1 w-14"><input value={r.gstPercent} onChange={e => upd(i, "gstPercent", e.target.value)} className={inp} inputMode="decimal" /></td>
                             <td className="px-1 py-1 w-28">
                               <input value={r.hsn} onChange={e => upd(i, "hsn", e.target.value)} className={inp + (r.hsn ? "" : " border-red-300")} inputMode="numeric" placeholder="HSN" />
