@@ -53,7 +53,7 @@ export default function IPDBillModal({ inwardId, onClose }: { inwardId: string; 
         setBill((prev: any) => {
           if (!prev || !b) return prev;
           const next = { ...prev };
-          for (const k of ["insurance", "insuranceReceivable", "paid", "balance", "payments"]) {
+          for (const k of ["insurance", "insuranceReceivable", "insuranceAdjustment", "grossBalance", "paid", "balance", "payments"]) {
             if (k in b) next[k] = b[k];
           }
           return next;
@@ -89,7 +89,7 @@ export default function IPDBillModal({ inwardId, onClose }: { inwardId: string; 
         : { discount: Number(bill.discount || 0), taxable: Number(bill.taxable ?? round2(Number(bill.subtotal || 0) - Number(bill.discount || 0))), cgst: Number(bill.cgst || 0), sgst: Number(bill.sgst || 0), total: Number(bill.total || 0) })
     : null;
   const liveTotal = live ? live.total : 0;
-  const liveBalance = bill ? round2(liveTotal - Number(bill.paid || 0)) : 0;
+  const liveBalance = bill ? round2(liveTotal - Number(bill.paid || 0) - Number(bill.insuranceAdjustment || 0)) : 0;
   const shownCgstRate = dirty ? cgstNum : Number(bill?.cgstRate || 0);
   const shownSgstRate = dirty ? sgstNum : Number(bill?.sgstRate || 0);
   const shownDiscType = dirty ? discType : (bill?.discountType || "amount");
@@ -303,6 +303,12 @@ export default function IPDBillModal({ inwardId, onClose }: { inwardId: string; 
                   {shownSgstRate > 0 && <div className="flex justify-between text-gray-600"><span>SGST ({shownSgstRate}%)</span><span>{inr(live.sgst)}</span></div>}
                   {Number(bill.pharmacyTotal) > 0 && <div className="flex justify-between text-gray-600"><span>Pharmacy (GST included)</span><span>{inr(bill.pharmacyTotal)}</span></div>}
                   <div className="flex justify-between font-semibold text-base border-t pt-1 mt-1"><span>Final total</span><span>{inr(live.total)}</span></div>
+                  {Number(bill.insuranceAdjustment) > 0 && (
+                    <>
+                      <div className="flex justify-between text-blue-700"><span>Insurance Adjustment (approved claim)</span><span>-{inr(Number(bill.insuranceAdjustment))}</span></div>
+                      <div className="flex justify-between font-semibold"><span>Patient payable (after paid and adjustment)</span><span>{inr(Math.max(0, liveBalance))}</span></div>
+                    </>
+                  )}
                 </div>
               )}
               <div className="flex items-center justify-between gap-2">

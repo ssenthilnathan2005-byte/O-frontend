@@ -41,6 +41,7 @@ ${Number(b.sgstRate) > 0 ? `<tr><td class="r">SGST (${esc(b.sgstRate)}%)</td><td
 <h2>Payments</h2>
 <table>${payRows || "<tr><td class='s'>No payments recorded.</td></tr>"}</table>
 <table class="tot" style="margin-top:8px"><tr><td class="r">Paid</td><td class="r" style="width:130px">${inr(b.paid)}</td></tr>
+${Number(b.insuranceAdjustment) > 0 ? `<tr><td class="r">Insurance Adjustment (approved claim)</td><td class="r">-${inr(b.insuranceAdjustment)}</td></tr>` : ""}
 <tr class="big"><td class="r">${b.balance < 0 ? "Refund due" : "Remaining balance"}</td><td class="r">${inr(Math.abs(b.balance))}</td></tr></table>
 <p class="s" style="margin-top:24px">This is a computer generated ${final ? "invoice" : "provisional bill"}.</p>
 </body></html>`;

@@ -51,6 +51,7 @@ export default function PatientBill({ inwardId, insurance }: { inwardId: string;
           {insurance && Number(insurance.coverage) > 0 && (
             <div className="rounded-lg bg-blue-50 px-3 py-2 text-xs text-blue-900 space-y-0.5">
               <div className="flex justify-between"><span>Insurance pays</span><b>{rupee(insurance.coverage)}</b></div>
+              {Number(bill.insuranceAdjustment) > 0 && <div className="flex justify-between"><span>Insurance Adjustment (approved claim)</span><b>-{rupee(bill.insuranceAdjustment)}</b></div>}
               <div className="flex justify-between"><span>You pay (co-pay and items not covered)</span><b>{rupee(insurance.patientShare)}</b></div>
               {Number(insurance.receivable) > 0 && <div className="text-[11px] text-blue-700">{rupee(insurance.receivable)} is yet to be received from the insurer. You do not need to pay it.</div>}
             </div>
