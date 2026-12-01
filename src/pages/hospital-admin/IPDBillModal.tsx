@@ -121,7 +121,29 @@ export default function IPDBillModal({ inwardId, onClose }: { inwardId: string; 
             <button onClick={onClose} className="p-1.5 rounded hover:bg-gray-100"><X className="w-4 h-4" /></button>
           </div>
         </div>
-        {bill && Number(bill.insuranceReceivable) > 0 && (
+        {bill && bill.insurance && (
+          <div className="mx-4 mb-2 rounded-lg border border-blue-100 bg-blue-50/60 px-3 py-2 text-xs text-blue-900">
+            <div className="flex flex-wrap items-center justify-between gap-1">
+              <span className="font-semibold">Insurance · {bill.insurance.insurer || "Insurer not set"}{bill.insurance.tpa ? " via " + bill.insurance.tpa : ""}</span>
+              <span className="rounded-full border border-blue-200 bg-white px-2 py-0.5 capitalize">{bill.insurance.claimStatus ? String(bill.insurance.claimStatus).replace(/_/g, " ") : "no claim yet"}</span>
+            </div>
+            <p className="mt-0.5 text-blue-800/80">
+              Policy {bill.insurance.policyNumber || "-"} · Member ID {bill.insurance.memberId || "-"} · Claim no. {bill.insurance.claimRef || "-"}{bill.insurance.approvalRef ? " · Approval " + bill.insurance.approvalRef : ""}
+            </p>
+            <div className="mt-1.5 grid grid-cols-2 gap-1.5 text-center sm:grid-cols-4">
+              <div className="rounded-md bg-white px-2 py-1"><div className="text-[10px] text-gray-500">Claimed</div><b>{bill.insurance.claimedAmount != null ? inr(Number(bill.insurance.claimedAmount)) : "-"}</b></div>
+              <div className="rounded-md bg-white px-2 py-1"><div className="text-[10px] text-gray-500">Approved</div><b>{bill.insurance.approvedAmount != null ? inr(Number(bill.insurance.approvedAmount)) : "-"}</b></div>
+              <div className="rounded-md bg-white px-2 py-1"><div className="text-[10px] text-gray-500">Insurance covers</div><b>{inr(Number(bill.insurance.coverage))}</b></div>
+              <div className="rounded-md bg-white px-2 py-1"><div className="text-[10px] text-gray-500">Patient payable</div><b>{inr(Number(bill.insurance.patientPayable))}</b></div>
+            </div>
+            {(Number(bill.insurance.receivable) > 0 || Number(bill.insurance.insurancePaid) > 0) && (
+              <p className="mt-1 text-blue-800/80">
+                Received from insurer {inr(Number(bill.insurance.insurancePaid))}{Number(bill.insurance.receivable) > 0 ? " · still to receive " + inr(Number(bill.insurance.receivable)) : ""}
+              </p>
+            )}
+          </div>
+        )}
+        {bill && !bill.insurance && Number(bill.insuranceReceivable) > 0 && (
           <p className="mx-4 mb-2 rounded-lg bg-blue-50 px-3 py-1.5 text-xs text-blue-800">Insurance receivable <b>{inr(Number(bill.insuranceReceivable))}</b>: authorised by the insurer, not received yet. The patient's own balance is <b>{inr(Math.max(0, Number(bill.balance) - Number(bill.insuranceReceivable)))}</b>.</p>
         )}
         {bill && (
