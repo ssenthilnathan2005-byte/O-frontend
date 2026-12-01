@@ -29,6 +29,9 @@ export default function InsuranceClaims() {
   const [form, setForm] = useState<any>(null);
   const [editId, setEditId] = useState("");
   const [busy, setBusy] = useState(false);
+  const [docClaim, setDocClaim] = useState<Claim | null>(null);
+  const [docs, setDocs] = useState<any[]>([]);
+  const [newDoc, setNewDoc] = useState("");
 
   async function call(path: string, method = "GET", body?: any) {
     const res = await fetch(BASE + "/insurance" + path, {
@@ -96,6 +99,24 @@ export default function InsuranceClaims() {
     finally { setBusy(false); }
   }
 
+  const canEditDocs = !!docClaim && (docClaim.status === "draft" || docClaim.status === "query");
+  async function loadDocs(c: Claim) {
+    try { const d = await call("/claims/" + c.id); setDocs(Array.isArray(d.documents) ? d.documents : []); } catch (e: any) { toast.error(e.message || "Failed"); }
+  }
+  async function openDocs(c: Claim) { setDocClaim(c); setDocs([]); setNewDoc(""); await loadDocs(c); }
+  function closeDocs() { setDocClaim(null); load(); }
+  async function tick(d: any) {
+    if (!docClaim) return;
+    try { await call("/claims/" + docClaim.id + "/documents/" + d.id, "PUT", { done: !d.done }); await loadDocs(docClaim); } catch (e: any) { toast.error(e.message || "Failed"); }
+  }
+  async function addDoc() {
+    if (!docClaim || !newDoc.trim()) return;
+    try { await call("/claims/" + docClaim.id + "/documents", "POST", { label: newDoc.trim() }); setNewDoc(""); await loadDocs(docClaim); } catch (e: any) { toast.error(e.message || "Failed"); }
+  }
+  async function removeDoc(d: any) {
+    if (!docClaim) return;
+    try { await call("/claims/" + docClaim.id + "/documents/" + d.id, "DELETE"); await loadDocs(docClaim); } catch (e: any) { toast.error(e.message || "Failed"); }
+  }
   const set = (k: string, v: string) => setForm((p: any) => ({ ...p, [k]: v }));
   const lab = "block text-xs font-medium text-gray-600 mb-1";
   const sel = "w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm";
@@ -128,6 +149,27 @@ export default function InsuranceClaims() {
           <button key={l} onClick={() => setGroup(k)} className={`px-3 py-1 rounded-full text-xs font-medium ${group === k ? "bg-teal-600 text-white" : "bg-gray-100 text-gray-600"}`}>{l}</button>
         ))}
       </div>
+      {docClaim && (
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4" onClick={closeDocs}>
+          <div className="w-full max-w-lg rounded-2xl bg-white p-5 space-y-3 my-8" onClick={(e) => e.stopPropagation()}>
+            <div><p className="text-lg font-semibold text-gray-900">{docClaim.patient_name}</p><p className="text-xs text-gray-500">Documents ready: {docs.filter((d) => d.done).length}/{docs.length}</p></div>
+            {docs.length === 0 ? <p className="text-sm text-gray-400">No documents listed.</p> : (
+              <div className="space-y-1">
+                {docs.map((d) => (
+                  <div key={d.id} className="flex items-center justify-between gap-2 rounded-lg border border-gray-100 px-3 py-2">
+                    <label className="flex items-center gap-2 text-sm text-gray-800"><input type="checkbox" checked={!!d.done} disabled={!canEditDocs} onChange={() => tick(d)} />{d.label}</label>
+                    {canEditDocs ? <button type="button" onClick={() => removeDoc(d)} className="text-xs text-red-600">Remove</button> : null}
+                  </div>
+                ))}
+              </div>
+            )}
+            {canEditDocs ? (
+              <div className="flex gap-2"><Input placeholder="Add a document..." value={newDoc} onChange={(e) => setNewDoc(e.target.value)} /><button type="button" onClick={addDoc} className="px-4 py-2 rounded-lg bg-teal-500 text-white text-sm font-medium">Add</button></div>
+            ) : <p className="text-xs text-gray-500">Documents can only be changed while the claim is a draft or has a query open.</p>}
+            <button type="button" onClick={closeDocs} className="px-5 py-2 rounded-lg bg-gray-100 text-gray-700 text-sm font-medium">Close</button>
+          </div>
+        </div>
+      )}
       {rows.length === 0 ? <div className="text-center py-16 text-gray-400">No claims here.</div> : (
         <div className="space-y-2">
           {rows.map((c) => (
@@ -142,6 +184,7 @@ export default function InsuranceClaims() {
                 <span className={"px-2 py-1 rounded-full text-xs font-medium " + (BADGE[c.status] || "bg-gray-100 text-gray-500")}>{c.status}</span>
               </div>
               <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={() => openDocs(c)} className="px-3 py-1.5 rounded-lg bg-gray-100 text-gray-700 text-xs font-medium">Documents{c.docs_total ? " (" + (c.docs_done || 0) + "/" + c.docs_total + ")" : ""}</button>
                 {(c.status === "draft" || c.status === "query") && <button type="button" onClick={() => openEdit(c)} className="px-3 py-1.5 rounded-lg bg-gray-100 text-gray-700 text-xs font-medium">Edit</button>}
                 {(ACTS[c.status] || []).map(([k, l]) => (
                   <button key={k} type="button" disabled={busy} onClick={() => act(c, k)}
