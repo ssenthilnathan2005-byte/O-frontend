@@ -16,6 +16,8 @@ import HAInventory from "../pages/hospital-admin/HAInventory";
 import HALab from "../pages/hospital-admin/HALab";
 import HAHR from "../pages/hospital-admin/HAHR";
 import HAWards from "../pages/hospital-admin/HAWards";
+import HAInsurance from "../pages/hospital-admin/HAInsurance";
+import { FileCheck2 } from "lucide-react";
 
 const BASE = (import.meta.env.VITE_API_URL as string) || "http://localhost:4000/api";
 
@@ -121,6 +123,7 @@ const EXTRAS: Record<string, Extra> = {
   billing: { label: "Revenue", icon: Receipt, render: () => <HABilling /> },
   attendance: { label: "Attendance", icon: Fingerprint, render: () => <HAAttendance /> },
   pharmacy: { label: "Pharmacy", icon: Pill, render: () => <PharmacyPanel /> },
+  insurance: { label: "Insurance", icon: FileCheck2, render: () => <HAInsurance /> },
 };
 const EXTRA_KEYS = Object.keys(EXTRAS);
 

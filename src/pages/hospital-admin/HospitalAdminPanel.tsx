@@ -18,6 +18,8 @@ import HospitalFunctioning from "./HospitalFunctioning";
 import HAFrontDeskCollections from "./HAFrontDeskCollections";
 import HAInventory from "./HAInventory";
 import HALab from "./HALab";
+import HAInsurance from "./HAInsurance";
+import { FileCheck2 } from "lucide-react";
 import HAAttendance from "./HAAttendance";
 import HABilling from "./HABilling";
 import HAPermissions from "./HAPermissions";
@@ -40,6 +42,7 @@ const NAV_ITEMS = [
   { path: "/admin/hr", label: "HR / Staff", icon: ClipboardList },
   { path: "/admin/inventory", label: "Inventory", icon: Package },
   { path: "/admin/ipd", label: "IPD / Inward", icon: BedDouble },
+  { path: "/admin/insurance", label: "Insurance", icon: FileCheck2 },
   { path: "/admin/lab", label: "Laboratory", icon: FlaskConical },
   { path: "/admin/patients", label: "Live Patients", icon: Users2 },
   { path: "/admin/nurses", label: "Nurses", icon: HeartPulse },
@@ -123,6 +126,7 @@ export default function HospitalAdminPanel() {
     const need = route.path.startsWith("/admin/pharmacy") ? "pharmacy" : NAV_MODULE[route.path];
     if (!has(need)) return <div className="p-6 text-sm text-gray-500">This module is not enabled for your hospital type.</div>;
     if (route.path === "/admin/ipd") return <HAInward />;
+    if (route.path === "/admin/insurance") return <HAInsurance />;
     if (route.path === "/admin/patients") return <HAPatients />;
     if (route.path === "/admin/all-patients") return <HAAllPatients />;
     if (route.path === "/admin/pharmacy/revenue") return <PharmRevenue />;

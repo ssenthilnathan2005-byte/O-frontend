@@ -40,6 +40,7 @@ const MODULE_META: Record<string, { label: string; hint: string; group: string; 
   billing: { label: "Billing", hint: "Billing and collections", group: "Finance", sensitive: true },
   hr: { label: "HR / Staff", hint: "Staff list, salary and employment", group: "Administration", sensitive: true },
   attendance: { label: "Attendance", hint: "Staff attendance records", group: "Administration" },
+  insurance: { label: "Insurance & TPA", hint: "Patient insurance details, insurers and TPAs", group: "Finance" },
 };
 const GROUP_ORDER = ["Clinical", "Pharmacy & Stock", "Finance", "Administration"];
 
