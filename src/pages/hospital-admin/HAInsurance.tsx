@@ -65,6 +65,7 @@ function PatientForm({ adm, insurers, onClose, onSaved }: { adm: Adm; insurers: 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [existing, setExisting] = useState(false);
+  const [pre, setPre] = useState<{ insurer: string; matched: boolean } | null>(null);
   const [f, setF] = useState({ insurerId: "", tpaId: "", policyNumber: "", memberId: "", policyHolder: "", coverageType: "cashless", policyValidTill: "", sumInsured: "", verification: "pending", notes: "" });
   const set = (k: string, v: string) => setF((p) => ({ ...p, [k]: v }));
 
@@ -74,6 +75,26 @@ function PatientForm({ adm, insurers, onClose, onSaved }: { adm: Adm; insurers: 
       try {
         const d = await call("/inward/" + adm.id);
         const i = d.insurance;
+        if (!off && !i) {
+          // New insurance entry: offer what the patient saved in their own login. Optional, never blocks the form.
+          try {
+            const p = await call("/inward/" + adm.id + "/patient-policy");
+            if (!off && p && p.found) {
+              const nm = String(p.insurerName || "").trim().toLowerCase();
+              const pool = insurers.filter((x) => x.kind === "insurer" && x.active);
+              const exact = nm ? pool.find((x) => x.name.trim().toLowerCase() === nm) : undefined;
+              const part = nm ? pool.filter((x) => x.name.toLowerCase().includes(nm) || nm.includes(x.name.toLowerCase())) : [];
+              const hit = exact || (part.length === 1 ? part[0] : undefined);
+              setF((prev) => ({
+                ...prev,
+                insurerId: hit ? hit.id : prev.insurerId,
+                policyNumber: p.policyNumber || "", memberId: p.memberId || "",
+                policyHolder: p.policyHolder || "", policyValidTill: p.validTill || "",
+              }));
+              setPre({ insurer: String(p.insurerName || ""), matched: !!hit });
+            }
+          } catch (_e) { /* no saved details, or not available */ }
+        }
         if (!off && i) {
           setExisting(true);
           setF({
@@ -124,6 +145,12 @@ function PatientForm({ adm, insurers, onClose, onSaved }: { adm: Adm; insurers: 
               </select></div>
           </div>
           {companies.length === 0 && <p className="text-xs text-amber-700">No insurance companies yet. Add them in the Insurers tab first.</p>}
+          {pre && (
+            <p className="rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-blue-800">
+              {"Pre-filled from the patient's own saved details. Please verify against the insurance card before saving."}
+              {pre.insurer && !pre.matched ? " The patient entered the insurer as \"" + pre.insurer + "\", which is not in your Insurers list. Pick it above or add it in the Insurers tab." : ""}
+            </p>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div><label className={label}>Policy number</label><input className={field} value={f.policyNumber} onChange={(e) => set("policyNumber", e.target.value)} maxLength={80} /></div>
             <div><label className={label}>Member / insurance ID</label><input className={field} value={f.memberId} onChange={(e) => set("memberId", e.target.value)} maxLength={80} /></div>
