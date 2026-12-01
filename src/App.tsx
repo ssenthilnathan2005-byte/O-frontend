@@ -40,6 +40,8 @@ import LabTrackingPage from "./pages/patient/LabTrackingPage";
 import LabLogin from "./pages/LabLogin";
 import HospitalLabLogin from "./pages/HospitalLabLogin";
 import HospitalLabDashboard from "./pages/HospitalLabDashboard";
+import InsuranceDeskLogin from "./pages/InsuranceDeskLogin";
+import InsuranceDeskDashboard from "./pages/InsuranceDeskDashboard";
 import ComingSoonPage from "./pages/patient/ComingSoonPage";
 import PharmacyDetailPage from "./pages/patient/PharmacyDetailPage";
 import PharmacyOwnerLogin from "./pages/PharmacyOwnerLogin";
@@ -501,6 +503,7 @@ function AppRoutes() {
       if (p === "/hospital-admin/login") return <HospitalAdminLogin />;
       if (p === "/lab-admin/login") return <LabLogin />;
       if (p === "/hospital-lab/login") return <HospitalLabLogin />;
+      if (p === "/insurance-desk/login") return <InsuranceDeskLogin />;
       if (p === "/pharmacy/login") return <PharmacyLogin />;
       if (p === "/front-office/login") return <FrontOfficeLogin />;
       if (p === "/nurse/login") return <NurseLogin />;
@@ -534,6 +537,7 @@ function AppRoutes() {
     if (userRole === "front_office") return <FrontOfficeDashboard />;
     if (userRole === "nurse") return <NurseDashboard />;
     if (userRole === "hospital_lab") return <HospitalLabDashboard />;
+    if (userRole === "insurance_desk") return <InsuranceDeskDashboard />;
     if (userRole === "lab_admin") return <LabDashboard />;
     if (userRole === "doctor") return <DoctorDashboard />;
     if (userRole === "pharmacy_owner") return <PharmacyOwnerDashboard />;
@@ -561,7 +565,7 @@ function AppRoutes() {
     return <PatientHomePage />; // /patient/dashboard
   }
 
-  const isAdmin = (user as any)?.role === "hospital_lab" || user?.role === "admin" || user?.role === "hospital_admin" || user?.role === "pharmacy" || user?.role === "pharmacy_owner" || (user as any)?.role === "nurse" || (user as any)?.role === "front_office";
+  const isAdmin = (user as any)?.role === "hospital_lab" || (user as any)?.role === "insurance_desk" || user?.role === "admin" || user?.role === "hospital_admin" || user?.role === "pharmacy" || user?.role === "pharmacy_owner" || (user as any)?.role === "nurse" || (user as any)?.role === "front_office";
   // Hide TopNav on login/terms screens (only when signed out) and on staff dashboards.
   const hideTopNav =
     route.path === "/mobile-preview" ||

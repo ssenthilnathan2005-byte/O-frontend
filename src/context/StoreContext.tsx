@@ -177,7 +177,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
     if (!u) return;
 
-    if (["nurse", "front_office", "pharmacy", "hospital_lab"].includes((u as any).role)) {
+    if (["nurse", "front_office", "pharmacy", "hospital_lab", "insurance_desk"].includes((u as any).role)) {
       const hid = (u as any).hospitalId;
       if (hid && document.visibilityState === "visible" && Date.now() - _bkDeniedAt > 60000 && Date.now() - _bkLastAt > 20000) {
         _bkLastAt = Date.now();

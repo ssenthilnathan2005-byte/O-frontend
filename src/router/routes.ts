@@ -18,12 +18,13 @@ export type Role =
   | "front_office"
   | "nurse"
   | "hospital_lab"
+  | "insurance_desk"
   | "lab_admin"
   | "pharmacy_owner";
 
 export const ROLES: readonly Role[] = [
   "patient", "doctor", "admin", "hospital_admin", "pharmacy",
-  "front_office", "nurse", "hospital_lab", "lab_admin", "pharmacy_owner",
+  "front_office", "nurse", "hospital_lab", "insurance_desk", "lab_admin", "pharmacy_owner",
 ];
 
 export function isRole(x: unknown): x is Role {
@@ -40,6 +41,7 @@ export type TabBase =
   | "/front-office"
   | "/nurse"
   | "/hospital-lab"
+  | "/insurance-desk"
   | "/lab-admin"
   | "/pharmacy-owner";
 
@@ -69,6 +71,10 @@ export const TAB_CONFIG: Record<TabBase, { default: string; slugs: Record<string
     slugs: { board: "dashboard", orders: "bookings", inpatients: "inpatients" },
   },
   "/lab-admin": { default: "tokens", slugs: { tokens: "dashboard", bookings: "bookings", tests: "tests" } },
+  "/insurance-desk": {
+    default: "inbox",
+    slugs: { inbox: "dashboard", verify: "verification", preauth: "pre-auth", claims: "claims" },
+  },
   "/pharmacy-owner": { default: "profile", slugs: { profile: "dashboard", enquiries: "enquiries" } },
 };
 
@@ -155,6 +161,7 @@ export type Route =
         | "/nurse/login"
         | "/lab-admin/login"
         | "/hospital-lab/login"
+        | "/insurance-desk/login"
         | "/pharmacy-owner/login"
         | "/pharmacy-owner/register";
     }
@@ -187,7 +194,7 @@ const SIMPLE = new Set<string>([
   "/patient/dashboard", "/patient/tokens", "/patient/admission",
   "/patient/prescriptions", "/patient/profile",
   "/hospital-admin/login", "/pharmacy/login", "/front-office/login", "/nurse/login",
-  "/lab-admin/login", "/hospital-lab/login", "/pharmacy-owner/login", "/pharmacy-owner/register",
+  "/lab-admin/login", "/hospital-lab/login", "/insurance-desk/login", "/pharmacy-owner/login", "/pharmacy-owner/register",
 ]);
 const HA_SET = new Set<string>(HOSPITAL_ADMIN_PATHS);
 const SUPER_SET = new Set<string>(SUPER_ADMIN_PATHS);
@@ -341,6 +348,7 @@ const TAB_OWNER: Record<TabBase, Role> = {
   "/front-office": "front_office",
   "/nurse": "nurse",
   "/hospital-lab": "hospital_lab",
+  "/insurance-desk": "insurance_desk",
   "/lab-admin": "lab_admin",
   "/pharmacy-owner": "pharmacy_owner",
 };
@@ -359,6 +367,7 @@ export function ownerOf(r: Route): Owner {
     case "/nurse/login":
     case "/lab-admin/login":
     case "/hospital-lab/login":
+    case "/insurance-desk/login":
     case "/pharmacy-owner/login":
     case "/pharmacy-owner/register":
       return "entry";
@@ -392,6 +401,7 @@ export function homeRoute(role: Role): Route {
     case "front_office": return { path: "/front-office" };
     case "nurse": return { path: "/nurse" };
     case "hospital_lab": return { path: "/hospital-lab" };
+    case "insurance_desk": return { path: "/insurance-desk" };
     case "lab_admin": return { path: "/lab-admin" };
     case "pharmacy_owner": return { path: "/pharmacy-owner" };
   }
@@ -405,6 +415,7 @@ export function loginRouteFor(role: Role): Route {
     case "front_office": return { path: "/front-office/login" };
     case "nurse": return { path: "/nurse/login" };
     case "hospital_lab": return { path: "/hospital-lab/login" };
+    case "insurance_desk": return { path: "/insurance-desk/login" };
     case "lab_admin": return { path: "/lab-admin/login" };
     case "pharmacy_owner": return { path: "/pharmacy-owner/login" };
     default: return { path: "/login", tab: "patient", patientMode: "login" }; // patient, platform admin
