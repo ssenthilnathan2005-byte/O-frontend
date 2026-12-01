@@ -16,6 +16,7 @@ import { useStore } from "../context/StoreContext";
 import { Vitals, vitalsText } from "@/lib/vitals";
 import { useExtraNav, ExtraPanel } from "@/components/StaffExtras";
 import useModules from "@/hooks/useModules";
+import InsuranceSendButton from "../components/InsuranceSendButton";
 import HABedRequests from "./hospital-admin/HABedRequests";
 import IPDBillModal from "./hospital-admin/IPDBillModal";
 import { maternityApi } from "@/lib/maternityApi";
@@ -748,7 +749,7 @@ function Admit({ canBill = true }: { canBill?: boolean }) {
                       <Printer className="w-3 h-3" />{printingId === p.id ? "Preparing..." : "Print record"}
                     </button>
                   )}
-                  {insMods.has("insurance") && <button type="button" onClick={async () => { try { const r = await fetch(BASE + "/insurance-referrals", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + getToken() }, body: JSON.stringify({ inwardId: p.id }) }); const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "Failed"); toast.success("Sent to Insurance Desk"); } catch (e: any) { toast.error(e?.message || "Failed"); } }} className="flex items-center gap-1 text-xs text-blue-700 border border-blue-200 rounded-md px-2 py-0.5 hover:bg-blue-50">Send to Insurance Desk</button>} {canBill && <button type="button" onClick={() => setBillId(p.id)} className="flex items-center gap-1 text-xs text-teal-700 border border-teal-200 rounded-md px-2 py-0.5 hover:bg-teal-50"><Receipt className="w-3 h-3" />Bill</button>}
+                  {insMods.has("insurance") && <InsuranceSendButton inwardId={p.id} />} {canBill && <button type="button" onClick={() => setBillId(p.id)} className="flex items-center gap-1 text-xs text-teal-700 border border-teal-200 rounded-md px-2 py-0.5 hover:bg-teal-50"><Receipt className="w-3 h-3" />Bill</button>}
                 </div>
               </div>
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
