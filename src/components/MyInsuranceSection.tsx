@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { ShieldCheck, Loader2, Save, Trash2 } from "lucide-react";
 import { patientInsurance } from "../api";
 
-const EMPTY = { insurerName: "", policyNumber: "", memberId: "", policyHolder: "", validTill: "" };
+const EMPTY = { insurerName: "", policyNumber: "", memberId: "", policyHolder: "", validTill: "", sumInsured: "" };
 
 // The patient saves health-insurance details once. The hospital's insurance desk can ask for these at admission.
 export default function MyInsuranceSection() {
@@ -53,6 +53,7 @@ export default function MyInsuranceSection() {
           <input className={input} placeholder="Policy number" value={f.policyNumber} onChange={(e) => set("policyNumber", e.target.value)} />
           <input className={input} placeholder="Member / insurance ID" value={f.memberId} onChange={(e) => set("memberId", e.target.value)} />
           <input className={input} placeholder="Policy holder name" value={f.policyHolder} onChange={(e) => set("policyHolder", e.target.value)} />
+          <input className={input} inputMode="decimal" placeholder="Sum insured in rupees (optional)" value={f.sumInsured} onChange={(e) => set("sumInsured", e.target.value.replace(/[^0-9.]/g, ""))} />
           <label className="block text-xs text-gray-500">Valid till
             <input type="date" className={input + " mt-1"} value={f.validTill} onChange={(e) => set("validTill", e.target.value)} />
           </label>

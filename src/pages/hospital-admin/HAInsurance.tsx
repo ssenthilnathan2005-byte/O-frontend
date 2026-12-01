@@ -66,6 +66,18 @@ function PatientForm({ adm, insurers, onClose, onSaved }: { adm: Adm; insurers: 
   const [saving, setSaving] = useState(false);
   const [existing, setExisting] = useState(false);
   const [pre, setPre] = useState<{ insurer: string; matched: boolean } | null>(null);
+  // Existing record with no sum insured yet: offer the one the patient saved. Only fills a blank, never overwrites.
+  useEffect(() => {
+    if (loading || !existing) return;
+    let off = false;
+    (async () => {
+      try {
+        const p = await call("/inward/" + adm.id + "/patient-policy");
+        if (!off && p && p.found && p.sumInsured) setF((prev) => (prev.sumInsured ? prev : { ...prev, sumInsured: String(p.sumInsured) }));
+      } catch (_e) { /* optional */ }
+    })();
+    return () => { off = true; };
+  }, [loading, existing, adm.id, call]);
   const [f, setF] = useState({ insurerId: "", tpaId: "", policyNumber: "", memberId: "", policyHolder: "", coverageType: "cashless", policyValidTill: "", sumInsured: "", verification: "pending", notes: "" });
   const set = (k: string, v: string) => setF((p) => ({ ...p, [k]: v }));
 
@@ -89,7 +101,7 @@ function PatientForm({ adm, insurers, onClose, onSaved }: { adm: Adm; insurers: 
                 ...prev,
                 insurerId: hit ? hit.id : prev.insurerId,
                 policyNumber: p.policyNumber || "", memberId: p.memberId || "",
-                policyHolder: p.policyHolder || "", policyValidTill: p.validTill || "",
+                policyHolder: p.policyHolder || "", policyValidTill: p.validTill || "", sumInsured: p.sumInsured || "",
               }));
               setPre({ insurer: String(p.insurerName || ""), matched: !!hit });
             }
