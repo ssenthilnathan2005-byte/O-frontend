@@ -639,6 +639,7 @@ function Admit({ canBill = true }: { canBill?: boolean }) {
   const [beds, setBeds] = useState<Bed[]>([]);
   const [inward, setInward] = useState<Admitted[]>([]);
   const [aq, setAq] = useState(""); // ADMIT_SEARCH_V1
+  const insMods = useModules();
   const aql = aq.trim().toLowerCase();
   const inwardShown = inward.filter(p => !aql || [p.patient_name, p.phone, p.ward, p.bed_number, p.admitting_doctor_name, p.diagnosis, p.gender, p.area, p.uhid].some(v => (v || "").toLowerCase().includes(aql)));
   const empty = { patientName: "", phone: "", age: "", gender: "", admittingDoctorId: "", bed: "", diagnosis: "", notes: "", uhid: "", area: "" };
@@ -747,7 +748,7 @@ function Admit({ canBill = true }: { canBill?: boolean }) {
                       <Printer className="w-3 h-3" />{printingId === p.id ? "Preparing..." : "Print record"}
                     </button>
                   )}
-                  {canBill && <button type="button" onClick={() => setBillId(p.id)} className="flex items-center gap-1 text-xs text-teal-700 border border-teal-200 rounded-md px-2 py-0.5 hover:bg-teal-50"><Receipt className="w-3 h-3" />Bill</button>}
+                  {insMods.has("insurance") && <button type="button" onClick={async () => { try { const r = await fetch(BASE + "/insurance-referrals", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + getToken() }, body: JSON.stringify({ inwardId: p.id }) }); const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "Failed"); toast.success("Sent to Insurance Desk"); } catch (e: any) { toast.error(e?.message || "Failed"); } }} className="flex items-center gap-1 text-xs text-blue-700 border border-blue-200 rounded-md px-2 py-0.5 hover:bg-blue-50">Send to Insurance Desk</button>} {canBill && <button type="button" onClick={() => setBillId(p.id)} className="flex items-center gap-1 text-xs text-teal-700 border border-teal-200 rounded-md px-2 py-0.5 hover:bg-teal-50"><Receipt className="w-3 h-3" />Bill</button>}
                 </div>
               </div>
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
