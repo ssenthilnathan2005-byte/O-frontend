@@ -22,7 +22,7 @@ const PRINT_CSS = `
 
 // Shows an "Invoice" button on a stay once the hospital has issued the invoice (i.e. after discharge).
 // While the patient is still admitted, or if no invoice exists yet, it renders nothing.
-export default function PatientInvoice({ inwardId }: { inwardId: string }) {
+export default function PatientInvoice({ inwardId, insurance }: { inwardId: string; insurance?: any }) {
   const [bill, setBill] = useState<any | null>(null);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(true);
@@ -48,7 +48,7 @@ export default function PatientInvoice({ inwardId }: { inwardId: string }) {
 
   const items: any[] = bill.items || [];
   const payments: any[] = bill.payments || [];
-  const due = Number(bill.balance || 0);
+  const due = insurance && Number(insurance.coverage) > 0 && Number(bill.balance || 0) >= 0 ? Number(insurance.patientPayable || 0) : Number(bill.balance || 0);
 
   return (
     <>
@@ -139,6 +139,12 @@ export default function PatientInvoice({ inwardId }: { inwardId: string }) {
                 <div className="flex justify-between"><span className="text-gray-600">SGST ({bill.sgstRate}%)</span><span>{rupee(bill.sgst)}</span></div>
               )}
               <div className="flex justify-between border-t pt-1 text-base font-bold"><span>Total</span><span>{rupee(bill.total)}</span></div>
+              {insurance && Number(insurance.coverage) > 0 && (
+                <>
+                  <div className="flex justify-between"><span className="text-gray-600">Covered by insurance</span><span>{rupee(insurance.coverage)}</span></div>
+                  <div className="flex justify-between"><span className="text-gray-600">Your share (co-pay and items not covered)</span><span>{rupee(insurance.patientShare)}</span></div>
+                </>
+              )}
               <div className="flex justify-between"><span className="text-gray-600">Paid</span><span>{rupee(bill.paid)}</span></div>
               <div className={"flex justify-between border-t pt-1 text-base font-bold " + (due > 0 ? "text-red-600" : "text-green-700")}>
                 <span>{due > 0 ? "Remaining balance" : "Paid in full"}</span>

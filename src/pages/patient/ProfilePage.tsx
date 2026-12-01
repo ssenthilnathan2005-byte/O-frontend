@@ -13,6 +13,7 @@ import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { KeyRound, Info, Eye, EyeOff } from "lucide-react";
 import { setPatientPassword, changePatientPassword } from "../../api";
 import FamilyMembersSection from "@/components/FamilyMembersSection";
+import MyInsuranceSection from "@/components/MyInsuranceSection";
 import PhoneRequestsCard from "@/components/PhoneRequestsCard";
 
 type PermStatus = "granted" | "denied" | "prompt" | "gps-off" | "unknown";
@@ -659,7 +660,8 @@ export default function ProfilePage() {
 
       <PhoneRequestsSection />
 
-      <FamilyMembersSection />
+      <MyInsuranceSection />
+<FamilyMembersSection />
 
       {/* Permissions */}
       <div className="space-y-3 bg-white border border-gray-200 rounded-2xl p-4 mt-4">

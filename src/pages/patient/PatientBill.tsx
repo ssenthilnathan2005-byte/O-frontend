@@ -4,7 +4,11 @@ import { ipdBilling } from "../../api";
 
 const rupee = (n: number) => "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
 
-export default function PatientBill({ inwardId }: { inwardId: string }) {
+// What the patient still has to pay: when insurance covers part of the bill, the insurer's share is not owed by the patient.
+const ownBalance = (bill: any, ins?: any) =>
+  ins && Number(ins.coverage) > 0 && Number(bill.balance) >= 0 ? Number(ins.patientPayable) : Number(bill.balance);
+
+export default function PatientBill({ inwardId, insurance }: { inwardId: string; insurance?: any }) {
   const [open, setOpen] = useState(false);
   const [bill, setBill] = useState<any>(null);
   const [loading, setLoading] = useState(false);
@@ -44,9 +48,16 @@ export default function PatientBill({ inwardId }: { inwardId: string }) {
           {Number(bill.cgstRate) > 0 && <div className="flex justify-between"><span className="text-gray-600">CGST ({bill.cgstRate}%)</span><span>{rupee(bill.cgst)}</span></div>}
           {Number(bill.sgstRate) > 0 && <div className="flex justify-between"><span className="text-gray-600">SGST ({bill.sgstRate}%)</span><span>{rupee(bill.sgst)}</span></div>}
           <div className="flex justify-between font-semibold border-t pt-1.5"><span>Total</span><span>{rupee(bill.total)}</span></div>
+          {insurance && Number(insurance.coverage) > 0 && (
+            <div className="rounded-lg bg-blue-50 px-3 py-2 text-xs text-blue-900 space-y-0.5">
+              <div className="flex justify-between"><span>Insurance pays</span><b>{rupee(insurance.coverage)}</b></div>
+              <div className="flex justify-between"><span>You pay (co-pay and items not covered)</span><b>{rupee(insurance.patientShare)}</b></div>
+              {Number(insurance.receivable) > 0 && <div className="text-[11px] text-blue-700">{rupee(insurance.receivable)} is yet to be received from the insurer. You do not need to pay it.</div>}
+            </div>
+          )}
           <div className="flex justify-between text-green-700"><span>Paid</span><span>{rupee(bill.paid)}</span></div>
-          <div className={"flex justify-between font-bold " + (bill.balance > 0 ? "text-red-600" : "text-teal-700")}>
-            <span>{bill.balance < 0 ? "Refund due" : "Remaining balance"}</span><span>{rupee(Math.abs(bill.balance))}</span>
+          <div className={"flex justify-between font-bold " + (ownBalance(bill, insurance) > 0 ? "text-red-600" : "text-teal-700")}>
+            <span>{ownBalance(bill, insurance) < 0 ? "Refund due" : "Remaining balance"}</span><span>{rupee(Math.abs(ownBalance(bill, insurance)))}</span>
           </div>
           {bill.status === "admitted" && <p className="text-[11px] text-gray-400">Running bill. The final amount is fixed at discharge.</p>}
         </div>
