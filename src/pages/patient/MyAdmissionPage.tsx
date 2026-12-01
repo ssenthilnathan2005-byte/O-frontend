@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, BedDouble, Loader2, Stethoscope, Calendar, Building2 } from "lucide-react";
-import { bedBookings, patientInsurance } from "../../api";
+import { bedBookings } from "../../api";
 import { useRouter } from "../../router/RouterContext";
 import { useLiveRefresh } from "../../hooks/useLiveRefresh";
 import PatientBill from "./PatientBill";
-import InsuranceStatusLine from "./InsuranceStatusLine";
 import PatientInvoice from "./PatientInvoice";
 import PatientReport from "./PatientReport";
 
@@ -19,7 +18,6 @@ function daysBetween(from: string, to?: string | null) {
 export default function MyAdmissionPage() {
   const { navigate } = useRouter();
   const [stays, setStays] = useState<any[]>([]);
-  const [insMap, setInsMap] = useState<Record<string, any>>({});
   const [requests, setRequests] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
@@ -28,9 +26,6 @@ export default function MyAdmissionPage() {
     try {
       const [s, r] = await Promise.all([bedBookings.myStays(), bedBookings.mine()]);
       setStays(s); setRequests(r); setErr("");
-      patientInsurance.stays()
-        .then((a) => { const m: Record<string, any> = {}; for (const x of a || []) m[x.inwardId] = x; setInsMap(m); })
-        .catch(() => {});
     } catch (e: any) { setErr(e.message || "Could not load your admission details"); }
     finally { setLoading(false); }
   }, []);
@@ -86,8 +81,7 @@ export default function MyAdmissionPage() {
             </div>
             {s.diagnosis && <p className="text-xs text-gray-600 border-t pt-2">Reason: {s.diagnosis}</p>}
             {s.daily_rate > 0 && <p className="text-xs text-gray-500 border-t pt-2">Bed charge: {rupee(s.daily_rate)} per day</p>}
-            <InsuranceStatusLine info={insMap[s.id]} />
-            <PatientBill inwardId={s.id} insurance={insMap[s.id]} />
+            <PatientBill inwardId={s.id} />
             <PatientReport inwardId={s.id} />
           </div>
         ))}
@@ -118,9 +112,8 @@ export default function MyAdmissionPage() {
                 <p className="text-sm font-semibold text-gray-900">{s.hospital_name || "Hospital"}</p>
                 <p className="text-xs text-gray-600">{s.ward || "-"}{s.bed_number ? " · Bed " + s.bed_number : ""}</p>
                 <p className="text-xs text-gray-500">{fmt(s.admitted_at)} to {fmt(s.discharged_at)} ({daysBetween(s.admitted_at, s.discharged_at)} days)</p>
-                <InsuranceStatusLine info={insMap[s.id]} />
-                <PatientBill inwardId={s.id} insurance={insMap[s.id]} />
-                <PatientInvoice inwardId={s.id} insurance={insMap[s.id]} />
+                <PatientBill inwardId={s.id} />
+                <PatientInvoice inwardId={s.id} />
               </div>
             ))}
           </div>

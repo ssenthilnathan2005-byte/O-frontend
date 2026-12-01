@@ -109,7 +109,6 @@ export const HOSPITAL_ADMIN_PATHS = [
   "/admin/hr",
   "/admin/inventory",
   "/admin/ipd",
-  "/admin/insurance",
   "/admin/lab",
   "/admin/patients",
   "/admin/nurses",

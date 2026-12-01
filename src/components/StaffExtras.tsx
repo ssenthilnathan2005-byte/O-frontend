@@ -16,8 +16,6 @@ import HAInventory from "../pages/hospital-admin/HAInventory";
 import HALab from "../pages/hospital-admin/HALab";
 import HAHR from "../pages/hospital-admin/HAHR";
 import HAWards from "../pages/hospital-admin/HAWards";
-import HAInsurance from "../pages/hospital-admin/HAInsurance";
-import { FileCheck2 } from "lucide-react";
 
 const BASE = (import.meta.env.VITE_API_URL as string) || "http://localhost:4000/api";
 
@@ -85,7 +83,7 @@ function RevenuePanel() {
             {card("Revenue", inr(k?.revenue), k?.revenuePrevious != null ? "Previous period " + inr(k.revenuePrevious) : undefined)}
             {card("Cash", inr(k?.paymentSplit?.cash))}
             {card("UPI", inr(k?.paymentSplit?.upi))}
-            {card("Insurance", inr(k?.paymentSplit?.insurance))}
+            {card("TPA", inr(k?.paymentSplit?.tpa))}
             {card("Receivables", inr(k?.receivables))}
             {card("Bookings", k?.bookings ? String(k.bookings.total) : "\u2014", k?.bookings ? k.bookings.completed + " completed" : undefined)}
           </div>
@@ -123,7 +121,6 @@ const EXTRAS: Record<string, Extra> = {
   billing: { label: "Revenue", icon: Receipt, render: () => <HABilling /> },
   attendance: { label: "Attendance", icon: Fingerprint, render: () => <HAAttendance /> },
   pharmacy: { label: "Pharmacy", icon: Pill, render: () => <PharmacyPanel /> },
-  insurance: { label: "Insurance", icon: FileCheck2, render: () => <HAInsurance /> },
 };
 const EXTRA_KEYS = Object.keys(EXTRAS);
 

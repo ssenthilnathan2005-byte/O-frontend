@@ -338,13 +338,6 @@ export const ipdBilling = {
   removePayment: (id: string, paymentId: string, reason?: string) => del<any>(`/ipd-billing/${id}/payments/${paymentId}${reason ? "?reason=" + encodeURIComponent(reason) : ""}`),
 };
 
-export const patientInsurance = {
-  mine:   ()               => get<any>(`/patient-insurance/mine`),
-  save:   (data: any)      => post<any>(`/patient-insurance/mine`, data),
-  remove: ()               => del<any>(`/patient-insurance/mine`),
-  stays:  ()               => get<any[]>(`/patient-insurance/stays`),
-};
-
 export const nursing = {
   listVitals:   (patientId: string) => get<any[]>(`/nursing/vitals?patientId=${patientId}`),
   addVitals:    (data: any)         => post<any>(`/nursing/vitals`, data),

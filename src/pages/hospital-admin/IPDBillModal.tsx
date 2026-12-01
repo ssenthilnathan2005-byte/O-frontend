@@ -43,25 +43,6 @@ export default function IPDBillModal({ inwardId, onClose }: { inwardId: string; 
     } catch (e: any) { setErr(e.message || "Could not load bill"); }
   }, [inwardId, applyBill]);
   useEffect(() => { load(); }, [load]);
-  // Keep insurance and payment figures live while the bill is open. Only these fields are merged,
-  // so bed rate, discount and GST inputs being edited are never overwritten.
-  useEffect(() => {
-    const t = setInterval(async () => {
-      if (document.hidden) return;
-      try {
-        const b = await ipdBilling.get(inwardId);
-        setBill((prev: any) => {
-          if (!prev || !b) return prev;
-          const next = { ...prev };
-          for (const k of ["insurance", "insuranceReceivable", "insuranceAdjustment", "grossBalance", "paid", "balance", "payments"]) {
-            if (k in b) next[k] = b[k];
-          }
-          return next;
-        });
-      } catch (_e) { /* ignore, the next tick retries */ }
-    }, 20000);
-    return () => clearInterval(t);
-  }, [inwardId]);
 
   // Changing a closed (discharged) bill needs a reason; the server logs it. Removing a payment always needs one.
   function askReason(need: boolean): { ok: boolean; reason?: string } {
@@ -89,7 +70,7 @@ export default function IPDBillModal({ inwardId, onClose }: { inwardId: string; 
         : { discount: Number(bill.discount || 0), taxable: Number(bill.taxable ?? round2(Number(bill.subtotal || 0) - Number(bill.discount || 0))), cgst: Number(bill.cgst || 0), sgst: Number(bill.sgst || 0), total: Number(bill.total || 0) })
     : null;
   const liveTotal = live ? live.total : 0;
-  const liveBalance = bill ? round2(liveTotal - Number(bill.paid || 0) - Number(bill.insuranceAdjustment || 0)) : 0;
+  const liveBalance = bill ? round2(liveTotal - Number(bill.paid || 0)) : 0;
   const shownCgstRate = dirty ? cgstNum : Number(bill?.cgstRate || 0);
   const shownSgstRate = dirty ? sgstNum : Number(bill?.sgstRate || 0);
   const shownDiscType = dirty ? discType : (bill?.discountType || "amount");
@@ -140,31 +121,6 @@ export default function IPDBillModal({ inwardId, onClose }: { inwardId: string; 
             <button onClick={onClose} className="p-1.5 rounded hover:bg-gray-100"><X className="w-4 h-4" /></button>
           </div>
         </div>
-        {bill && bill.insurance && (
-          <div className="mx-4 mb-2 rounded-lg border border-blue-100 bg-blue-50/60 px-3 py-2 text-xs text-blue-900">
-            <div className="flex flex-wrap items-center justify-between gap-1">
-              <span className="font-semibold">Insurance · {bill.insurance.insurer || "Insurer not set"}{bill.insurance.tpa ? " via " + bill.insurance.tpa : ""}</span>
-              <span className="rounded-full border border-blue-200 bg-white px-2 py-0.5 capitalize">{bill.insurance.claimStatus ? String(bill.insurance.claimStatus).replace(/_/g, " ") : "no claim yet"}</span>
-            </div>
-            <p className="mt-0.5 text-blue-800/80">
-              Policy {bill.insurance.policyNumber || "-"} · Member ID {bill.insurance.memberId || "-"} · Claim no. {bill.insurance.claimRef || "-"}{bill.insurance.approvalRef ? " · Approval " + bill.insurance.approvalRef : ""}
-            </p>
-            <div className="mt-1.5 grid grid-cols-2 gap-1.5 text-center sm:grid-cols-4">
-              <div className="rounded-md bg-white px-2 py-1"><div className="text-[10px] text-gray-500">Claimed</div><b>{bill.insurance.claimedAmount != null ? inr(Number(bill.insurance.claimedAmount)) : "-"}</b></div>
-              <div className="rounded-md bg-white px-2 py-1"><div className="text-[10px] text-gray-500">Approved</div><b>{bill.insurance.approvedAmount != null ? inr(Number(bill.insurance.approvedAmount)) : "-"}</b></div>
-              <div className="rounded-md bg-white px-2 py-1"><div className="text-[10px] text-gray-500">Insurance covers</div><b>{inr(Number(bill.insurance.coverage))}</b></div>
-              <div className="rounded-md bg-white px-2 py-1"><div className="text-[10px] text-gray-500">Patient payable</div><b>{inr(Number(bill.insurance.patientPayable))}</b></div>
-            </div>
-            {(Number(bill.insurance.receivable) > 0 || Number(bill.insurance.insurancePaid) > 0) && (
-              <p className="mt-1 text-blue-800/80">
-                Received from insurer {inr(Number(bill.insurance.insurancePaid))}{Number(bill.insurance.receivable) > 0 ? " · still to receive " + inr(Number(bill.insurance.receivable)) : ""}
-              </p>
-            )}
-          </div>
-        )}
-        {bill && !bill.insurance && Number(bill.insuranceReceivable) > 0 && (
-          <p className="mx-4 mb-2 rounded-lg bg-blue-50 px-3 py-1.5 text-xs text-blue-800">Insurance receivable <b>{inr(Number(bill.insuranceReceivable))}</b>: authorised by the insurer, not received yet. The patient's own balance is <b>{inr(Math.max(0, Number(bill.balance) - Number(bill.insuranceReceivable)))}</b>.</p>
-        )}
         {bill && (
           <div className="grid grid-cols-3 gap-2 text-center px-4 pb-3">
             <div className="rounded-lg bg-gray-50 p-2"><p className="text-[11px] text-gray-500">Final total</p><p className="font-semibold">{inr(liveTotal)}</p></div>
@@ -303,12 +259,6 @@ export default function IPDBillModal({ inwardId, onClose }: { inwardId: string; 
                   {shownSgstRate > 0 && <div className="flex justify-between text-gray-600"><span>SGST ({shownSgstRate}%)</span><span>{inr(live.sgst)}</span></div>}
                   {Number(bill.pharmacyTotal) > 0 && <div className="flex justify-between text-gray-600"><span>Pharmacy (GST included)</span><span>{inr(bill.pharmacyTotal)}</span></div>}
                   <div className="flex justify-between font-semibold text-base border-t pt-1 mt-1"><span>Final total</span><span>{inr(live.total)}</span></div>
-                  {Number(bill.insuranceAdjustment) > 0 && (
-                    <>
-                      <div className="flex justify-between text-blue-700"><span>Insurance Adjustment (approved claim)</span><span>-{inr(Number(bill.insuranceAdjustment))}</span></div>
-                      <div className="flex justify-between font-semibold"><span>Patient payable (after paid and adjustment)</span><span>{inr(Math.max(0, liveBalance))}</span></div>
-                    </>
-                  )}
                 </div>
               )}
               <div className="flex items-center justify-between gap-2">

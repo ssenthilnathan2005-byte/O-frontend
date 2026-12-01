@@ -809,8 +809,8 @@ export default function FrontOfficeDashboard() {
 
   const hospitalName = user?.hospitalName || "Front Office";
   const searchNav = extraNav.filter((n: any) => n.key === "x:all_patients");
-  const ipdNav = extraNav.filter((n: any) => n.key === "x:ipd" || n.key === "x:insurance");
-  const moreNav = extraNav.filter((n: any) => n.key !== "x:all_patients" && n.key !== "x:ipd" && n.key !== "x:insurance");
+  const ipdNav = extraNav.filter((n: any) => n.key === "x:ipd");
+  const moreNav = extraNav.filter((n: any) => n.key !== "x:all_patients" && n.key !== "x:ipd");
   const groups: { title: string; items: { key: string; label: string; icon: any }[] }[] = [
     { title: "Outpatient", items: [
       { key: "op", label: "Today's outpatients", icon: UserCheck },
