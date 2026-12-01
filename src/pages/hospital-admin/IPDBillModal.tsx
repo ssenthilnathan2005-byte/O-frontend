@@ -43,6 +43,25 @@ export default function IPDBillModal({ inwardId, onClose }: { inwardId: string; 
     } catch (e: any) { setErr(e.message || "Could not load bill"); }
   }, [inwardId, applyBill]);
   useEffect(() => { load(); }, [load]);
+  // Keep insurance and payment figures live while the bill is open. Only these fields are merged,
+  // so bed rate, discount and GST inputs being edited are never overwritten.
+  useEffect(() => {
+    const t = setInterval(async () => {
+      if (document.hidden) return;
+      try {
+        const b = await ipdBilling.get(inwardId);
+        setBill((prev: any) => {
+          if (!prev || !b) return prev;
+          const next = { ...prev };
+          for (const k of ["insurance", "insuranceReceivable", "paid", "balance", "payments"]) {
+            if (k in b) next[k] = b[k];
+          }
+          return next;
+        });
+      } catch (_e) { /* ignore, the next tick retries */ }
+    }, 20000);
+    return () => clearInterval(t);
+  }, [inwardId]);
 
   // Changing a closed (discharged) bill needs a reason; the server logs it. Removing a payment always needs one.
   function askReason(need: boolean): { ok: boolean; reason?: string } {
