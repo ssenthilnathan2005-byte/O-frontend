@@ -121,6 +121,9 @@ export default function IPDBillModal({ inwardId, onClose }: { inwardId: string; 
             <button onClick={onClose} className="p-1.5 rounded hover:bg-gray-100"><X className="w-4 h-4" /></button>
           </div>
         </div>
+        {bill && Number(bill.insuranceReceivable) > 0 && (
+          <p className="mx-4 mb-2 rounded-lg bg-blue-50 px-3 py-1.5 text-xs text-blue-800">Insurance receivable <b>{inr(Number(bill.insuranceReceivable))}</b>: authorised by the insurer, not received yet. The patient's own balance is <b>{inr(Math.max(0, Number(bill.balance) - Number(bill.insuranceReceivable)))}</b>.</p>
+        )}
         {bill && (
           <div className="grid grid-cols-3 gap-2 text-center px-4 pb-3">
             <div className="rounded-lg bg-gray-50 p-2"><p className="text-[11px] text-gray-500">Final total</p><p className="font-semibold">{inr(liveTotal)}</p></div>

@@ -5,6 +5,7 @@ import DateInput from "@/components/DateInput";
 import { getToken } from "../../api";
 import { useStore } from "../../context/StoreContext";
 import HAPreauth from "./HAPreauth";
+import HAClaims from "./HAClaims";
 
 const BASE = (import.meta.env.VITE_API_URL as string) || "http://localhost:4000/api";
 
@@ -202,7 +203,7 @@ function InsurerForm({ item, onClose, onSaved }: { item: Insurer | null; onClose
 
 export default function HAInsurance() {
   const { call } = useApi();
-  const [tab, setTab] = useState<"patients" | "preauth" | "insurers">("patients");
+  const [tab, setTab] = useState<"patients" | "preauth" | "claims" | "insurers">("patients");
   const [status, setStatus] = useState<"admitted" | "discharged" | "all">("admitted");
   const [q, setQ] = useState("");
   const [rows, setRows] = useState<Adm[]>([]);
@@ -236,13 +237,13 @@ export default function HAInsurance() {
       </div>
 
       <div className="flex gap-2">
-        {([["patients", "Patients"], ["preauth", "Pre-authorisation"], ["insurers", "Insurers & TPAs"]] as const).map(([k, l]) => (
+        {([["patients", "Patients"], ["preauth", "Pre-authorisation"], ["claims", "Claims & settlement"], ["insurers", "Insurers & TPAs"]] as const).map(([k, l]) => (
           <button key={k} type="button" onClick={() => setTab(k)} className={"rounded-full px-4 py-1.5 text-sm font-medium " + (tab === k ? "bg-teal-600 text-white" : "bg-gray-100 text-gray-600")}>{l}</button>
         ))}
       </div>
 
       {err && <p className="text-sm text-red-600">{err}</p>}
-      {tab === "preauth" ? <HAPreauth /> : loading ? <div className="py-16 flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-teal-600" /></div> : tab === "patients" ? (
+      {tab === "preauth" ? <HAPreauth /> : tab === "claims" ? <HAClaims /> : loading ? <div className="py-16 flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-teal-600" /></div> : tab === "patients" ? (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             {(["admitted", "discharged", "all"] as const).map((s) => (
