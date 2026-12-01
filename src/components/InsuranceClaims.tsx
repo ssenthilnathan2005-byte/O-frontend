@@ -6,7 +6,8 @@ import { getToken } from "../api";
 const BASE = (import.meta.env.VITE_API_URL as string) || "http://localhost:4000/api";
 type Claim = { id: string; status: string; patient_name: string; uhid?: string | null; insurer_name?: string | null; tpa_name?: string | null; policy_number?: string | null; claim_amount?: string | number | null; approved_amount?: string | number | null; settled_amount?: string | number | null; claim_ref?: string | null; notes?: string | null; decision_note?: string | null; docs_total?: number; docs_done?: number };
 type Adm = { id: string; patient_name: string; uhid?: string | null; insured?: boolean };
-const GROUPS: [string, string][] = [["open", "Open"], ["approved", "Approved"], ["settled", "Settled"], ["closed", "Closed"], ["", "All"]];
+const GROUPS: [string, string][] = [["active", "Active"], ["done", "Done"]];
+const MAP: Record<string, string[]> = { active: ["open", "approved"], done: ["settled", "closed"] };
 const BADGE: Record<string, string> = {
   draft: "bg-gray-100 text-gray-600", submitted: "bg-blue-50 text-blue-700", query: "bg-amber-50 text-amber-700",
   approved: "bg-green-50 text-green-700", settled: "bg-teal-50 text-teal-700", rejected: "bg-red-50 text-red-700", cancelled: "bg-gray-100 text-gray-500",
@@ -24,7 +25,7 @@ const today = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10
 export default function InsuranceClaims() {
   const [rows, setRows] = useState<Claim[]>([]);
   const [adms, setAdms] = useState<Adm[]>([]);
-  const [group, setGroup] = useState("open");
+  const [group, setGroup] = useState("active");
   const [form, setForm] = useState<any>(null);
   const [editId, setEditId] = useState("");
   const [busy, setBusy] = useState(false);
@@ -39,7 +40,7 @@ export default function InsuranceClaims() {
     return data;
   }
   async function load() {
-    try { const d = await call("/claims" + (group ? "?group=" + group : "")); if (Array.isArray(d)) setRows(d); } catch {}
+    try { const p = await Promise.all(MAP[group].map((g) => call("/claims?group=" + g))); const all: any[] = p.flatMap((d) => (Array.isArray(d) ? d : [])); setRows(all.filter((x, i) => all.findIndex((y) => y.id === x.id) === i)); } catch {}
   }
   useEffect(() => { load(); }, [group]);
 

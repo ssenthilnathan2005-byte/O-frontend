@@ -7,7 +7,8 @@ const BASE = (import.meta.env.VITE_API_URL as string) || "http://localhost:4000/
 type Req = { id: string; status: string; patient_name: string; uhid?: string | null; insurer_name?: string | null; tpa_name?: string | null; policy_number?: string | null; diagnosis?: string | null; proposed_treatment?: string | null; expected_stay_days?: number | null; doctor_name?: string | null; clinical_notes?: string | null; requested_amount?: string | number | null; approved_amount?: string | number | null; decision_note?: string | null };
 type Adm = { id: string; patient_name: string; uhid?: string | null; insured?: boolean };
 const EMPTY = { inwardId: "", diagnosis: "", proposedTreatment: "", expectedStayDays: "", doctorName: "", clinicalNotes: "", estimatedAmount: "" };
-const GROUPS: [string, string][] = [["open", "Open"], ["approved", "Approved"], ["closed", "Closed"], ["", "All"]];
+const GROUPS: [string, string][] = [["active", "Active"], ["done", "Done"]];
+const MAP: Record<string, string[]> = { active: ["open", "approved"], done: ["closed"] };
 const BADGE: Record<string, string> = {
   draft: "bg-gray-100 text-gray-600", submitted: "bg-blue-50 text-blue-700", query: "bg-amber-50 text-amber-700",
   approved: "bg-green-50 text-green-700", partially_approved: "bg-green-50 text-green-700", rejected: "bg-red-50 text-red-700", cancelled: "bg-gray-100 text-gray-500",
@@ -22,7 +23,7 @@ const money = (v: any) => (v == null || v === "" ? "-" : "" + Number(v).toLocale
 export default function InsurancePreauth() {
   const [rows, setRows] = useState<Req[]>([]);
   const [adms, setAdms] = useState<Adm[]>([]);
-  const [group, setGroup] = useState("open");
+  const [group, setGroup] = useState("active");
   const [form, setForm] = useState<any>(null);
   const [editId, setEditId] = useState("");
   const [busy, setBusy] = useState(false);
@@ -37,7 +38,7 @@ export default function InsurancePreauth() {
     return data;
   }
   async function load() {
-    try { const d = await call("/preauth" + (group ? "?group=" + group : "")); if (Array.isArray(d)) setRows(d); } catch {}
+    try { const p = await Promise.all(MAP[group].map((g) => call("/preauth?group=" + g))); const all: any[] = p.flatMap((d) => (Array.isArray(d) ? d : [])); setRows(all.filter((x, i) => all.findIndex((y) => y.id === x.id) === i)); } catch {}
   }
   useEffect(() => { load(); }, [group]);
 
