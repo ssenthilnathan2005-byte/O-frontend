@@ -1,5 +1,5 @@
 import { useBodyScrollLock } from "../../lib/useBodyScrollLock";
-import { ShieldCheck, HeartPulse, Activity, BarChart3, ChevronDown, ShoppingCart, Fingerprint, BedDouble, Building2, ClipboardList, FlaskConical, LayoutDashboard, LogOut, Menu, Package, Pill, Receipt, Stethoscope, UserCog, Users2, Users, X, Settings2, KeyRound } from "lucide-react";
+import { ShieldCheck, HeartPulse, Activity, BarChart3, ChevronDown, ShoppingCart, Fingerprint, BedDouble, Building2, ClipboardList, FlaskConical, LayoutDashboard, LogOut, Menu, Package, Pill, Receipt, Stethoscope, UserCog, Users2, Users, X, Settings2, KeyRound, FileCheck2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useStore } from "../../context/StoreContext";
 import useAdminSession from "../../hooks/useAdminSession";
@@ -18,6 +18,7 @@ import HospitalFunctioning from "./HospitalFunctioning";
 import HAFrontDeskCollections from "./HAFrontDeskCollections";
 import HAInventory from "./HAInventory";
 import HALab from "./HALab";
+import HAInsuranceStaff from "./HAInsuranceStaff";
 import HAAttendance from "./HAAttendance";
 import HABilling from "./HABilling";
 import HAPermissions from "./HAPermissions";
@@ -40,6 +41,7 @@ const NAV_ITEMS = [
   { path: "/admin/hr", label: "HR / Staff", icon: ClipboardList },
   { path: "/admin/inventory", label: "Inventory", icon: Package },
   { path: "/admin/ipd", label: "IPD / Inward", icon: BedDouble },
+  { path: "/admin/insurance-desk", label: "Insurance Desk", icon: FileCheck2 },
   { path: "/admin/lab", label: "Laboratory", icon: FlaskConical },
   { path: "/admin/patients", label: "Live Patients", icon: Users2 },
   { path: "/admin/nurses", label: "Nurses", icon: HeartPulse },
@@ -53,6 +55,7 @@ const NAV_MODULE: Record<string, string | undefined> = {
   "/admin/ipd": "ipd",
   "/admin/inventory": "inventory",
   "/admin/lab": "lab",
+  "/admin/insurance-desk": "insurance",
   "/admin/nurses": "nursing",
   "/admin/pharmacy": "pharmacy",
 };
@@ -134,6 +137,7 @@ export default function HospitalAdminPanel() {
     if (route.path === "/admin/pharmacy") return <HAPharmacy />;
     if (route.path === "/admin/doctors") return <HADoctors />;
     if (route.path === "/admin/lab") return <HALab />;
+    if (route.path === "/admin/insurance-desk") return <HAInsuranceStaff />;
     if (route.path === "/admin/wards") return <HAWards />;
     if (route.path === "/admin/inventory") return <HAInventory />;
     if (route.path === "/admin/hr") return <HAHR />;

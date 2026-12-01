@@ -1,4 +1,4 @@
-﻿import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import {
   ClipboardList, FlaskConical, HeartPulse, Loader2, Pill, Save, ShieldCheck, Stethoscope, type LucideIcon,
@@ -25,6 +25,7 @@ const ROLE_META: Record<string, { label: string; blurb: string; icon: LucideIcon
   pharmacy: { label: "Pharmacy Staff", blurb: "Prescription queue and stock", icon: Pill, hrType: "pharmacy" },
   nurse: { label: "Nurse", blurb: "Wards, beds and vitals", icon: HeartPulse, hrType: "nurse" },
   hospital_lab: { label: "Lab Technician", blurb: "Lab orders and reports", icon: FlaskConical, hrType: "lab" },
+  insurance_desk: { label: "Insurance Desk", blurb: "Insurance verification, pre-authorisation and claims", icon: ShieldCheck, hrType: "insurance_desk" },
 };
 
 const MODULE_META: Record<string, { label: string; hint: string; group: string; sensitive?: boolean }> = {
@@ -40,6 +41,7 @@ const MODULE_META: Record<string, { label: string; hint: string; group: string; 
   billing: { label: "Billing", hint: "Billing and collections", group: "Finance", sensitive: true },
   hr: { label: "HR / Staff", hint: "Staff list, salary and employment", group: "Administration", sensitive: true },
   attendance: { label: "Attendance", hint: "Staff attendance records", group: "Administration" },
+  insurance: { label: "Insurance desk", hint: "Verify insurance, pre-authorisation and claims", group: "Finance" },
 };
 const GROUP_ORDER = ["Clinical", "Pharmacy & Stock", "Finance", "Administration"];
 

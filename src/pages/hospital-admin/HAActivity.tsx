@@ -92,12 +92,12 @@ const CATS: { key: string; label: string; icon: typeof Activity; cls: string }[]
 ];
 const ROLE_LABEL: Record<string, string> = {
   doctor: "Doctor", nurse: "Nurse", front_office: "Front office", pharmacy: "Pharmacy", pharmacy_staff: "Pharmacy",
-  hospital_lab: "Lab", hospital_admin: "Hospital admin", admin: "Platform admin",
+  hospital_lab: "Lab", insurance_desk: "Insurance desk", hospital_admin: "Hospital admin", admin: "Platform admin",
 };
 const ENTITY_LABEL: Record<string, string> = {
   patient: "Patient", doctor: "Doctor", nurse: "Nurse", ward: "Ward", bed: "Bed", inventory_item: "Item", staff: "Staff",
   medicine: "Medicine", lab_test: "Lab test", role: "Role", login: "Login", hospital: "Hospital", preset: "Preset",
-  prescription: "Prescription", front_office: "Front office login", pharmacy_staff: "Pharmacy login", lab_staff: "Lab login",
+  prescription: "Prescription", front_office: "Front office login", pharmacy_staff: "Pharmacy login", lab_staff: "Lab login", insurance_desk_staff: "Insurance desk login",
 };
 
 async function fetchActivity(params: Record<string, string>) {

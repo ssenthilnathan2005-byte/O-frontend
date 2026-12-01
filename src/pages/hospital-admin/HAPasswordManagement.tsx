@@ -20,7 +20,7 @@ async function call(path: string, method = "GET", body?: unknown) {
 type Row = { type: string; role: string; id: string; name: string; loginId: string; status: string; lastUpdatedAt?: string | null; lastUpdatedNote?: string | null };
 type Action = { kind: "show" | "change"; row: Row };
 
-const FILTERS = ["All", "Hospital Admin", "Doctor", "Nurse", "Front Office", "Laboratory", "Pharmacy"];
+const FILTERS = ["All", "Hospital Admin", "Doctor", "Nurse", "Front Office", "Laboratory", "Pharmacy", "Insurance Desk"];
 
 function fmtWhen(iso?: string | null) {
   if (!iso) return "Not recorded";
