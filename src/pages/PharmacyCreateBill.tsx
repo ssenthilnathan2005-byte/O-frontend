@@ -95,7 +95,8 @@ function MedicineNameInput({ value, onChange }: { value: string; onChange: (v: s
 }
 
 // Draft kept in this browser tab while staff check Inventory and come back (cleared on save / Clear / after 8 hours).
-interface Draft { customer: string; phone: string; source: "outside" | "old"; doctor: string; note: string; disc: string; payMode: string; lines: Line[] }
+interface Draft { buyerGstin: string; customer: string; phone: string; source: "outside" | "old"; doctor: string; note: string; disc: string; payMode: string; lines: Line[] }
+const GSTIN_RE = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 const DRAFT_MAX_AGE = 8 * 60 * 60 * 1000;
 function readDraft(key: string): Draft | null {
   try {
@@ -107,7 +108,7 @@ function readDraft(key: string): Draft | null {
       ? d.lines.filter((l: any) => l && typeof l.key === "number").map((l: any) => ({ key: l.key, manual: !!l.manual, itemId: String(l.itemId || ""), name: String(l.name || ""), qty: String(l.qty ?? ""), price: String(l.price ?? "") }))
       : [];
     return {
-      customer: String(d.customer || ""), phone: String(d.phone || "").replace(/\D/g, "").slice(0, 10),
+      buyerGstin: String(d.buyerGstin || "").toUpperCase().replace(/[^0-9A-Z]/g, "").slice(0, 15), customer: String(d.customer || ""), phone: String(d.phone || "").replace(/\D/g, "").slice(0, 10),
       source: d.source === "old" ? "old" : "outside", doctor: String(d.doctor || ""), note: String(d.note || ""), disc: String(d.disc || ""),
       payMode: ["cash", "upi", "insurance"].includes(d.payMode) ? d.payMode : "", lines,
     };
@@ -132,18 +133,22 @@ export default function PharmacyCreateBill() {
   const [note, setNote] = useState(draft0?.note ?? "");
   const [disc, setDisc] = useState(draft0?.disc ?? "");
   const [payMode, setPayMode] = useState(draft0?.payMode ?? "");
+  const [buyerGstin, setBuyerGstin] = useState(draft0?.buyerGstin ?? "");
+  const [gstInfo, setGstInfo] = useState<Record<string, { gst: number | null; hsn: string | null }> | null>(null);
+  const [gstType, setGstType] = useState("");
+  const [sellerGstin, setSellerGstin] = useState("");
   const [busy, setBusy] = useState(false);
   const [recent, setRecent] = useState<RecentBill[]>([]);
 
   // Keep the draft up to date so it is still here after visiting another page (pharmacy-create-bill-draft).
   useEffect(() => {
-    const empty = !customer.trim() && !phone && !doctor.trim() && !note.trim() && !disc && !payMode
+    const empty = !customer.trim() && !phone && !buyerGstin && !doctor.trim() && !note.trim() && !disc && !payMode
       && lines.every(l => !l.itemId && !l.name.trim() && !l.qty && !l.price);
     try {
       if (empty) sessionStorage.removeItem(draftKey);
-      else sessionStorage.setItem(draftKey, JSON.stringify({ at: Date.now(), customer, phone, source, doctor, note, disc, payMode, lines }));
+      else sessionStorage.setItem(draftKey, JSON.stringify({ at: Date.now(), buyerGstin, customer, phone, source, doctor, note, disc, payMode, lines }));
     } catch { /* storage blocked or full: the draft just is not kept */ }
-  }, [customer, phone, source, doctor, note, disc, payMode, lines, draftKey]);
+  }, [buyerGstin, customer, phone, source, doctor, note, disc, payMode, lines, draftKey]);
 
   const loadStock = useCallback(async () => {
     try {
@@ -161,7 +166,24 @@ export default function PharmacyCreateBill() {
     } catch { /* ignore */ }
   }, [hospitalId]);
 
-  useEffect(() => { loadStock(); loadRecent(); }, [loadStock, loadRecent]);
+  const loadGst = useCallback(async () => {
+    try {
+      const [ri, rp] = await Promise.all([
+        fetch(`${BASE}/pharmacy-module/inventory`, { headers: auth() }),
+        fetch(`${BASE}/pharmacy-module/gst-profile`, { headers: auth() }),
+      ]);
+      const inv = await ri.json();
+      const prof = await rp.json();
+      if (ri.ok && Array.isArray(inv)) {
+        const m: Record<string, { gst: number | null; hsn: string | null }> = {};
+        for (const r of inv) m[String(r.id)] = { gst: r.gstPercent == null ? null : Number(r.gstPercent), hsn: r.hsnCode ? String(r.hsnCode) : null };
+        setGstInfo(m);
+      }
+      if (rp.ok && prof) { setGstType(String(prof.gstType || "")); setSellerGstin(String(prof.gstin || "").toUpperCase()); }
+    } catch { /* GST lines are optional: the bill still saves, the backend works out the tax invoice */ }
+  }, []);
+
+  useEffect(() => { loadStock(); loadRecent(); loadGst(); }, [loadStock, loadRecent, loadGst]);
 
   const stockOf = (l: Line) => stock.find(s => s.id === l.itemId);
   const setLine = (key: number, patch: Partial<Line>) => setLines(ls => ls.map(l => (l.key === key ? { ...l, ...patch } : l)));
@@ -174,14 +196,33 @@ export default function PharmacyCreateBill() {
   const discPct = Number(disc) || 0;
   const discAmt = round2((subtotal * (discPct >= 0 && discPct <= 100 ? discPct : 0)) / 100);
   const total = round2(subtotal - discAmt);
+  // GST on screen (pharmacy-create-bill-gst). Prices include GST. Same maths as the printed tax invoice:
+  // 5% = CGST 2.5% + SGST 2.5% for a sale in the same state, or IGST 5% for a buyer GSTIN from another state.
+  const gstOn = gstType === "registered";
+  const buyerOk = GSTIN_RE.test(buyerGstin);
+  const interState = gstOn && buyerOk && sellerGstin.length >= 2 && buyerGstin.slice(0, 2) !== sellerGstin.slice(0, 2);
+  const rateOf = (l: Line): number => (!l.manual && l.itemId && gstInfo ? Number(gstInfo[l.itemId]?.gst) || 0 : 0);
+  const kGst = subtotal > 0 ? total / subtotal : 1;
+  const taxRows = lines.map(l => {
+    const rate = rateOf(l);
+    const gross = round2(lineAmount(l) * kGst);
+    const g = (gross * rate) / (100 + rate);
+    return { rate, gross, ig: interState ? round2(g) : 0, cg: interState ? 0 : round2(g / 2), sg: interState ? 0 : round2(g / 2) };
+  });
+  const sumTax = (f: (x: typeof taxRows[number]) => number) => round2(taxRows.reduce((s, x) => s + f(x), 0));
+  const cgstTotal = sumTax(x => x.cg), sgstTotal = sumTax(x => x.sg), igstTotal = sumTax(x => x.ig);
+  const taxableTotal = sumTax(x => x.gross - x.cg - x.sg - x.ig);
+  const taxRates = Array.from(new Set(taxRows.filter(x => x.rate > 0).map(x => x.rate)));
+  const rateTag = (div: number) => (taxRates.length === 1 ? " (" + taxRates[0] / div + "%)" : "");
+
 
   function reset() {
-    setLines([newLine(false)]); setCustomer(""); setPhone(""); setSource("outside"); setDoctor(""); setNote(""); setDisc(""); setPayMode("");
+    setLines([newLine(false)]); setCustomer(""); setPhone(""); setSource("outside"); setDoctor(""); setNote(""); setDisc(""); setPayMode(""); setBuyerGstin("");
   }
 
-  async function openInvoice(id: string) {
+  async function openInvoice(id: string, buyer = "") {
     try {
-      const res = await fetch(`${BASE}/pharmacy-module/invoice/${encodeURIComponent(id)}`, { headers: auth() });
+      const res = await fetch(`${BASE}/pharmacy-module/invoice/${encodeURIComponent(id)}${buyer ? "?buyerGstin=" + encodeURIComponent(buyer) : ""}`, { headers: auth() });
       const inv = await res.json();
       if (!res.ok) return toast.error(inv.error || "Could not load invoice");
       showInvoicePopup(inv);
@@ -192,6 +233,7 @@ export default function PharmacyCreateBill() {
     if (busy) return;
     if (!customer.trim()) return toast.error("Enter the customer name");
     if (phone && phone.length !== 10) return toast.error("Phone number must be 10 digits (or leave it empty)");
+    if (buyerGstin && !buyerOk) return toast.error("Buyer GSTIN must be 15 characters (or leave it empty)");
     if (!(discPct >= 0 && discPct <= 100)) return toast.error("Discount must be between 0 and 100");
     if (!payMode) return toast.error("Select the payment mode collected at the counter");
     const items: any[] = [];
@@ -228,7 +270,7 @@ export default function PharmacyCreateBill() {
       toast.success(`Bill ${data.billNo ?? ""} saved`);
       reset();
       loadStock(); loadRecent();
-      openInvoice(data.id);
+      openInvoice(data.id, buyerOk ? buyerGstin : "");
     } catch (e: any) {
       toast.error(e?.message || "Network error");
     } finally {
@@ -269,6 +311,12 @@ export default function PharmacyCreateBill() {
           <div>
             <label className={labelCls}>Prescribed by (doctor / hospital, optional)</label>
             <input className={inputCls} value={doctor} onChange={e => setDoctor(e.target.value)} placeholder="e.g. Dr. Kumar, City Clinic" />
+          </div>
+          <div>
+            <label className={labelCls}>Buyer GSTIN (optional, only for a business customer)</label>
+            <input className={inputCls} value={buyerGstin} onChange={e => setBuyerGstin(e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, "").slice(0, 15))} placeholder="15 character GSTIN" />
+            {buyerGstin && !buyerOk && <p className="mt-1 text-xs text-red-600">GSTIN must be 15 characters, like 33ABCDE1234F1Z5.</p>}
+            {gstOn && interState && <p className="mt-1 text-xs text-gray-500">Buyer is in another state: IGST is charged.</p>}
           </div>
         </div>
       </div>
@@ -317,6 +365,13 @@ export default function PharmacyCreateBill() {
                   <p className="text-sm font-semibold text-gray-900 py-2">{inr(lineAmount(l))}</p>
                 </div>
               </div>
+              {gstOn && !l.manual && l.itemId && gstInfo && (() => {
+                const g = gstInfo[l.itemId]?.gst;
+                return g == null
+                  ? <p className="text-xs text-red-600">GST % is missing for this medicine. Add it in Inventory Management, or this bill will not print as a tax invoice.</p>
+                  : <p className="text-xs text-gray-500">GST {g}% included: {interState ? "IGST " + g + "%" : "CGST " + g / 2 + "% + SGST " + g / 2 + "%"}</p>;
+              })()}
+              {gstOn && l.manual && <p className="text-xs text-amber-600">Other item: no GST % known. Add the medicine in Inventory Management (with HSN and GST %) to get it on the tax invoice.</p>}
               {over && <p className="text-xs text-red-600">Not enough stock: only {availText(st!)} available.</p>}
               {l.manual && idx >= 0 && <p className="text-xs text-gray-400">Not linked to inventory: stock is not reduced for this line.</p>}
             </div>
@@ -347,6 +402,18 @@ export default function PharmacyCreateBill() {
         <div className="border-t border-gray-100 pt-3 space-y-1 text-sm">
           <div className="flex justify-between text-gray-600"><span>Subtotal</span><span>{inr(subtotal)}</span></div>
           {discAmt > 0 && <div className="flex justify-between text-gray-600"><span>Discount ({discPct}%)</span><span>- {inr(discAmt)}</span></div>}
+          {gstOn && (
+            <>
+              <div className="flex justify-between text-gray-600"><span>Taxable value</span><span>{inr(taxableTotal)}</span></div>
+              {interState
+                ? <div className="flex justify-between text-gray-600"><span>IGST{rateTag(1)}</span><span>{inr(igstTotal)}</span></div>
+                : <>
+                    <div className="flex justify-between text-gray-600"><span>CGST{rateTag(2)}</span><span>{inr(cgstTotal)}</span></div>
+                    <div className="flex justify-between text-gray-600"><span>SGST{rateTag(2)}</span><span>{inr(sgstTotal)}</span></div>
+                  </>}
+              <p className="text-xs text-gray-400">Prices include GST.</p>
+            </>
+          )}
           <div className="flex justify-between text-base font-bold text-gray-900"><span>Total</span><span>{inr(total)}</span></div>
         </div>
         <div className="flex justify-end gap-2">
