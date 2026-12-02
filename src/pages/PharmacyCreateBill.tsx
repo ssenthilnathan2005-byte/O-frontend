@@ -1,0 +1,294 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+import { Plus, Receipt, Trash2 } from "lucide-react";
+import { getToken } from "@/api";
+import { useStore } from "../context/StoreContext";
+import StockSearchSelect from "@/components/StockSearchSelect";
+import { showInvoicePopup } from "@/lib/printInvoice";
+
+// pharmacy-create-bill-v1: walk-in customers with an outside or old prescription
+const BASE = (import.meta.env.VITE_API_URL as string) || "http://localhost:4000/api";
+const RS = "\u20b9";
+const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+const inr = (n: number) => RS + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+
+interface StockItem { id: string; name: string; unit: string; quantity: number; pack_size: number; selling_price?: number | null; med_category?: string | null; pack_unit?: string | null }
+interface Line { key: number; manual: boolean; itemId: string; name: string; qty: string; price: string }
+interface RecentBill { id: string; billNo: number | null; customerName: string; total: number; paymentMode: string | null; at: string | null; notes: string }
+
+// Same stock rules as the Prescriptions tab: tablets/capsules are sold per tablet, everything else per pack.
+const LIQUID_RE = /bottle|vial|syrup|tonic|suspension|elixir|drops|liquid|ointment|cream|lotion/i;
+const isPack = (st?: StockItem): boolean => {
+  if (!st) return false;
+  if (st.med_category) return st.med_category !== "Tablet" && st.med_category !== "Capsule";
+  return LIQUID_RE.test([st.unit, st.name].filter(Boolean).join(" "));
+};
+const packOf = (st?: StockItem) => Number(st?.pack_size) || 1;
+const PACK_BY_CAT: Record<string, string> = { "Ointment/Cream": "tube", Injection: "vial", Powder: "sachet", Others: "pack" };
+const packName = (st?: StockItem): string => st?.pack_unit || (st?.med_category ? PACK_BY_CAT[st.med_category] : "") || "bottle";
+const tabletsAvailable = (s: StockItem) => Math.round(Number(s.quantity) * (Number(s.pack_size) || 1));
+const unitWord = (st?: StockItem) => (isPack(st) ? packName(st) : "tablet");
+const availText = (s: StockItem) =>
+  isPack(s) ? Math.floor(tabletsAvailable(s) / packOf(s)) + " " + packName(s) + "(s)" : tabletsAvailable(s) + " tablets";
+
+const inputCls = "w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500";
+const labelCls = "block text-xs font-medium text-gray-600 mb-1";
+
+export default function PharmacyCreateBill() {
+  const { user } = useStore();
+  const hospitalId = (user as any)?.hospitalId ?? "";
+  const auth = () => ({ Authorization: `Bearer ${getToken()}` });
+  const keyRef = useRef(1);
+  const newLine = (manual: boolean): Line => ({ key: keyRef.current++, manual, itemId: "", name: "", qty: "", price: "" });
+
+  const [stock, setStock] = useState<StockItem[]>([]);
+  const [lines, setLines] = useState<Line[]>(() => [newLine(false)]);
+  const [customer, setCustomer] = useState("");
+  const [phone, setPhone] = useState("");
+  const [source, setSource] = useState<"outside" | "old">("outside");
+  const [doctor, setDoctor] = useState("");
+  const [note, setNote] = useState("");
+  const [disc, setDisc] = useState("");
+  const [payMode, setPayMode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [recent, setRecent] = useState<RecentBill[]>([]);
+
+  const loadStock = useCallback(async () => {
+    try {
+      const res = await fetch(`${BASE}/pharmacy/stock?hospitalId=${hospitalId}`, { headers: auth() });
+      const data = await res.json();
+      setStock(Array.isArray(data) ? data : []);
+    } catch { /* stock list is optional, manual lines still work */ }
+  }, [hospitalId]);
+
+  const loadRecent = useCallback(async () => {
+    try {
+      const res = await fetch(`${BASE}/pharmacy/walk-in-bills?hospitalId=${hospitalId}`, { headers: auth() });
+      const data = await res.json();
+      setRecent(Array.isArray(data) ? data : []);
+    } catch { /* ignore */ }
+  }, [hospitalId]);
+
+  useEffect(() => { loadStock(); loadRecent(); }, [loadStock, loadRecent]);
+
+  const stockOf = (l: Line) => stock.find(s => s.id === l.itemId);
+  const setLine = (key: number, patch: Partial<Line>) => setLines(ls => ls.map(l => (l.key === key ? { ...l, ...patch } : l)));
+  const pick = (key: number, id: string) => {
+    const st = stock.find(s => s.id === id);
+    setLine(key, { itemId: id, name: st?.name || "", price: st && st.selling_price != null ? String(Number(st.selling_price)) : "" });
+  };
+  const lineAmount = (l: Line) => round2((Number(l.qty) || 0) * (Number(l.price) || 0));
+  const subtotal = round2(lines.reduce((s, l) => s + lineAmount(l), 0));
+  const discPct = Number(disc) || 0;
+  const discAmt = round2((subtotal * (discPct >= 0 && discPct <= 100 ? discPct : 0)) / 100);
+  const total = round2(subtotal - discAmt);
+
+  function reset() {
+    setLines([newLine(false)]); setCustomer(""); setPhone(""); setSource("outside"); setDoctor(""); setNote(""); setDisc(""); setPayMode("");
+  }
+
+  async function openInvoice(id: string) {
+    try {
+      const res = await fetch(`${BASE}/pharmacy-module/invoice/${encodeURIComponent(id)}`, { headers: auth() });
+      const inv = await res.json();
+      if (!res.ok) return toast.error(inv.error || "Could not load invoice");
+      showInvoicePopup(inv);
+    } catch { toast.error("Could not load invoice"); }
+  }
+
+  async function save() {
+    if (busy) return;
+    if (!customer.trim()) return toast.error("Enter the customer name");
+    if (phone && phone.length !== 10) return toast.error("Phone number must be 10 digits (or leave it empty)");
+    if (!(discPct >= 0 && discPct <= 100)) return toast.error("Discount must be between 0 and 100");
+    if (!payMode) return toast.error("Select the payment mode collected at the counter");
+    const items: any[] = [];
+    for (const l of lines) {
+      const untouched = !l.itemId && !l.name.trim() && !l.qty && !l.price;
+      if (untouched) continue;
+      const qty = Number(l.qty);
+      if (l.manual) {
+        if (!l.name.trim()) return toast.error("Enter the medicine name for every line");
+        if (!(qty > 0)) return toast.error(`Enter a quantity for ${l.name}`);
+        if (l.price.trim() === "" || !(Number(l.price) >= 0)) return toast.error(`Enter the rate for ${l.name}`);
+        items.push({ name: l.name.trim(), quantity: qty, unitPrice: Number(l.price) });
+      } else {
+        const st = stockOf(l);
+        if (!st) return toast.error("Choose a medicine from stock, or use Add other item");
+        if (!(qty > 0) || !Number.isInteger(qty)) return toast.error(`Enter a whole number of ${unitWord(st)}s for ${st.name}`);
+        if (l.price.trim() === "" || !(Number(l.price) >= 0)) return toast.error(`Enter the rate for ${st.name}`);
+        const pk = isPack(st) ? packOf(st) : 1;
+        if (qty * pk > tabletsAvailable(st)) return toast.error(`Only ${availText(st)} available for ${st.name}`);
+        const price = Number(l.price);
+        items.push({ inventoryItemId: st.id, name: st.name, quantity: pk === 1 ? qty : Math.round(qty * pk), unitPrice: pk === 1 ? price : Math.round((price / pk) * 1e6) / 1e6 });
+      }
+    }
+    if (!items.length) return toast.error("Add at least one medicine");
+    setBusy(true);
+    try {
+      const res = await fetch(`${BASE}/pharmacy/walk-in-bill`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...auth() },
+        body: JSON.stringify({ customerName: customer.trim(), customerPhone: phone, source, doctorName: doctor.trim(), note: note.trim(), discountPct: discPct, paymentMode: payMode, items }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not save the bill");
+      toast.success(`Bill ${data.billNo ?? ""} saved`);
+      reset();
+      loadStock(); loadRecent();
+      openInvoice(data.id);
+    } catch (e: any) {
+      toast.error(e?.message || "Network error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="p-4 md:p-6 max-w-5xl mx-auto space-y-5">
+      <div className="flex items-start gap-3">
+        <div className="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0"><Receipt className="w-5 h-5" /></div>
+        <div>
+          <h1 className="text-xl font-bold text-gray-900">Create Bill</h1>
+          <p className="text-sm text-gray-500">Bill a walk-in customer with an outside or old prescription. Medicines picked from stock reduce inventory automatically.</p>
+        </div>
+      </div>
+
+      <div className="bg-white border border-gray-200 rounded-xl p-4 space-y-4">
+        <p className="text-sm font-semibold text-gray-800">Customer</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label className={labelCls}>Customer name *</label>
+            <input className={inputCls} value={customer} onChange={e => setCustomer(e.target.value)} placeholder="Name" />
+          </div>
+          <div>
+            <label className={labelCls}>Phone (optional)</label>
+            <input className={inputCls} inputMode="numeric" value={phone} onChange={e => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))} placeholder="10 digit mobile number" />
+          </div>
+          <div>
+            <label className={labelCls}>Prescription type</label>
+            <div className="flex gap-2">
+              {([["outside", "Outside prescription"], ["old", "Old prescription"]] as const).map(([k, label]) => (
+                <button key={k} type="button" onClick={() => setSource(k)}
+                  className={"flex-1 px-3 py-2 rounded-lg text-sm border " + (source === k ? "bg-teal-600 text-white border-teal-600" : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50")}>{label}</button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <label className={labelCls}>Prescribed by (doctor / hospital, optional)</label>
+            <input className={inputCls} value={doctor} onChange={e => setDoctor(e.target.value)} placeholder="e.g. Dr. Kumar, City Clinic" />
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-white border border-gray-200 rounded-xl p-4 space-y-3">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <p className="text-sm font-semibold text-gray-800">Medicines</p>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setLines(ls => [...ls, newLine(false)])} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm bg-teal-600 text-white hover:bg-teal-700"><Plus className="w-4 h-4" />Add from stock</button>
+            <button type="button" onClick={() => setLines(ls => [...ls, newLine(true)])} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm border border-gray-200 text-gray-700 hover:bg-gray-50"><Plus className="w-4 h-4" />Add other item</button>
+          </div>
+        </div>
+        {lines.map((l, idx) => {
+          const st = stockOf(l);
+          const unit = l.manual ? "unit" : unitWord(st);
+          const pk = st && isPack(st) ? packOf(st) : 1;
+          const over = !l.manual && st && Number(l.qty) > 0 && Number(l.qty) * pk > tabletsAvailable(st);
+          return (
+            <div key={l.key} className="rounded-lg border border-gray-200 p-3 space-y-2">
+              <div className="flex items-start gap-2">
+                <div className="flex-1 min-w-0">
+                  {l.manual ? (
+                    <input className={inputCls} value={l.name} onChange={e => setLine(l.key, { name: e.target.value })} placeholder="Medicine name (not in inventory, no stock deducted)" />
+                  ) : (
+                    <StockSearchSelect
+                      value={l.itemId}
+                      onChange={id => pick(l.key, id)}
+                      placeholder="Search medicine in stock..."
+                      options={stock.map(s => ({ id: s.id, label: `${s.name} (${availText(s)} in stock)`, outOfStock: tabletsAvailable(s) <= 0 }))}
+                    />
+                  )}
+                </div>
+                <button type="button" aria-label="Remove line" onClick={() => setLines(ls => (ls.length > 1 ? ls.filter(x => x.key !== l.key) : [newLine(false)]))} className="p-2 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50"><Trash2 className="w-4 h-4" /></button>
+              </div>
+              <div className="grid grid-cols-3 gap-2 items-end">
+                <div>
+                  <label className={labelCls}>Quantity ({unit}s)</label>
+                  <input className={inputCls} type="number" min={0} value={l.qty} onChange={e => setLine(l.key, { qty: e.target.value })} />
+                </div>
+                <div>
+                  <label className={labelCls}>Price per {unit} ({RS})</label>
+                  <input className={inputCls} type="number" min={0} step="0.01" value={l.price} onChange={e => setLine(l.key, { price: e.target.value })} />
+                </div>
+                <div className="text-right">
+                  <p className={labelCls}>Amount</p>
+                  <p className="text-sm font-semibold text-gray-900 py-2">{inr(lineAmount(l))}</p>
+                </div>
+              </div>
+              {over && <p className="text-xs text-red-600">Not enough stock: only {availText(st!)} available.</p>}
+              {l.manual && idx >= 0 && <p className="text-xs text-gray-400">Not linked to inventory: stock is not reduced for this line.</p>}
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="bg-white border border-gray-200 rounded-xl p-4 space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label className={labelCls}>Discount % (optional)</label>
+            <input className={inputCls} type="number" min={0} max={100} value={disc} onChange={e => setDisc(e.target.value)} placeholder="0" />
+          </div>
+          <div>
+            <label className={labelCls}>Note (optional)</label>
+            <input className={inputCls} value={note} onChange={e => setNote(e.target.value)} placeholder="e.g. prescription dated 12 Nov" />
+          </div>
+        </div>
+        <div>
+          <label className={labelCls}>Payment collected at the counter *</label>
+          <div className="flex gap-2 flex-wrap">
+            {([["cash", "Cash"], ["upi", "UPI"], ["insurance", "Insurance"]] as const).map(([k, label]) => (
+              <button key={k} type="button" onClick={() => setPayMode(k)}
+                className={"px-4 py-2 rounded-lg text-sm border " + (payMode === k ? "bg-teal-600 text-white border-teal-600" : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50")}>{label}</button>
+            ))}
+          </div>
+        </div>
+        <div className="border-t border-gray-100 pt-3 space-y-1 text-sm">
+          <div className="flex justify-between text-gray-600"><span>Subtotal</span><span>{inr(subtotal)}</span></div>
+          {discAmt > 0 && <div className="flex justify-between text-gray-600"><span>Discount ({discPct}%)</span><span>- {inr(discAmt)}</span></div>}
+          <div className="flex justify-between text-base font-bold text-gray-900"><span>Total</span><span>{inr(total)}</span></div>
+        </div>
+        <div className="flex justify-end gap-2">
+          <button type="button" onClick={reset} disabled={busy} className="px-4 py-2 rounded-lg text-sm border border-gray-200 text-gray-700 hover:bg-gray-50 disabled:opacity-50">Clear</button>
+          <button type="button" onClick={save} disabled={busy} className="px-5 py-2 rounded-lg text-sm font-medium bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-50">{busy ? "Saving..." : "Save & Print Bill"}</button>
+        </div>
+      </div>
+
+      <div className="bg-white border border-gray-200 rounded-xl p-4">
+        <p className="text-sm font-semibold text-gray-800 mb-2">Recent walk-in bills</p>
+        {recent.length === 0 ? (
+          <p className="text-sm text-gray-400 py-4 text-center">No walk-in bills yet</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead><tr className="text-left text-xs text-gray-500 border-b border-gray-100">
+                {["Bill no", "Customer", "Date", "Payment", "Total", ""].map(h => <th key={h} className="py-2 pr-3 font-medium">{h}</th>)}
+              </tr></thead>
+              <tbody>
+                {recent.map(r => (
+                  <tr key={r.id} className="border-b border-gray-50">
+                    <td className="py-2 pr-3 font-medium">{r.billNo ?? "-"}</td>
+                    <td className="py-2 pr-3">{r.customerName}</td>
+                    <td className="py-2 pr-3 whitespace-nowrap">{r.at ? new Date(r.at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "-"}</td>
+                    <td className="py-2 pr-3 capitalize">{r.paymentMode || "-"}</td>
+                    <td className="py-2 pr-3">{inr(r.total)}</td>
+                    <td className="py-2 text-right"><button type="button" onClick={() => openInvoice(r.id)} className="text-teal-700 hover:underline">Invoice</button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

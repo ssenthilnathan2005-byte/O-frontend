@@ -58,7 +58,7 @@ export const TAB_CONFIG: Record<TabBase, { default: string; slugs: Record<string
     default: "rx",
     slugs: {
       rx: "dashboard", revenue: "revenue", inventory: "inventory",
-      patients: "patients", sold: "sales", gst: "gst", stock: "stock",
+      patients: "patients", sold: "sales", bill: "create-bill", gst: "gst", stock: "stock",
     },
   },
   "/front-office": {
