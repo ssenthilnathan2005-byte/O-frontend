@@ -11,6 +11,7 @@ export default function HAFrontOfficeStaff({ hospitalId }: { hospitalId?: string
   const [list, setList] = useState<Staff[]>([]);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
   const [saving, setSaving] = useState(false);
 
   async function call(path: string, method = "GET", body?: any) {
@@ -27,11 +28,12 @@ export default function HAFrontOfficeStaff({ hospitalId }: { hospitalId?: string
 
   async function add() {
     if (!name.trim() || !/^[6-9]\d{9}$/.test(phone.trim()) || /^(\d)\1{9}$/.test(phone.trim())) return toast.error("Name and a valid 10-digit mobile number are required");
+    if (password.length < 6) return toast.error("Password must be at least 6 characters");
     setSaving(true);
     try {
-      const d = await call("/staff", "POST", { name, phone });
-      toast.success("Staff added. Login code: " + d.code + ". First password is the phone number.");
-      setName(""); setPhone(""); await load();
+      const d = await call("/staff", "POST", { name: name.trim(), phone: phone.trim(), password });
+      toast.success("Staff added. Login code: " + d.code);
+      setName(""); setPhone(""); setPassword(""); await load();
     } catch (e: any) { toast.error(e.message || "Failed to add staff"); }
     finally { setSaving(false); }
   }
@@ -40,8 +42,10 @@ export default function HAFrontOfficeStaff({ hospitalId }: { hospitalId?: string
     catch (e: any) { toast.error(e.message || "Failed"); }
   }
   async function reset(s: Staff) {
-    if (!confirm("Reset password for " + s.name + "? Their phone number becomes the password until you set a new one in Password Management.")) return;
-    try { await call("/staff/" + s.id, "PATCH", { resetPassword: true }); toast.success("Password reset. Staff must set a new one at next login."); await load(); }
+    const pw = prompt("New password for " + s.name + " (min 6 characters):");
+    if (!pw) return;
+    if (pw.length < 6) return toast.error("Password must be at least 6 characters");
+    try { await call("/staff/" + s.id, "PATCH", { password: pw }); toast.success("Password changed"); await load(); }
     catch (e: any) { toast.error(e.message || "Failed"); }
   }
   async function remove(s: Staff) {
@@ -64,7 +68,7 @@ export default function HAFrontOfficeStaff({ hospitalId }: { hospitalId?: string
       : <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">Active</span>;
   const actions = (s: Staff) => (
     <div className="flex items-center justify-end gap-1">
-      <button type="button" title="Reset password" onClick={() => reset(s)} className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-teal-600"><KeyRound className="h-4 w-4" /></button>
+      <button type="button" title="Change Password" onClick={() => reset(s)} className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-teal-600"><KeyRound className="h-4 w-4" /></button>
       <button type="button" title={s.is_active ? "Deactivate" : "Activate"} onClick={() => toggle(s)} className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-800"><Power className="h-4 w-4" /></button>
       <button type="button" title="Remove" onClick={() => remove(s)} className="rounded-lg p-2 text-red-400 hover:bg-red-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
     </div>
@@ -77,9 +81,10 @@ export default function HAFrontOfficeStaff({ hospitalId }: { hospitalId?: string
         <p className="text-xs text-gray-500">Staff who check in patients and admit inpatients</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-2 border-b border-gray-100 p-4 sm:grid-cols-2 md:px-5 lg:grid-cols-[1fr_1fr_auto]">
-        <Input placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />
-        <Input placeholder="Phone (first password)" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "").replace(/^[^6-9]+/, "").slice(0, 10))} />
+      <div className="grid grid-cols-1 gap-2 border-b border-gray-100 p-4 sm:grid-cols-2 md:px-5 lg:grid-cols-[1fr_1fr_1fr_auto]">
+        <Input name="fo-staff-name" autoComplete="off" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />
+        <Input name="fo-staff-phone" type="tel" inputMode="numeric" autoComplete="off" placeholder="Phone Number" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "").replace(/^[^6-9]+/, "").slice(0, 10))} />
+        <Input name="fo-staff-password" type="password" autoComplete="new-password" placeholder="Set Password" value={password} onChange={(e) => setPassword(e.target.value)} />
         <button onClick={add} disabled={saving} className="flex h-10 items-center justify-center gap-1.5 rounded-md bg-teal-500 px-5 text-sm font-medium text-white hover:bg-teal-600 disabled:opacity-60 sm:col-span-2 lg:col-span-1">
           <UserPlus className="h-4 w-4" />{saving ? "Adding..." : "Add staff"}
         </button>
