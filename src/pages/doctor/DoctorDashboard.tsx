@@ -1557,7 +1557,7 @@ export default function DoctorDashboard() {
                               {carryMode ? (
                                 <>
                                   The {waitingTokens} waiting patient(s) will move to the {carryTargetLabel} session
-                                  with new token numbers. They keep their payment, are notified, and no refund is issued.
+                                  with new token numbers. They are notified.
                                 </>
                               ) : (
                                 <>
@@ -1567,7 +1567,7 @@ export default function DoctorDashboard() {
                                     </span>
                                   )}
                                   All remaining booked tokens will be marked as
-                                  unvisited and eligible for refund. This cannot be
+                                  unvisited. This cannot be
                                   undone.
                                 </>
                               )}
@@ -1590,7 +1590,7 @@ export default function DoctorDashboard() {
                                   <b>Carry over to {carryTargetLabel}</b>
                                   <br />
                                   <span className="text-gray-500">
-                                    They keep their payment, get new tokens at the end of that queue, and are notified.
+                                    They get new tokens at the end of that queue, and are notified.
                                   </span>
                                 </span>
                               </label>
@@ -1606,7 +1606,7 @@ export default function DoctorDashboard() {
                                   <b>End and mark unvisited</b>
                                   <br />
                                   <span className="text-gray-500">
-                                    They are refunded and told the session ended early (reason required).
+                                    They are told the session ended early (reason required).
                                   </span>
                                 </span>
                               </label>
@@ -1636,7 +1636,7 @@ export default function DoctorDashboard() {
                               disabled={!carryMode && !closeReason.trim()}
                               data-ocid="tokens.confirm_button"
                             >
-                              {carryMode ? "Close & Carry Over Patients" : "Close Session & Process Refunds"}
+                              {carryMode ? "Close & Carry Over Patients" : "Close Session"}
                             </AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
