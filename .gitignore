@@ -43,3 +43,4 @@ keys/
 
 apply_demo*.py
 fix.py
+android/app/google-services.json
