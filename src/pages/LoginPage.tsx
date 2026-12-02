@@ -800,7 +800,7 @@ export default function LoginPage({
                     placeholder="10-digit mobile number"
                     maxLength={10}
                     value={arContact}
-                    onChange={e => setArContact(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                    onChange={e => setArContact(e.target.value.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "").replace(/^[^6-9]+/, "").slice(0, 10))}
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -1090,7 +1090,7 @@ export default function LoginPage({
                             className="pl-9"
                             placeholder="10-digit mobile number"
                             value={phone}
-                            onChange={e => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                            onChange={e => setPhone(e.target.value.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "").replace(/^[^6-9]+/, "").slice(0, 10))}
                             maxLength={10}
                           />
                         </div>
@@ -1211,7 +1211,7 @@ export default function LoginPage({
                             className="pl-9"
                             placeholder="10-digit mobile number"
                             value={phone}
-                            onChange={e => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                            onChange={e => setPhone(e.target.value.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "").replace(/^[^6-9]+/, "").slice(0, 10))}
                             maxLength={10}
                           />
                         </div>

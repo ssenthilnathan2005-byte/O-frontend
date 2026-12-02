@@ -37,7 +37,7 @@ export default function HAInsuranceStaff() {
 
   async function add() {
     if (!name.trim()) return toast.error("Name is required");
-    if (!/^[0-9]{10}$/.test(phone.trim())) return toast.error("Enter a valid 10 digit phone number");
+    if (!(/^[6-9]\d{9}$/.test(phone.trim()) && !/^(\d)\1{9}$/.test(phone.trim()))) return toast.error("Enter a valid 10 digit phone number");
     if (password.length < 6) return toast.error("Password must be at least 6 characters");
     setSaving(true);
     try {
@@ -91,7 +91,7 @@ export default function HAInsuranceStaff() {
           </div>
           <div>
             <label className="text-xs font-medium text-gray-600 mb-1 block">Phone (10 digits)</label>
-            <Input name="ins-desk-phone" type="tel" inputMode="numeric" autoComplete="off" placeholder="Mobile number" value={phone} onChange={(e) => setPhone(e.target.value)} />
+            <Input name="ins-desk-phone" type="tel" inputMode="numeric" autoComplete="off" placeholder="Mobile number" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "").replace(/^[^6-9]+/, "").slice(0, 10))} />
           </div>
           <div>
             <label className="text-xs font-medium text-gray-600 mb-1 block">Password (min 6 characters)</label>

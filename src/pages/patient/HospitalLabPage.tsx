@@ -225,7 +225,7 @@ function BookDialog({ hospitalId, hospitalName, test, onClose }: { hospitalId: s
 
   async function submit() {
     setError("");
-    if (!patientName.trim() || !/^\d{10}$/.test(phone.trim())) { setError("Please enter a valid name and 10-digit phone number."); return; }
+    if (!patientName.trim() || !(/^[6-9]\d{9}$/.test(phone.trim()) && !/^(\d)\1{9}$/.test(phone.trim()))) { setError("Please enter a valid name and 10-digit phone number."); return; }
     if (!slotDate || !slotTime) { setError("Please select a date and session."); return; }
     setSubmitting(true);
     try {
@@ -309,7 +309,7 @@ function BookDialog({ hospitalId, hospitalName, test, onClose }: { hospitalId: s
           </div>
           <div>
             <label className="text-xs font-medium text-gray-600 mb-1 block">Phone Number</label>
-            <input type="tel" inputMode="numeric" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="10-digit phone number"
+            <input type="tel" inputMode="numeric" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "").replace(/^[^6-9]+/, "").slice(0, 10))} placeholder="10-digit phone number"
               className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300" />
           </div>
           <div className="border-t border-gray-100 pt-3 flex justify-between text-sm">

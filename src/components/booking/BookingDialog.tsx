@@ -219,7 +219,7 @@ export default function BookingDialog({ doctor, hospital, open, onClose, maxDate
   }
 
   function isValidPhone(value: string): boolean {
-    return /^\d{10}$/.test(value.trim());
+    return (/^[6-9]\d{9}$/.test(value.trim()) && !/^(\d)\1{9}$/.test(value.trim()));
   }
 
   function goToTracker() {
@@ -803,7 +803,7 @@ export default function BookingDialog({ doctor, hospital, open, onClose, maxDate
                       inputMode="numeric"
                       placeholder="Enter 10-digit phone number"
                       value={patientPhone}
-                      onChange={e => setPatientPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                      onChange={e => setPatientPhone(e.target.value.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "").replace(/^[^6-9]+/, "").slice(0, 10))}
                       className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300"
                     />
                   </div>

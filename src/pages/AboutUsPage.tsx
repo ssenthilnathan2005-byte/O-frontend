@@ -244,7 +244,7 @@ function EnquiryForm() {
     setErr("");
     if (!f.hospitalName.trim()) return setErr("Please enter your hospital name.");
     if (!f.contactName.trim()) return setErr("Please enter your name.");
-    if (f.phone.replace(/\D/g, "").length < 10) return setErr("Please enter a valid phone number.");
+    if (!/^[6-9]\d{9}$/.test(f.phone) || /^(\d)\1{9}$/.test(f.phone)) return setErr("Please enter a valid phone number.");
     setBusy(true);
     try {
       await enquiries.submit({
@@ -293,7 +293,7 @@ function EnquiryForm() {
       </div>
       <div>
         <label className="block text-xs font-medium text-gray-600 mb-1">Phone number *</label>
-        <input className={FIELD} type="tel" inputMode="tel" value={f.phone} onChange={set("phone")} maxLength={30} placeholder="10-digit mobile number" />
+        <input className={FIELD} type="tel" inputMode="tel" value={f.phone} onChange={e => setF(p => ({ ...p, phone: e.target.value.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "").replace(/^[^6-9]+/, "").slice(0, 10) }))} maxLength={10} placeholder="10-digit mobile number" />
       </div>
       <div>
         <label className="block text-xs font-medium text-gray-600 mb-1">Email</label>

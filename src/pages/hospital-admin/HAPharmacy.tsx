@@ -87,7 +87,7 @@ export default function HAPharmacy() {
   useEffect(() => { if (hospitalId) { fetchStaff(); fetchHospitalSettings(); fetchRxStats(); } }, [hospitalId]);
 
   async function handleAdd() {
-    if (!name.trim() || !phone.trim()) return toast.error("Name and phone required");
+    if (!name.trim() || !/^[6-9]\d{9}$/.test(phone.trim()) || /^(\d)\1{9}$/.test(phone.trim())) return toast.error("Name and a valid 10-digit mobile number required");
     if (password.length < 6) return toast.error("Password must be at least 6 characters");
     setSaving(true);
     try {
@@ -211,7 +211,7 @@ export default function HAPharmacy() {
             </div>
             <div>
               <Label className="text-xs text-gray-500">Phone</Label>
-              <Input placeholder="Phone number" value={phone} onChange={e => setPhone(e.target.value)} />
+              <Input placeholder="Phone number" value={phone} onChange={e => setPhone(e.target.value.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "").replace(/^[^6-9]+/, "").slice(0, 10))} />
             </div>
             <div className="sm:col-span-2 lg:col-span-1">
               <Label className="text-xs text-gray-500">Password</Label>

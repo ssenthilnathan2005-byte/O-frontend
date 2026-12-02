@@ -37,7 +37,7 @@ export default function HANurses() {
   useEffect(() => { load(); }, []);
 
   async function addNurse() {
-    if (!name.trim() || !phone.trim()) { toast.error("Enter name and contact number"); return; }
+    if (!name.trim() || !/^[6-9]\d{9}$/.test(phone.trim()) || /^(\d)\1{9}$/.test(phone.trim())) { toast.error("Enter name and a valid 10-digit mobile number"); return; }
     setSaving(true);
     try {
       const r = await call("", "POST", { name: name.trim(), phone: phone.trim() });
@@ -153,7 +153,7 @@ export default function HANurses() {
             </div>
             <div className="space-y-1.5">
               <label className="text-sm text-gray-700">Contact number</label>
-              <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone number" inputMode="tel" />
+              <Input value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "").replace(/^[^6-9]+/, "").slice(0, 10))} placeholder="Phone number" inputMode="tel" />
             </div>
             <p className="text-xs text-gray-400">A Nurse ID and a temporary password are generated automatically.</p>
             <button

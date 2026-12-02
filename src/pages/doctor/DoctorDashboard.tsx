@@ -2078,7 +2078,7 @@ export default function DoctorDashboard() {
                     type="tel"
                     inputMode="tel"
                     value={profileForm.contactPhone}
-                    onChange={(e) => setProfileForm((p) => ({ ...p, contactPhone: e.target.value }))}
+                    onChange={(e) => setProfileForm((p) => ({ ...p, contactPhone: e.target.value.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "").replace(/^[^6-9]+/, "").slice(0, 10) }))}
                     placeholder="Your registered phone number"
                     data-ocid="profile.input"
                   />

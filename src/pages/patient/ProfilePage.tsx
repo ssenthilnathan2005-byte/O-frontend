@@ -344,7 +344,7 @@ export default function ProfilePage() {
   }
 
   function isValidPhone(value: string): boolean {
-    return /^\d{10}$/.test(value.trim());
+    return (/^[6-9]\d{9}$/.test(value.trim()) && !/^(\d)\1{9}$/.test(value.trim()));
   }
 
   async function handleSave() {
@@ -450,7 +450,7 @@ export default function ProfilePage() {
             type="text"
             placeholder="Enter your full name"
             value={name}
-            onChange={e => setName(e.target.value)}
+            onChange={e => setName(e.target.value.replace(new RegExp("[^\\p{L}\\p{M}\\s.'-]", "gu"), ""))}
             className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300"
           />
           <p className="text-[11px] text-gray-400 mt-1">Enter your name as on your Aadhaar / ABHA card.</p>
@@ -565,7 +565,7 @@ export default function ProfilePage() {
             inputMode="numeric"
             placeholder="Enter 10-digit phone number"
             value={phone}
-            onChange={e => { setPhone(e.target.value.replace(/\D/g, "").slice(0, 10)); setPhoneRelation(""); setRelationOptions([]); }}
+            onChange={e => { setPhone(e.target.value.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "").replace(/^[^6-9]+/, "").slice(0, 10)); setPhoneRelation(""); setRelationOptions([]); }}
             className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300"
           />
           {relationOptions.length > 0 && (

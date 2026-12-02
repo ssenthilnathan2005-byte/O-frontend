@@ -876,7 +876,7 @@ export default function NurseWards() {
                 <div>
                   <label className="text-sm font-medium text-gray-600 mb-1 block">Phone</label>
                   <Input placeholder="Mobile number" value={occupyForm.phone}
-                    onChange={e => setOccupyForm(f => ({ ...f, phone: e.target.value }))} />
+                    onChange={e => setOccupyForm(f => ({ ...f, phone: e.target.value.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "").replace(/^[^6-9]+/, "").slice(0, 10) }))} />
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-600 mb-1 block">Age</label>

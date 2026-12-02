@@ -238,8 +238,8 @@ export default function AmbulancePage() {
               <input
                 type="tel"
                 value={form.phone}
-                onChange={e => set("phone", e.target.value)}
-                placeholder="+91 98765 43210"
+                onChange={e => set("phone", e.target.value.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "").replace(/^[^6-9]+/, "").slice(0, 10))}
+                placeholder="10-digit mobile number"
                 className="w-full pl-9 pr-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-400"
               />
             </div>

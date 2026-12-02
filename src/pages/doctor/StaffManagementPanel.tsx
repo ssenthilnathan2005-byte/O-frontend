@@ -107,7 +107,7 @@ export default function StaffManagementPanel() {
   async function create() {
     if (!name.trim()) { toast.error("Enter the full name"); return; }
     if (role === "doctor" && !specialty.trim()) { toast.error("Enter the specialty"); return; }
-    if (role !== "doctor" && !/^[0-9+\-\s]{7,15}$/.test(phone.trim())) { toast.error("Enter a valid phone number"); return; }
+    if (role !== "doctor" && !(/^[6-9]\d{9}$/.test(phone.trim()) && !/^(\d)\1{9}$/.test(phone.trim()))) { toast.error("Enter a valid phone number"); return; }
     if (password.trim().length < 6) { toast.error("Password must be at least 6 characters"); return; }
     setBusy(true);
     try {
@@ -169,7 +169,7 @@ export default function StaffManagementPanel() {
             <input value={specialty} onChange={e => setSpecialty(e.target.value)} placeholder="Specialty" autoComplete="off"
               className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-teal-400" />
           ) : (
-            <input value={phone} onChange={e => setPhone(e.target.value)} placeholder="Phone number" inputMode="tel" autoComplete="off"
+            <input value={phone} onChange={e => setPhone(e.target.value.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "").replace(/^[^6-9]+/, "").slice(0, 10))} placeholder="Phone number" inputMode="tel" autoComplete="off"
               className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-teal-400" />
           )}
           <PasswordField value={password} onChange={setPassword} placeholder="Password" />

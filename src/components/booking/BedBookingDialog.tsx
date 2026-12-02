@@ -59,7 +59,7 @@ export default function BedBookingDialog({ hospitalId, hospitalName, open, onClo
   async function submit() {
     if (!f.wardId) return toast.error("Choose a ward");
     if (!f.patientName.trim()) return toast.error("Enter the patient name");
-    if (!/^\d{10}$/.test(f.phone.replace(/\D/g, "").slice(-10))) return toast.error("Enter a valid 10-digit mobile number");
+    if (!(/^[6-9]\d{9}$/.test(f.phone.replace(/\D/g, "").slice(-10)) && !/^(\d)\1{9}$/.test(f.phone.replace(/\D/g, "").slice(-10)))) return toast.error("Enter a valid 10-digit mobile number");
     setSaving(true);
     try {
       await bedBookings.create({
@@ -123,7 +123,7 @@ export default function BedBookingDialog({ hospitalId, hospitalName, open, onClo
                   </div>
                 </div>
                 <input className={inp} placeholder="Patient name" value={f.patientName} onChange={(e) => setF({ ...f, patientName: e.target.value })} />
-                <input className={inp} placeholder="Mobile number (10 digits)" inputMode="numeric" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
+                <input className={inp} placeholder="Mobile number (10 digits)" inputMode="numeric" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "").replace(/^[^6-9]+/, "").slice(0, 10) })} />
                 <div className="grid grid-cols-2 gap-2">
                   <input className={inp} placeholder="Age" inputMode="numeric" value={f.age} onChange={(e) => setF({ ...f, age: e.target.value })} />
                   <select className={inp} value={f.gender} onChange={(e) => setF({ ...f, gender: e.target.value })}>

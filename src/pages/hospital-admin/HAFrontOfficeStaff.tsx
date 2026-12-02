@@ -26,7 +26,7 @@ export default function HAFrontOfficeStaff({ hospitalId }: { hospitalId?: string
   useEffect(() => { load(); }, [hospitalId]);
 
   async function add() {
-    if (!name.trim() || !phone.trim()) return toast.error("Name and phone are required");
+    if (!name.trim() || !/^[6-9]\d{9}$/.test(phone.trim()) || /^(\d)\1{9}$/.test(phone.trim())) return toast.error("Name and a valid 10-digit mobile number are required");
     setSaving(true);
     try {
       const d = await call("/staff", "POST", { name, phone });
@@ -79,7 +79,7 @@ export default function HAFrontOfficeStaff({ hospitalId }: { hospitalId?: string
 
       <div className="grid grid-cols-1 gap-2 border-b border-gray-100 p-4 sm:grid-cols-2 md:px-5 lg:grid-cols-[1fr_1fr_auto]">
         <Input placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />
-        <Input placeholder="Phone (first password)" value={phone} onChange={(e) => setPhone(e.target.value)} />
+        <Input placeholder="Phone (first password)" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "").replace(/^[^6-9]+/, "").slice(0, 10))} />
         <button onClick={add} disabled={saving} className="flex h-10 items-center justify-center gap-1.5 rounded-md bg-teal-500 px-5 text-sm font-medium text-white hover:bg-teal-600 disabled:opacity-60 sm:col-span-2 lg:col-span-1">
           <UserPlus className="h-4 w-4" />{saving ? "Adding..." : "Add staff"}
         </button>

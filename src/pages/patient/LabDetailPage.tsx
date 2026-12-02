@@ -208,7 +208,7 @@ function LabBookingDialog({
 
   async function handleSubmit() {
     setError("");
-    if (!patientName.trim() || !/^\d{10}$/.test(phone.trim())) {
+    if (!patientName.trim() || !(/^[6-9]\d{9}$/.test(phone.trim()) && !/^(\d)\1{9}$/.test(phone.trim()))) {
       setError("Please enter a valid name and 10-digit phone number.");
       return;
     }
@@ -380,7 +380,7 @@ function LabBookingDialog({
 
               <div>
                 <label className="text-xs font-medium text-gray-600 mb-1 block">Phone Number</label>
-                <input type="tel" inputMode="numeric" value={phone} onChange={(e) => setPhone(e.target.value)}
+                <input type="tel" inputMode="numeric" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "").replace(/^[^6-9]+/, "").slice(0, 10))}
                   placeholder="10-digit phone number"
                   className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300" />
               </div>

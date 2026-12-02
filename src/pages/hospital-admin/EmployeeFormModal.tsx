@@ -253,7 +253,7 @@ export default function EmployeeFormModal({ editing, staffList, onClose, onSaved
                   <option value="">-</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option>
                 </select>
               </Field>
-              <Field label="Mobile Number"><Input placeholder="Mobile number" value={f.phone} onChange={ev => set("phone", ev.target.value)} /></Field>
+              <Field label="Mobile Number"><Input placeholder="Mobile number" value={f.phone} onChange={ev => set("phone", ev.target.value.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "").replace(/^[^6-9]+/, "").slice(0, 10))} /></Field>
               <Field label="Emergency Contact Number"><Input placeholder="Emergency contact" value={f.emergencyContactPhone} onChange={ev => set("emergencyContactPhone", ev.target.value)} /></Field>
               <Field label="Email"><Input placeholder="Email address" value={f.email} onChange={ev => set("email", ev.target.value)} /></Field>
             </div>

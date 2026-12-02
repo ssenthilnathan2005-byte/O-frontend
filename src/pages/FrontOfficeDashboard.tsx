@@ -1,4 +1,4 @@
-﻿import { shortPhone } from "../lib/utils";
+import { shortPhone } from "../lib/utils";
 import { hasSessionEndedForDate, getSessionLabelForDate, isSessionEndingSoon } from "../data/seed";
 import VitalsScanAll from "@/components/VitalsScanAll";
 import DateInput from "@/components/DateInput";
@@ -81,7 +81,7 @@ function PatientFinder({ f, found, setFound, setField, onPick, onNew }: any) {
         <div className="space-y-1.5"><Label className="block">Patient UHID</Label>
           <Input style={{ height: 40 }} placeholder="e.g. DB09" value={f.uhid} onChange={(e: any) => setField("uhid", e.target.value)} /></div>
         <div className="space-y-1.5"><Label className="block">Phone</Label>
-          <Input style={{ height: 40 }} inputMode="numeric" value={f.phone} onChange={(e: any) => setField("phone", e.target.value)} /></div>
+          <Input style={{ height: 40 }} inputMode="numeric" value={f.phone} onChange={(e: any) => setField("phone", e.target.value.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "").replace(/^[^6-9]+/, "").slice(0, 10))} /></div>
       </div>
       <p className="text-[11px] text-gray-400">Type a UHID or a phone number. Leave the UHID blank for a new patient, who gets a UHID after saving.</p>
       {busy && <p className="text-xs text-gray-500">Searching...</p>}
@@ -614,7 +614,7 @@ function Outpatients({ canVitals = true }: { canVitals?: boolean }) {
               )}
               {editId === b.id && (
                 <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <Input placeholder="Phone" value={f.phone} onChange={e => setF({ ...f, phone: e.target.value })} />
+                  <Input placeholder="Phone" value={f.phone} onChange={e => setF({ ...f, phone: e.target.value.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "").replace(/^[^6-9]+/, "").slice(0, 10) })} />
                   <Input placeholder="Age" value={f.patientAge} onChange={e => setF({ ...f, patientAge: e.target.value })} />
                   <Input placeholder="Complaint" value={f.complaint} onChange={e => setF({ ...f, complaint: e.target.value })} />
                   <div className="sm:col-span-3 flex justify-end gap-2">
