@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { getToken } from "../api";
 
 const BASE = (import.meta.env.VITE_API_URL as string) || "http://localhost:4000/api";
-type Req = { id: string; status: string; patient_name: string; uhid?: string | null; insurer_name?: string | null; tpa_name?: string | null; policy_number?: string | null; diagnosis?: string | null; proposed_treatment?: string | null; expected_stay_days?: number | null; doctor_name?: string | null; clinical_notes?: string | null; requested_amount?: string | number | null; approved_amount?: string | number | null; decision_note?: string | null };
+type Req = { id: string; inward_id?: string; kind?: string; status: string; patient_name: string; uhid?: string | null; insurer_name?: string | null; tpa_name?: string | null; policy_number?: string | null; diagnosis?: string | null; proposed_treatment?: string | null; expected_stay_days?: number | null; doctor_name?: string | null; clinical_notes?: string | null; requested_amount?: string | number | null; approved_amount?: string | number | null; decision_note?: string | null };
 type Adm = { id: string; patient_name: string; uhid?: string | null; insured?: boolean };
 const EMPTY = { inwardId: "", diagnosis: "", proposedTreatment: "", expectedStayDays: "", doctorName: "", clinicalNotes: "", estimatedAmount: "" };
 const GROUPS: [string, string][] = [["active", "Active"], ["done", "Done"]];
@@ -20,13 +20,14 @@ const ACTS: Record<string, [string, string][]> = {
 };
 const money = (v: any) => (v == null || v === "" ? "-" : "" + Number(v).toLocaleString("en-IN"));
 
-export default function InsurancePreauth() {
+export default function InsurancePreauth({ onClaims }: { onClaims?: () => void }) {
   const [rows, setRows] = useState<Req[]>([]);
   const [adms, setAdms] = useState<Adm[]>([]);
   const [group, setGroup] = useState("active");
   const [form, setForm] = useState<any>(null);
   const [editId, setEditId] = useState("");
   const [busy, setBusy] = useState(false);
+  const [claimed, setClaimed] = useState<Record<string, string>>({});
 
   async function call(path: string, method = "GET", body?: any) {
     const res = await fetch(BASE + "/insurance" + path, {
@@ -40,7 +41,15 @@ export default function InsurancePreauth() {
   async function load() {
     try { const p = await Promise.all(MAP[group].map((g) => call("/preauth?group=" + g))); const all: any[] = p.flatMap((d) => (Array.isArray(d) ? d : [])); setRows(all.filter((x, i) => all.findIndex((y) => y.id === x.id) === i)); } catch {}
   }
-  useEffect(() => { load(); }, [group]);
+  async function loadClaims() {
+    try {
+      const c = await call("/claims");
+      const m: Record<string, string> = {};
+      if (Array.isArray(c)) c.forEach((x: any) => { if (x.status !== "cancelled" && x.status !== "rejected") m[x.inward_id] = x.status; });
+      setClaimed(m);
+    } catch {}
+  }
+  useEffect(() => { load(); loadClaims(); }, [group]);
 
   async function openNew() {
     setEditId(""); setForm({ ...EMPTY });
@@ -85,6 +94,30 @@ export default function InsurancePreauth() {
     finally { setBusy(false); }
   }
 
+  async function startClaim(r: Req) {
+    if (!r.inward_id) return;
+    setBusy(true);
+    try {
+      await call("/claims", "POST", { inwardId: r.inward_id });
+      toast.success("Claim started");
+      await loadClaims();
+      if (onClaims) onClaims();
+    } catch (e: any) { toast.error(e.message || "Failed"); }
+    finally { setBusy(false); }
+  }
+  async function askMore(r: Req) {
+    const amt = window.prompt("Additional amount needed");
+    if (!amt) return;
+    const why = window.prompt("Reason (longer stay, complication, added procedure...)");
+    if (!why) return;
+    setBusy(true);
+    try {
+      await call("/preauth/" + r.id + "/enhancement", "POST", { amount: amt, reason: why });
+      toast.success("Extra amount request created. Submit it from the Active list.");
+      await load();
+    } catch (e: any) { toast.error(e.message || "Failed"); }
+    finally { setBusy(false); }
+  }
   const set = (k: string, v: string) => setForm((p: any) => ({ ...p, [k]: v }));
   const lab = "block text-xs font-medium text-gray-600 mb-1";
   const sel = "w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm";
@@ -126,15 +159,20 @@ export default function InsurancePreauth() {
             <div key={r.id} className="bg-white rounded-2xl border border-gray-100 p-4 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="font-semibold text-gray-900">{r.patient_name}{r.uhid ? "  " + r.uhid : ""}</p>
+                  <p className="font-semibold text-gray-900">{r.patient_name}{r.uhid ? "  " + r.uhid : ""}{r.kind === "enhancement" ? "  (extra amount)" : ""}</p>
                   <p className="text-xs text-gray-500">{[r.insurer_name, r.tpa_name, r.policy_number].filter(Boolean).join("  ")}</p>
                   <p className="text-xs text-gray-600 mt-1">{[r.diagnosis, r.proposed_treatment].filter(Boolean).join("  ")}</p>
                   <p className="text-xs text-gray-600 mt-1">Asked {money(r.requested_amount)}{r.approved_amount != null ? "  Approved " + money(r.approved_amount) : ""}</p>
+                  {r.status === "partially_approved" && r.kind !== "enhancement" && !claimed[r.inward_id || ""] ? <p className="text-xs text-amber-700 mt-1">Approved less than asked. Ask for more, or start the claim with what was approved.</p> : null}
                   {r.decision_note ? <p className="text-xs text-gray-500 mt-1">Note: {r.decision_note}</p> : null}
                 </div>
                 <span className={"px-2 py-1 rounded-full text-xs font-medium " + (BADGE[r.status] || "bg-gray-100 text-gray-500")}>{r.status.replace("_", " ")}</span>
               </div>
               <div className="flex flex-wrap gap-2">
+                {(r.status === "approved" || r.status === "partially_approved") && r.kind !== "enhancement" && (claimed[r.inward_id || ""]
+                  ? <span className="px-3 py-1.5 rounded-lg bg-teal-50 text-teal-700 text-xs font-medium">Claim: {claimed[r.inward_id || ""]}</span>
+                  : <button type="button" disabled={busy} onClick={() => startClaim(r)} className="px-3 py-1.5 rounded-lg bg-teal-500 text-white text-xs font-medium disabled:opacity-50">Start claim</button>)}
+                {(r.status === "approved" || r.status === "partially_approved") && r.kind !== "enhancement" && claimed[r.inward_id || ""] !== "settled" && <button type="button" disabled={busy} onClick={() => askMore(r)} className="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 text-xs font-medium disabled:opacity-50">Ask for more</button>}
                 {(r.status === "draft" || r.status === "query") && <button type="button" onClick={() => openEdit(r)} className="px-3 py-1.5 rounded-lg bg-gray-100 text-gray-700 text-xs font-medium">Edit</button>}
                 {(ACTS[r.status] || []).map(([k, l]) => (
                   <button key={k} type="button" disabled={busy} onClick={() => act(r, k)}

@@ -6,6 +6,7 @@ import { getToken } from "../api";
 const BASE = (import.meta.env.VITE_API_URL as string) || "http://localhost:4000/api";
 type Claim = { id: string; status: string; patient_name: string; uhid?: string | null; insurer_name?: string | null; tpa_name?: string | null; policy_number?: string | null; claim_amount?: string | number | null; approved_amount?: string | number | null; settled_amount?: string | number | null; claim_ref?: string | null; notes?: string | null; decision_note?: string | null; docs_total?: number; docs_done?: number };
 type Adm = { id: string; patient_name: string; uhid?: string | null; insured?: boolean };
+type Ready = { id: string; inward_id: string; patient_name: string; uhid?: string | null; insurer_name?: string | null; tpa_name?: string | null; approved_amount?: string | number | null; admission_status?: string | null };
 const GROUPS: [string, string][] = [["active", "Active"], ["done", "Done"]];
 const MAP: Record<string, string[]> = { active: ["open", "approved"], done: ["settled", "closed"] };
 const BADGE: Record<string, string> = {
@@ -29,6 +30,7 @@ export default function InsuranceClaims() {
   const [form, setForm] = useState<any>(null);
   const [editId, setEditId] = useState("");
   const [busy, setBusy] = useState(false);
+  const [ready, setReady] = useState<Ready[]>([]);
   const [docClaim, setDocClaim] = useState<Claim | null>(null);
   const [docs, setDocs] = useState<any[]>([]);
   const [newDoc, setNewDoc] = useState("");
@@ -43,7 +45,24 @@ export default function InsuranceClaims() {
     return data;
   }
   async function load() {
+    loadReady();
     try { const p = await Promise.all(MAP[group].map((g) => call("/claims?group=" + g))); const all: any[] = p.flatMap((d) => (Array.isArray(d) ? d : [])); setRows(all.filter((x, i) => all.findIndex((y) => y.id === x.id) === i)); } catch {}
+  }
+  async function loadReady() {
+    try {
+      const [pre, all] = await Promise.all([call("/preauth?group=approved"), call("/claims")]);
+      const taken = new Set<string>();
+      if (Array.isArray(all)) all.forEach((x: any) => { if (x.status !== "cancelled" && x.status !== "rejected") taken.add(x.inward_id); });
+      const seen = new Set<string>();
+      const list: Ready[] = [];
+      (Array.isArray(pre) ? pre : []).forEach((x: any) => {
+        if (x.kind === "enhancement" || taken.has(x.inward_id) || seen.has(x.inward_id)) return;
+        seen.add(x.inward_id);
+        list.push(x);
+      });
+      list.sort((a, b) => Number(b.admission_status === "discharged") - Number(a.admission_status === "discharged"));
+      setReady(list);
+    } catch {}
   }
   useEffect(() => { load(); }, [group]);
 
@@ -117,6 +136,15 @@ export default function InsuranceClaims() {
     if (!docClaim) return;
     try { await call("/claims/" + docClaim.id + "/documents/" + d.id, "DELETE"); await loadDocs(docClaim); } catch (e: any) { toast.error(e.message || "Failed"); }
   }
+  async function startReady(x: Ready) {
+    setBusy(true);
+    try {
+      await call("/claims", "POST", { inwardId: x.inward_id });
+      toast.success("Claim started");
+      await load();
+    } catch (e: any) { toast.error(e.message || "Failed"); }
+    finally { setBusy(false); }
+  }
   const set = (k: string, v: string) => setForm((p: any) => ({ ...p, [k]: v }));
   const lab = "block text-xs font-medium text-gray-600 mb-1";
   const sel = "w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm";
@@ -170,7 +198,26 @@ export default function InsuranceClaims() {
           </div>
         </div>
       )}
-      {rows.length === 0 ? <div className="text-center py-16 text-gray-400">No claims here.</div> : (
+      {group === "active" && ready.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-sm font-semibold text-gray-800">Ready to claim ({ready.length})</p>
+          {ready.map((x) => (
+            <div key={x.inward_id} className="bg-white rounded-2xl border border-teal-200 p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-semibold text-gray-900">{x.patient_name}{x.uhid ? "  " + x.uhid : ""}</p>
+                <p className="text-xs text-gray-500">{[x.insurer_name, x.tpa_name].filter(Boolean).join("  ")}</p>
+                <p className="text-xs text-gray-600 mt-0.5">Pre-auth approved {money(x.approved_amount)}</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className={"px-2 py-1 rounded-full text-xs font-medium " + (x.admission_status === "discharged" ? "bg-amber-50 text-amber-700" : "bg-gray-100 text-gray-600")}>{x.admission_status === "discharged" ? "Discharged: claim due" : "Admitted"}</span>
+                <button type="button" disabled={busy} onClick={() => startReady(x)} className="px-3 py-1.5 rounded-lg bg-teal-500 text-white text-xs font-medium disabled:opacity-50">Start claim</button>
+              </div>
+            </div>
+          ))}
+          {rows.length > 0 && <p className="text-sm font-semibold text-gray-800 pt-2">In progress ({rows.length})</p>}
+        </div>
+      )}
+      {rows.length === 0 ? (group === "active" && ready.length > 0 ? null : <div className="text-center py-16 text-gray-400">No claims here.</div>) : (
         <div className="space-y-2">
           {rows.map((c) => (
             <div key={c.id} className="bg-white rounded-2xl border border-gray-100 p-4 space-y-2">

@@ -5,9 +5,9 @@ import { getToken } from "../api";
 
 const BASE = (import.meta.env.VITE_API_URL as string) || "http://localhost:4000/api";
 type Adm = { id: string; patient_name: string; phone?: string | null; ward?: string | null; bed_number?: string | null; uhid?: string | null; policy_number?: string | null; verification?: string | null; insurer_name?: string | null; tpa_name?: string | null; insured?: boolean };
-type Insurer = { id: string; name: string; kind: string };
+type Insurer = { id: string; name: string; kind: string; active?: boolean };
 type Ref = { id: string; inward_id: string; status: string; note?: string | null; source?: string | null };
-const EMPTY = { insurerId: "", tpaId: "", policyNumber: "", memberId: "", policyHolder: "", coverageType: "cashless", policyValidTill: "", sumInsured: "", verification: "pending", notes: "" };
+const EMPTY = { insurerId: "", insurerName: "", tpaId: "", tpaName: "", policyNumber: "", memberId: "", policyHolder: "", coverageType: "cashless", policyValidTill: "", sumInsured: "", verification: "pending", notes: "" };
 const RESULTS: [string, string][] = [["pending", "Pending"], ["verified", "Genuine"], ["rejected", "Rejected"]];
 
 function stage(r: Adm) {
@@ -43,8 +43,14 @@ export default function InsuranceVerification({ mode = "todo", referrals = [], o
       setInsurers(list);
     } catch {}
   }
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    (async () => {
+      try { await call("/insurance/insurers/seed", "POST", {}); } catch {}
+      await load();
+    })();
+  }, []);
 
+  const nameOf = (id?: string | null) => insurers.find((s) => s.id === id)?.name || "";
   const openRef = (id: string) => referrals.find((x) => x.inward_id === id && (x.status === "sent" || x.status === "picked"));
   const fresh = (id: string) => (openRef(id)?.status === "sent" ? 1 : 0);
 
@@ -67,7 +73,7 @@ export default function InsuranceVerification({ mode = "todo", referrals = [], o
       const x = d.insurance;
       if (x) {
         setF({
-          insurerId: x.insurer_id || "", tpaId: x.tpa_id || "", policyNumber: x.policy_number || "", memberId: x.member_id || "",
+          insurerId: x.insurer_id || "", insurerName: nameOf(x.insurer_id), tpaId: x.tpa_id || "", tpaName: nameOf(x.tpa_id), policyNumber: x.policy_number || "", memberId: x.member_id || "",
           policyHolder: x.policy_holder || "", coverageType: x.coverage_type || "cashless",
           policyValidTill: x.policy_valid_till ? String(x.policy_valid_till).slice(0, 10) : "",
           sumInsured: x.sum_insured != null ? String(Number(x.sum_insured)) : "", verification: x.verification || "pending", notes: x.notes || "",
@@ -77,16 +83,38 @@ export default function InsuranceVerification({ mode = "todo", referrals = [], o
       const p = await call("/insurance/inward/" + a.id + "/patient-policy");
       if (p.found) {
         const m = insurers.find((s) => s.kind === "insurer" && s.name.toLowerCase() === String(p.insurerName || "").toLowerCase());
-        setF({ ...EMPTY, insurerId: m ? m.id : "", policyNumber: p.policyNumber, memberId: p.memberId, policyHolder: p.policyHolder, policyValidTill: p.validTill, sumInsured: p.sumInsured });
+        setF({ ...EMPTY, insurerId: m ? m.id : "", insurerName: m ? m.name : String(p.insurerName || ""), policyNumber: p.policyNumber, memberId: p.memberId, policyHolder: p.policyHolder, policyValidTill: p.validTill, sumInsured: p.sumInsured });
       }
     } catch {}
+  }
+
+  async function resolveId(name: string, kind: string): Promise<string> {
+    const n = name.trim();
+    if (!n) return "";
+    const same = (s: Insurer) => s.kind === kind && s.name.toLowerCase() === n.toLowerCase();
+    const hit = insurers.find(same);
+    if (hit) return hit.id;
+    try {
+      const r = await call("/insurance/insurers", "POST", { name: n, kind });
+      return r.id;
+    } catch (e) {
+      const list = await call("/insurance/insurers");
+      const again = (Array.isArray(list) ? list : []).find(same);
+      if (again) return again.id;
+      throw e;
+    }
   }
 
   async function save() {
     if (!open) return;
     setBusy(true);
     try {
-      await call("/insurance/inward/" + open.id, "PUT", f);
+      const insurerId = await resolveId(f.insurerName, "insurer");
+      const tpaId = await resolveId(f.tpaName, "tpa");
+      const payload = { ...f, insurerId, tpaId };
+      delete payload.insurerName;
+      delete payload.tpaName;
+      await call("/insurance/inward/" + open.id, "PUT", payload);
       if (f.verification === "verified" || f.verification === "rejected") {
         try {
           const ref = await call("/insurance-referrals/by-inward/" + open.id);
@@ -164,10 +192,10 @@ export default function InsuranceVerification({ mode = "todo", referrals = [], o
             <div>
               <p className="text-sm font-semibold text-gray-800 mb-2">Policy details</p>
               <div className="grid gap-3 md:grid-cols-2">
-                <div><label className={lab}>Insurance company</label>
-                  <select className={sel} value={f.insurerId} onChange={(e) => set("insurerId", e.target.value)}><option value="">Select</option>{insurers.filter((s) => s.kind === "insurer").map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>
-                <div><label className={lab}>TPA</label>
-                  <select className={sel} value={f.tpaId} onChange={(e) => set("tpaId", e.target.value)}><option value="">None</option>{insurers.filter((s) => s.kind === "tpa").map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>
+                <div><label className={lab}>Insurance company (type to search, or add a new one)</label>
+                  <Input list="ins-insurers" placeholder="Type or pick from the list" value={f.insurerName} onChange={(e) => set("insurerName", e.target.value)} /><datalist id="ins-insurers">{insurers.filter((s) => s.kind === "insurer" && s.active !== false).map((s) => <option key={s.id} value={s.name} />)}</datalist></div>
+                <div><label className={lab}>TPA (type to search, or add a new one)</label>
+                  <Input list="ins-tpas" placeholder="Optional. Type or pick from the list" value={f.tpaName} onChange={(e) => set("tpaName", e.target.value)} /><datalist id="ins-tpas">{insurers.filter((s) => s.kind === "tpa" && s.active !== false).map((s) => <option key={s.id} value={s.name} />)}</datalist></div>
                 <div><label className={lab}>Policy number</label><Input value={f.policyNumber} onChange={(e) => set("policyNumber", e.target.value)} /></div>
                 <div><label className={lab}>Member ID</label><Input value={f.memberId} onChange={(e) => set("memberId", e.target.value)} /></div>
                 <div><label className={lab}>Policy holder</label><Input value={f.policyHolder} onChange={(e) => set("policyHolder", e.target.value)} /></div>

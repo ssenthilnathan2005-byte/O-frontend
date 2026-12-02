@@ -49,7 +49,7 @@ export default function InsuranceDeskDashboard() {
   return (
     <LabShell title={user?.hospitalName || "Hospital"} subtitle="Insurance Desk Console" logo={ShieldCheck} items={navItems} active={tab} onSelect={(k) => setTab(k)} onLogout={logout}>
       <div className="w-full space-y-4 p-4 md:p-6">
-        {tab === "claims" ? <InsuranceClaims /> : tab === "preauth" ? <InsurancePreauth /> : tab === "all" ? <InsuranceVerification mode="all" referrals={refs} onChange={load} /> : <InsuranceVerification mode="todo" referrals={refs} onChange={load} onVerified={() => setTab("preauth")} />}
+        {tab === "claims" ? <InsuranceClaims /> : tab === "preauth" ? <InsurancePreauth onClaims={() => setTab("claims")} /> : tab === "all" ? <InsuranceVerification mode="all" referrals={refs} onChange={load} /> : <InsuranceVerification mode="todo" referrals={refs} onChange={load} onVerified={() => setTab("preauth")} />}
       </div>
     </LabShell>
   );
