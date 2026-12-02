@@ -59,6 +59,7 @@ import NurseTab from "@/components/NurseTab";
 import { Mic as NurseMic, UsersRound as StaffIcon } from "lucide-react";
 import StaffManagementPanel, { fetchStaffAccess } from "./StaffManagementPanel";
 import BreakManagementCard, { resumeBreakNow } from "./BreakManagementCard";
+import SessionLeaveCard from "./SessionLeaveCard";
 import PatientHistoryModal from "@/components/PatientHistoryModal";
 import { toast } from "sonner";
 import { useStore } from "../../context/StoreContext";
@@ -1366,12 +1367,15 @@ export default function DoctorDashboard() {
             </Card>
 
             {/* ── Break Management ── */}
-            <BreakManagementCard
-              doctorId={doctor?.id}
-              onChanged={() => { void refreshFromStorage(); }}
-              onAvailabilityChange={setBreakState}
-              refreshSignal={breakRefresh}
-            />
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+              <BreakManagementCard
+                doctorId={doctor?.id}
+                onChanged={() => { void refreshFromStorage(); }}
+                onAvailabilityChange={setBreakState}
+                refreshSignal={breakRefresh}
+              />
+              <SessionLeaveCard doctor={doctor} onChanged={() => { void refreshFromStorage(); }} />
+            </div>
 
             {/* Session selectors */}
             <Card className="border border-gray-100 shadow-sm">

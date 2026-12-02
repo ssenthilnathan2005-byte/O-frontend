@@ -379,6 +379,16 @@ export const tokens = {
   getCancelledSessions: () => get<string[]>("/tokens/cancelled/list"),
 };
 
+// ── Doctor leave (session) ───────────────────────────────────────────────────
+export interface DoctorLeave { id: string; doctorId: string; date: string; session: string; reason: string | null; bookings: number; createdAt: string }
+export const leaves = {
+  mine:   ()  => get<{ leaves: DoctorLeave[] }>("/leaves/me"),
+  doctor: (doctorId: string) => get<{ leaves: DoctorLeave[] }>(`/leaves/doctor/${encodeURIComponent(doctorId)}`),
+  hospital: (hospitalId: string) => get<{ leaves: DoctorLeave[] }>(`/leaves/hospital/${encodeURIComponent(hospitalId)}`),
+  mark:   (b: { date: string; session: string; reason?: string; confirm?: boolean }) => post<{ success: boolean; id: string; cancelledBookings: number }>("/leaves", b),
+  remove: (id: string) => del<{ success: boolean }>(`/leaves/${encodeURIComponent(id)}`),
+};
+
 // ── Payments ─────────────────────────────────────────────────────────────────
 export const payments = {
   // Step 1: create Razorpay order → returns orderId, amount, keyId
