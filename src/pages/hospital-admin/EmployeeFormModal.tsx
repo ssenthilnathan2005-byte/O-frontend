@@ -12,13 +12,14 @@ const ROLE_OPTIONS = [
   { v: "receptionist", l: "Front Office" },
   { v: "pharmacist", l: "Pharmacist" },
   { v: "lab_technician", l: "Lab Technician" },
+  { v: "insurance_desk", l: "Insurance Desk" },
   { v: "housekeeping", l: "Housekeeping" },
   { v: "maintenance", l: "Maintenance" },
   { v: "security", l: "Security" },
   { v: "accountant", l: "Accountant" },
   { v: "other", l: "Other" },
 ];
-const LOGIN_ROLES = ["doctor", "nurse", "receptionist", "pharmacist", "lab_technician"];
+const LOGIN_ROLES = ["doctor", "nurse", "receptionist", "pharmacist", "lab_technician", "insurance_desk"];
 const SHIFTS = ["morning", "afternoon", "evening", "night"];
 const DOC_TYPES: [string, string][] = [
   ["educational", "Educational certificate"],

@@ -102,7 +102,7 @@ export default function HAInsuranceStaff() {
           className="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-50">
           <UserPlus className="w-4 h-4" /> {saving ? "Creating..." : "Create login"}
         </button>
-        <p className="text-xs text-gray-400">The staff member sets their own password the first time they sign in. You can see and change it later in Password Management.</p>
+        <p className="text-xs text-gray-400">The staff member sets their own password the first time they sign in. You can see and change it later in Password Management. Each login also appears in HR / Staff and Attendance.</p>
       </div>
 
       <div className="bg-white border rounded-xl">

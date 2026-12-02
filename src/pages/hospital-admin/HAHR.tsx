@@ -18,7 +18,7 @@ type Staff = {
 
 const ROLES = ["nurse","lab_technician","pharmacist","receptionist","housekeeping","maintenance","security","accountant","other"];
 const SHIFTS = ["morning","afternoon","evening","night"];
-const FILTER_ROLES = ["doctor", ...ROLES];
+const FILTER_ROLES = ["doctor", "insurance_desk", ...ROLES];
 const EMPTY = { name:"", role:"nurse", department:"", phone:"", email:"", shifts:["morning"] as string[], joinDate:"", salary:"", notes:"", employeeId:"" };
 
 const ROLE_COLORS: Record<string,string> = {
@@ -27,6 +27,7 @@ const ROLE_COLORS: Record<string,string> = {
   lab_technician:"bg-purple-50 text-purple-700",
   pharmacist:"bg-blue-50 text-blue-700",
   receptionist:"bg-teal-50 text-teal-700",
+  insurance_desk:"bg-cyan-50 text-cyan-700",
   housekeeping:"bg-gray-100 text-gray-600",
   maintenance:"bg-yellow-50 text-yellow-700",
   security:"bg-orange-50 text-orange-700",
@@ -262,7 +263,7 @@ export default function HAHR() {
                         {s.role.replace("_"," ")}
                       </span>
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs">{s.login_code || (!s.login_id && s.is_active === 1 && ["doctor","nurse","receptionist","pharmacist","lab_technician"].includes(s.role) ? <GenerateLoginButton staffId={s.id} onDone={load} /> : <span className="text-gray-300">-</span>)}</td>
+                    <td className="px-4 py-3 font-mono text-xs">{s.login_code || (!s.login_id && s.is_active === 1 && ["doctor","nurse","receptionist","pharmacist","lab_technician","insurance_desk"].includes(s.role) ? <GenerateLoginButton staffId={s.id} onDone={load} /> : <span className="text-gray-300">-</span>)}</td>
                     <td className="px-4 py-3 text-muted-foreground">{s.department||"—"}</td>
                     <td className="px-4 py-3 text-muted-foreground">{s.phone||"—"}</td>
                     <td className="px-4 py-3 capitalize text-muted-foreground">
