@@ -202,10 +202,14 @@ export default function PharmacyCreateBill() {
   const buyerOk = GSTIN_RE.test(buyerGstin);
   const interState = gstOn && buyerOk && sellerGstin.length >= 2 && buyerGstin.slice(0, 2) !== sellerGstin.slice(0, 2);
   const rateOf = (l: Line): number => (!l.manual && l.itemId && gstInfo ? Number(gstInfo[l.itemId]?.gst) || 0 : 0);
-  const kGst = subtotal > 0 ? total / subtotal : 1;
+  // pharmacy-create-bill-gst-extra: the typed price is BEFORE GST. GST is added on top (100 + 5% = 105).
+  const inclOf = (l: Line) => round2(lineAmount(l) * (1 + (gstOn ? rateOf(l) : 0) / 100));
+  const subIncl = round2(lines.reduce((s, l) => s + inclOf(l), 0));
+  const grandTotal = gstOn ? round2(subIncl - round2((subIncl * (discPct >= 0 && discPct <= 100 ? discPct : 0)) / 100)) : total;
+  const kGst = subIncl > 0 ? grandTotal / subIncl : 1;
   const taxRows = lines.map(l => {
     const rate = rateOf(l);
-    const gross = round2(lineAmount(l) * kGst);
+    const gross = round2(inclOf(l) * kGst);
     const g = (gross * rate) / (100 + rate);
     return { rate, gross, ig: interState ? round2(g) : 0, cg: interState ? 0 : round2(g / 2), sg: interState ? 0 : round2(g / 2) };
   });
@@ -234,6 +238,7 @@ export default function PharmacyCreateBill() {
     if (!customer.trim()) return toast.error("Enter the customer name");
     if (phone && phone.length !== 10) return toast.error("Phone number must be 10 digits (or leave it empty)");
     if (buyerGstin && !buyerOk) return toast.error("Buyer GSTIN must be 15 characters (or leave it empty)");
+    if (gstOn && !gstInfo) return toast.error("GST rates have not loaded yet. Refresh the page and try again.");
     if (!(discPct >= 0 && discPct <= 100)) return toast.error("Discount must be between 0 and 100");
     if (!payMode) return toast.error("Select the payment mode collected at the counter");
     const items: any[] = [];
@@ -253,7 +258,7 @@ export default function PharmacyCreateBill() {
         if (l.price.trim() === "" || !(Number(l.price) >= 0)) return toast.error(`Enter the rate for ${st.name}`);
         const pk = isPack(st) ? packOf(st) : 1;
         if (qty * pk > tabletsAvailable(st)) return toast.error(`Only ${availText(st)} available for ${st.name}`);
-        const price = Number(l.price);
+        const price = Math.round(Number(l.price) * (gstOn ? 1 + rateOf(l) / 100 : 1) * 1e6) / 1e6; // saved with GST added
         items.push({ inventoryItemId: st.id, name: st.name, quantity: pk === 1 ? qty : Math.round(qty * pk), unitPrice: pk === 1 ? price : Math.round((price / pk) * 1e6) / 1e6 });
       }
     }
@@ -369,7 +374,7 @@ export default function PharmacyCreateBill() {
                 const g = gstInfo[l.itemId]?.gst;
                 return g == null
                   ? <p className="text-xs text-red-600">GST % is missing for this medicine. Add it in Inventory Management, or this bill will not print as a tax invoice.</p>
-                  : <p className="text-xs text-gray-500">GST {g}% included: {interState ? "IGST " + g + "%" : "CGST " + g / 2 + "% + SGST " + g / 2 + "%"}</p>;
+                  : <p className="text-xs text-gray-500">GST {g}% added on top: {interState ? "IGST " + g + "%" : "CGST " + g / 2 + "% + SGST " + g / 2 + "%"}</p>;
               })()}
               {gstOn && l.manual && <p className="text-xs text-amber-600">Other item: no GST % known. Add the medicine in Inventory Management (with HSN and GST %) to get it on the tax invoice.</p>}
               {over && <p className="text-xs text-red-600">Not enough stock: only {availText(st!)} available.</p>}
@@ -400,7 +405,7 @@ export default function PharmacyCreateBill() {
           </div>
         </div>
         <div className="border-t border-gray-100 pt-3 space-y-1 text-sm">
-          <div className="flex justify-between text-gray-600"><span>Subtotal</span><span>{inr(subtotal)}</span></div>
+          <div className="flex justify-between text-gray-600"><span>{gstOn ? "Subtotal (before GST)" : "Subtotal"}</span><span>{inr(subtotal)}</span></div>
           {discAmt > 0 && <div className="flex justify-between text-gray-600"><span>Discount ({discPct}%)</span><span>- {inr(discAmt)}</span></div>}
           {gstOn && (
             <>
@@ -411,10 +416,10 @@ export default function PharmacyCreateBill() {
                     <div className="flex justify-between text-gray-600"><span>CGST{rateTag(2)}</span><span>{inr(cgstTotal)}</span></div>
                     <div className="flex justify-between text-gray-600"><span>SGST{rateTag(2)}</span><span>{inr(sgstTotal)}</span></div>
                   </>}
-              <p className="text-xs text-gray-400">Prices include GST.</p>
+              <p className="text-xs text-gray-400">GST is added on top of the price.</p>
             </>
           )}
-          <div className="flex justify-between text-base font-bold text-gray-900"><span>Total</span><span>{inr(total)}</span></div>
+          <div className="flex justify-between text-base font-bold text-gray-900"><span>Total</span><span>{inr(grandTotal)}</span></div>
         </div>
         <div className="flex justify-end gap-2">
           <button type="button" onClick={reset} disabled={busy} className="px-4 py-2 rounded-lg text-sm border border-gray-200 text-gray-700 hover:bg-gray-50 disabled:opacity-50">Clear</button>
