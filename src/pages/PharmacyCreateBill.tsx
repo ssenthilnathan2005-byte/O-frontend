@@ -94,24 +94,56 @@ function MedicineNameInput({ value, onChange }: { value: string; onChange: (v: s
   );
 }
 
+// Draft kept in this browser tab while staff check Inventory and come back (cleared on save / Clear / after 8 hours).
+interface Draft { customer: string; phone: string; source: "outside" | "old"; doctor: string; note: string; disc: string; payMode: string; lines: Line[] }
+const DRAFT_MAX_AGE = 8 * 60 * 60 * 1000;
+function readDraft(key: string): Draft | null {
+  try {
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (!d || typeof d !== "object" || Date.now() - Number(d.at || 0) > DRAFT_MAX_AGE) { sessionStorage.removeItem(key); return null; }
+    const lines: Line[] = Array.isArray(d.lines)
+      ? d.lines.filter((l: any) => l && typeof l.key === "number").map((l: any) => ({ key: l.key, manual: !!l.manual, itemId: String(l.itemId || ""), name: String(l.name || ""), qty: String(l.qty ?? ""), price: String(l.price ?? "") }))
+      : [];
+    return {
+      customer: String(d.customer || ""), phone: String(d.phone || "").replace(/\D/g, "").slice(0, 10),
+      source: d.source === "old" ? "old" : "outside", doctor: String(d.doctor || ""), note: String(d.note || ""), disc: String(d.disc || ""),
+      payMode: ["cash", "upi", "insurance"].includes(d.payMode) ? d.payMode : "", lines,
+    };
+  } catch { return null; }
+}
+
 export default function PharmacyCreateBill() {
   const { user } = useStore();
   const hospitalId = (user as any)?.hospitalId ?? "";
   const auth = () => ({ Authorization: `Bearer ${getToken()}` });
-  const keyRef = useRef(1);
+  const draftKey = "pharmacy-create-bill-draft:" + String((user as any)?.id ?? "") + ":" + String(hospitalId);
+  const draft0 = useRef<Draft | null>(readDraft(draftKey)).current;
+  const keyRef = useRef(draft0 ? Math.max(1, ...draft0.lines.map(l => l.key + 1)) : 1);
   const newLine = (manual: boolean): Line => ({ key: keyRef.current++, manual, itemId: "", name: "", qty: "", price: "" });
 
   const [stock, setStock] = useState<StockItem[]>([]);
-  const [lines, setLines] = useState<Line[]>(() => [newLine(false)]);
-  const [customer, setCustomer] = useState("");
-  const [phone, setPhone] = useState("");
-  const [source, setSource] = useState<"outside" | "old">("outside");
-  const [doctor, setDoctor] = useState("");
-  const [note, setNote] = useState("");
-  const [disc, setDisc] = useState("");
-  const [payMode, setPayMode] = useState("");
+  const [lines, setLines] = useState<Line[]>(() => (draft0 && draft0.lines.length ? draft0.lines : [newLine(false)]));
+  const [customer, setCustomer] = useState(draft0?.customer ?? "");
+  const [phone, setPhone] = useState(draft0?.phone ?? "");
+  const [source, setSource] = useState<"outside" | "old">(draft0?.source ?? "outside");
+  const [doctor, setDoctor] = useState(draft0?.doctor ?? "");
+  const [note, setNote] = useState(draft0?.note ?? "");
+  const [disc, setDisc] = useState(draft0?.disc ?? "");
+  const [payMode, setPayMode] = useState(draft0?.payMode ?? "");
   const [busy, setBusy] = useState(false);
   const [recent, setRecent] = useState<RecentBill[]>([]);
+
+  // Keep the draft up to date so it is still here after visiting another page (pharmacy-create-bill-draft).
+  useEffect(() => {
+    const empty = !customer.trim() && !phone && !doctor.trim() && !note.trim() && !disc && !payMode
+      && lines.every(l => !l.itemId && !l.name.trim() && !l.qty && !l.price);
+    try {
+      if (empty) sessionStorage.removeItem(draftKey);
+      else sessionStorage.setItem(draftKey, JSON.stringify({ at: Date.now(), customer, phone, source, doctor, note, disc, payMode, lines }));
+    } catch { /* storage blocked or full: the draft just is not kept */ }
+  }, [customer, phone, source, doctor, note, disc, payMode, lines, draftKey]);
 
   const loadStock = useCallback(async () => {
     try {
@@ -210,7 +242,7 @@ export default function PharmacyCreateBill() {
         <div className="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0"><Receipt className="w-5 h-5" /></div>
         <div>
           <h1 className="text-xl font-bold text-gray-900">Create Bill</h1>
-          <p className="text-sm text-gray-500">Bill a walk-in customer with an outside or old prescription. Medicines picked from stock reduce inventory automatically.</p>
+          <p className="text-sm text-gray-500">Bill a walk-in customer with an outside or old prescription. Medicines picked from stock reduce inventory automatically. Your entries are kept if you open another page and come back.</p>
         </div>
       </div>
 
