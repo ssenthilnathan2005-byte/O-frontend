@@ -600,7 +600,7 @@ function AppRoutes() {
       </main>
       <Toaster position="top-right" />
       <PhoneRequestPopup />
-      <ChatbotWidget />
+      {(!user || user.role === "patient") && {(!user || user.role === "patient") && <ChatbotWidget />}}
       <FloatingAdmissionButton />
       <BedStatusWatcher />
       <LocationAlwaysPrompt enabled={user?.role === "patient"} />
