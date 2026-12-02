@@ -355,6 +355,8 @@ export default function DoctorDashboard() {
 
   // Active tab for the weekday/weekend schedule toggle
   const [scheduleTab, setScheduleTab] = useState<"weekday" | "weekend">("weekday");
+  // Text being typed in a Tokens box, so clearing it does not switch the session off
+  const [countDraft, setCountDraft] = useState<{ key: string; value: string } | null>(null);
 
   // ── Sync profileForm when doctor reloads from server ─────────────────────
   // Runs whenever the doctor object changes (30s background refresh)
@@ -782,13 +784,51 @@ export default function DoctorDashboard() {
     reader.readAsDataURL(file);
   }
 
-  function toggleSession(s: SessionType) {
-    setProfileForm((prev) => ({
-      ...prev,
-      sessions: prev.sessions.includes(s)
-        ? prev.sessions.filter((x) => x !== s)
-        : [...prev.sessions, s],
-    }));
+  /**
+   * Turns a session on/off for ONE day type (weekday or weekend).
+   * Off = that day type's token count is set to 0 (patient booking, the front
+   * desk and the server already treat 0 as closed). `sessions` stays the union
+   * of both day types, so every screen that reads `sessions` keeps working.
+   */
+  function toggleSession(s: SessionType, dayType: "weekday" | "weekend") {
+    setProfileForm((prev) => {
+      const other = dayType === "weekday" ? "weekend" : "weekday";
+      const def = DEFAULT_TIMINGS[s] ?? { start: "09:00", end: "12:00" };
+      const offered = prev.sessions.includes(s);
+      const cur = prev.scheduleConfig[dayType][s];
+      const oth = prev.scheduleConfig[other][s];
+      const thisOn = offered && cur?.count !== 0;
+      const otherOn = offered && oth?.count !== 0;
+      const defCount = Number(prev.tokensPerSession) || 20;
+      // Hours: this day type's own, else the other day type's, else defaults
+      const hours = (a: typeof cur, b: typeof cur) => ({
+        start: a?.start || b?.start || def.start,
+        end: a?.end || b?.end || def.end,
+      });
+      const nextThis = {
+        count: thisOn ? 0 : cur && cur.count > 0 ? cur.count : defCount,
+        ...hours(cur, oth),
+      };
+      // A session that was not offered at all must start OFF on the other day type
+      const otherBucket = offered
+        ? prev.scheduleConfig[other]
+        : { ...prev.scheduleConfig[other], [s]: { count: 0, ...hours(oth, cur) } };
+      const keep = !thisOn || otherOn;
+      const sessions = keep
+        ? offered
+          ? prev.sessions
+          : [...prev.sessions, s]
+        : prev.sessions.filter((x) => x !== s);
+      return {
+        ...prev,
+        sessions,
+        scheduleConfig: {
+          ...prev.scheduleConfig,
+          [dayType]: { ...prev.scheduleConfig[dayType], [s]: nextThis },
+          [other]: otherBucket,
+        },
+      };
+    });
   }
 
   function updateSessionTiming(
@@ -2171,7 +2211,7 @@ export default function DoctorDashboard() {
 
                     {/* Session cards for the active tab */}
                 {(["morning", "afternoon", "evening"] as SessionType[]).map((s) => {
-                  const isEnabled = profileForm.sessions.includes(s);
+                  const isEnabled = profileForm.sessions.includes(s) && profileForm.scheduleConfig[scheduleTab][s]?.count !== 0;
                   const sessionName = s.charAt(0).toUpperCase() + s.slice(1);
                   const entry = profileForm.scheduleConfig[scheduleTab][s] ?? {
                     count: Number(profileForm.tokensPerSession) || 20,
@@ -2190,7 +2230,7 @@ export default function DoctorDashboard() {
                         <Checkbox
                           id={`sess_${scheduleTab}_${s}`}
                           checked={isEnabled}
-                          onCheckedChange={() => toggleSession(s)}
+                          onCheckedChange={() => toggleSession(s, scheduleTab)}
                           data-ocid="profile.checkbox"
                         />
                         <Label
@@ -2251,12 +2291,17 @@ export default function DoctorDashboard() {
                             </Label>
                             <Input
                               type="number"
-                              min={0}
+                              min={1}
                               max={200}
-                              value={entry.count}
-                              onChange={(e) =>
-                                updateScheduleEntry(scheduleTab, s, "count", e.target.value)
-                              }
+                              value={countDraft?.key === `${scheduleTab}_${s}` ? countDraft.value : entry.count}
+                              onChange={(e) => {
+                                const v = e.target.value;
+                                setCountDraft({ key: `${scheduleTab}_${s}`, value: v });
+                                if (/^[0-9]+$/.test(v) && Number(v) >= 1) {
+                                  updateScheduleEntry(scheduleTab, s, "count", v);
+                                }
+                              }}
+                              onBlur={() => setCountDraft(null)}
                               className="text-sm"
                               data-ocid="profile.input"
                             />
