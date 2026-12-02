@@ -155,7 +155,7 @@ export default function HANurses() {
               <label className="text-sm text-gray-700">Contact number</label>
               <Input value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "").replace(/^[^6-9]+/, "").slice(0, 10))} placeholder="Phone number" inputMode="tel" />
             </div>
-            <p className="text-xs text-gray-400">A Nurse ID and a temporary password are generated automatically.</p>
+            <p className="text-xs text-gray-400">A Nurse ID and a password are generated automatically.</p>
             <button
               type="button"
               onClick={addNurse}
@@ -175,7 +175,7 @@ export default function HANurses() {
               <h2 className="font-semibold text-gray-900">{creds.reset ? "Password reset" : "Nurse login created"}</h2>
               <button type="button" onClick={() => setCreds(null)}><X className="w-4 h-4 text-gray-400" /></button>
             </div>
-            <p className="text-sm text-gray-600">Share these with {creds.name}. The temporary password is shown only now. They must set a new password at first login.</p>
+            <p className="text-sm text-gray-600">Share these with {creds.name}. This password is final: the nurse signs in with it as it is, with no first-login password change. It is shown only now; you can read or change it later in Password Management.</p>
             <div className="rounded-xl bg-gray-50 p-3 space-y-3">
               <div className="flex items-center justify-between">
                 <div>
@@ -188,7 +188,7 @@ export default function HANurses() {
               </div>
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs text-gray-500">Temporary password</p>
+                  <p className="text-xs text-gray-500">Password</p>
                   <p className="font-mono font-semibold tracking-wider">{creds.tempPassword}</p>
                 </div>
                 <button type="button" onClick={() => copy(creds.tempPassword, "c2")} className="text-gray-400 hover:text-teal-600">

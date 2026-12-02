@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useStore } from "../context/StoreContext";
 import { useRouter } from "../router/RouterContext";
-import FirstLoginPasswordForm from "@/components/FirstLoginPasswordForm";
 
 const BASE = (import.meta.env.VITE_API_URL as string) || "http://localhost:4000/api";
 
@@ -26,7 +25,6 @@ export default function FrontOfficeLogin() {
   const { navigate } = useRouter();
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
-  const [setupMode, setSetupMode] = useState(false);
   const [loading, setLoading] = useState(false);
 
   async function handleLogin() {
@@ -34,7 +32,6 @@ export default function FrontOfficeLogin() {
     setLoading(true);
     try {
       const res = await post("/login", { code: code.trim(), password });
-      if (res.firstLogin) { setSetupMode(true); toast.info("Please set a new password to continue"); return; }
       login(res.user, res.token);
       toast.success("Welcome back");
     } catch (err: any) {
@@ -42,17 +39,6 @@ export default function FrontOfficeLogin() {
     } finally { setLoading(false); }
   }
 
-  async function handleSetPassword(newPassword: string) {
-    if (newPassword.length < 6) { toast.error("Password must be at least 6 characters"); return; }
-    setLoading(true);
-    try {
-      const res = await post("/set-password", { code: code.trim(), currentPassword: password, newPassword });
-      login(res.user, res.token);
-      toast.success("Password updated");
-    } catch (err: any) {
-      toast.error(err.message || "Failed to set password");
-    } finally { setLoading(false); }
-  }
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
@@ -63,14 +49,11 @@ export default function FrontOfficeLogin() {
           </div>
           <h1 className="text-xl font-bold text-gray-900">Front Office Login</h1>
           <p className="text-sm text-gray-500 mt-1 text-center">
-            {setupMode ? "Set a new password for your account" : "Sign in to check in patients and admit inpatients"}
+            Sign in to check in patients and admit inpatients
           </p>
         </div>
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
-          {setupMode ? (
-            <FirstLoginPasswordForm minLength={6} tempPassword={password} loading={loading} onSubmit={handleSetPassword} />
-          ) : (
-            <>
+          <>
               <div className="space-y-1.5">
                 <Label>Access Code</Label>
                 <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="e.g. FO1234" autoFocus />
@@ -84,7 +67,6 @@ export default function FrontOfficeLogin() {
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Sign In"}
               </Button>
             </>
-          )}
           <button
             type="button"
             onClick={() => navigate({ path: "/login", tab: "patient", patientMode: "login" })}

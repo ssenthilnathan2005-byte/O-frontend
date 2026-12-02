@@ -7,7 +7,6 @@ import { Label } from "@/components/ui/label";
 import * as api from "../api";
 import { useStore } from "../context/StoreContext";
 import { useRouter } from "../router/RouterContext";
-import FirstLoginPasswordForm from "@/components/FirstLoginPasswordForm";
 
 export default function PharmacyLogin() {
   const { login } = useStore();
@@ -15,7 +14,6 @@ export default function PharmacyLogin() {
 
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
-  const [setupMode, setSetupMode] = useState(false);
   const [loading, setLoading] = useState(false);
 
   async function handleLogin() {
@@ -26,11 +24,6 @@ export default function PharmacyLogin() {
     setLoading(true);
     try {
       const res = await api.auth.pharmacyLogin(code.trim(), password);
-      if (res.firstLogin) {
-        setSetupMode(true);
-        toast.info("Please set a new password to continue");
-        return;
-      }
       login(res.user, res.token);
       toast.success("Welcome back");
     } catch (err: any) {
@@ -40,22 +33,6 @@ export default function PharmacyLogin() {
     }
   }
 
-  async function handleSetPassword(newPassword: string) {
-    if (newPassword.length < 6) {
-      toast.error("Password must be at least 6 characters");
-      return;
-    }
-    setLoading(true);
-    try {
-      const res = await api.auth.pharmacySetPassword(code.trim(), password, newPassword);
-      login(res.user, res.token);
-      toast.success("Password updated");
-    } catch (err: any) {
-      toast.error(err.message || "Failed to set password");
-    } finally {
-      setLoading(false);
-    }
-  }
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
@@ -66,15 +43,12 @@ export default function PharmacyLogin() {
           </div>
           <h1 className="text-xl font-bold text-gray-900">Pharmacy Staff Login</h1>
           <p className="text-sm text-gray-500 mt-1 text-center">
-            {setupMode ? "Set a new password for your account" : "Sign in to manage the prescription queue"}
+            Sign in to manage the prescription queue
           </p>
         </div>
 
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
-          {setupMode ? (
-            <FirstLoginPasswordForm minLength={6} tempPassword={password} loading={loading} onSubmit={handleSetPassword} />
-          ) : (
-            <>
+          <>
               <div className="space-y-1.5">
                 <Label>Pharmacy Code</Label>
                 <Input
@@ -101,7 +75,6 @@ export default function PharmacyLogin() {
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Sign In"}
               </Button>
             </>
-          )}
 
           <button
             type="button"

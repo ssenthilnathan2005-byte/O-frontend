@@ -40,7 +40,7 @@ export default function HAFrontOfficeStaff({ hospitalId }: { hospitalId?: string
     catch (e: any) { toast.error(e.message || "Failed"); }
   }
   async function reset(s: Staff) {
-    if (!confirm("Reset password for " + s.name + "? Their phone number becomes the temporary password.")) return;
+    if (!confirm("Reset password for " + s.name + "? Their phone number becomes the password until you set a new one in Password Management.")) return;
     try { await call("/staff/" + s.id, "PATCH", { resetPassword: true }); toast.success("Password reset. Staff must set a new one at next login."); await load(); }
     catch (e: any) { toast.error(e.message || "Failed"); }
   }

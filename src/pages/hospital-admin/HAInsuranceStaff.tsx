@@ -54,7 +54,7 @@ export default function HAInsuranceStaff() {
     catch (e: any) { toast.error(e.message || "Failed"); }
   }
   async function reset(id: string) {
-    const pw = prompt("New temporary password (min 6 characters):");
+    const pw = prompt("New password (min 6 characters):");
     if (!pw) return;
     if (pw.length < 6) return toast.error("Password must be at least 6 characters");
     try {
@@ -102,7 +102,7 @@ export default function HAInsuranceStaff() {
           className="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-50">
           <UserPlus className="w-4 h-4" /> {saving ? "Creating..." : "Create login"}
         </button>
-        <p className="text-xs text-gray-400">The staff member sets their own password the first time they sign in. You can see and change it later in Password Management. Each login also appears in HR / Staff and Attendance.</p>
+        <p className="text-xs text-gray-400">The password you set is final; the staff member signs in with it directly. You can see and change it later in Password Management. Each login also appears in HR / Staff and Attendance.</p>
       </div>
 
       <div className="bg-white border rounded-xl">

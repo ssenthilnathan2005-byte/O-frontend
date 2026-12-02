@@ -15,8 +15,9 @@ type Props = {
 };
 
 /**
- * Mandatory first-time password screen body, shared by every staff login
- * (Nurse, Front Office, Pharmacy, Hospital Lab, Lab Admin, Hospital Admin, Doctor).
+ * First-time password screen body. Only the Hospital Admin and Lab Admin logins use it now
+ * (their account is created by the platform admin with no password). Staff logins created by a
+ * Hospital Admin (Doctor, Nurse, Front Office, Pharmacy, Lab, Insurance Desk) never show it.
  * Fields: New Password + Confirm New Password, each with a show/hide icon,
  * live match message, and a submit button that stays disabled until valid.
  */

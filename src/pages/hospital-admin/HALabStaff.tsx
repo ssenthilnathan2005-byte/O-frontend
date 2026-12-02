@@ -45,7 +45,7 @@ export default function HALabStaff({ hospitalId }: { hospitalId: string }) {
     catch (e: any) { toast.error(e.message || "Failed"); }
   }
   async function reset(id: string) {
-    const pw = prompt("New temporary password (min 6 characters):");
+    const pw = prompt("New password (min 6 characters):");
     if (!pw) return;
     if (pw.length < 6) return toast.error("Password must be at least 6 characters");
     try { await call(`/staff/${id}/password`, "PATCH", { password: pw }); toast.success("Password reset. Staff must set a new one at next login."); }

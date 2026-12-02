@@ -201,7 +201,7 @@ export default function EmployeeFormModal({ editing, staffList, onClose, onSaved
             </div>
           </div>
           {creds.tempPassword && (
-            <p className="text-xs text-amber-700">Copy this temporary password now. It is shown only once; you can read it later in Password Management.</p>
+            <p className="text-xs text-amber-700">Copy this password now. It is shown only once; you can read it later in Password Management.</p>
           )}
           <div className="flex gap-3 justify-end">
             <button onClick={() => { navigator.clipboard?.writeText(`Login ID: ${creds.code}${creds.tempPassword ? "\nPassword: " + creds.tempPassword : ""}`); toast.success("Copied"); }}

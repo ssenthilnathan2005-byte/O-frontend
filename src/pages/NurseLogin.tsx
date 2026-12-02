@@ -7,7 +7,6 @@ import { Label } from "@/components/ui/label";
 import * as api from "../api";
 import { useStore } from "../context/StoreContext";
 import { useRouter } from "../router/RouterContext";
-import FirstLoginPasswordForm from "@/components/FirstLoginPasswordForm";
 
 export default function NurseLogin() {
   const { login } = useStore();
@@ -15,7 +14,6 @@ export default function NurseLogin() {
 
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
-  const [setupMode, setSetupMode] = useState(false);
   const [loading, setLoading] = useState(false);
 
   async function handleLogin() {
@@ -26,11 +24,6 @@ export default function NurseLogin() {
     setLoading(true);
     try {
       const res = await api.auth.nurseLogin(code.trim(), password);
-      if (res.firstLogin) {
-        setSetupMode(true);
-        toast.info("Please set a new password to continue");
-        return;
-      }
       login(res.user, res.token);
     } catch (err: any) {
       toast.error(err.message || "Login failed");
@@ -39,22 +32,6 @@ export default function NurseLogin() {
     }
   }
 
-  async function handleSetPassword(newPassword: string) {
-    if (newPassword.length < 8) {
-      toast.error("Password must be at least 8 characters");
-      return;
-    }
-    setLoading(true);
-    try {
-      const res = await api.auth.nurseSetPassword(code.trim(), password, newPassword);
-      login(res.user, res.token);
-      toast.success("Password updated");
-    } catch (err: any) {
-      toast.error(err.message || "Failed to set password");
-    } finally {
-      setLoading(false);
-    }
-  }
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
@@ -65,15 +42,12 @@ export default function NurseLogin() {
           </div>
           <h1 className="text-xl font-bold text-gray-900">Nurse Login</h1>
           <p className="text-sm text-gray-500 mt-1 text-center">
-            {setupMode ? "Set a new password for your account" : "Sign in with the Nurse ID given by your hospital"}
+            Sign in with the Nurse ID given by your hospital
           </p>
         </div>
 
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
-          {setupMode ? (
-            <FirstLoginPasswordForm minLength={8} tempPassword={password} loading={loading} onSubmit={handleSetPassword} />
-          ) : (
-            <>
+          <>
               <div className="space-y-1.5">
                 <Label>Nurse ID</Label>
                 <Input
@@ -98,7 +72,6 @@ export default function NurseLogin() {
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Sign In"}
               </Button>
             </>
-          )}
 
           <button
             type="button"

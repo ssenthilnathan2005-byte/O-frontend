@@ -12,7 +12,7 @@ export default function GenerateLoginButton({ staffId, onDone }: { staffId: stri
   const [creds, setCreds] = useState<{ code: string; tempPassword: string | null } | null>(null);
 
   async function go() {
-    if (!confirm("Generate a Login ID for this employee? A temporary password will be created and shown once.")) return;
+    if (!confirm("Generate a Login ID for this employee? A password will be created and shown once.")) return;
     setBusy(true);
     try {
       const res = await fetch(`${BASE}/employees/${staffId}/login`, {
@@ -43,7 +43,7 @@ export default function GenerateLoginButton({ staffId, onDone }: { staffId: stri
               <div className="flex items-center justify-between gap-2"><span className="text-muted-foreground">Login ID</span><span className="font-mono font-semibold">{creds.code}</span></div>
               <div className="flex items-center justify-between gap-2"><span className="text-muted-foreground">Password</span><span className="font-mono font-semibold">{creds.tempPassword || "the one you set"}</span></div>
             </div>
-            <p className="text-xs text-amber-700">Copy the temporary password now. It is shown only once; you can read it later in Password Management.</p>
+            <p className="text-xs text-amber-700">Copy the password now. It is shown only once; you can read it later in Password Management.</p>
             <div className="flex gap-3 justify-end">
               <button onClick={() => { navigator.clipboard?.writeText(`Login ID: ${creds.code}${creds.tempPassword ? "\nPassword: " + creds.tempPassword : ""}`); toast.success("Copied"); }}
                 className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm border hover:bg-gray-50"><Copy className="w-4 h-4" /> Copy</button>
