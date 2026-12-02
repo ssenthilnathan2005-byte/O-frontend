@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { getToken } from "../api";
@@ -6,7 +6,7 @@ import { getToken } from "../api";
 const BASE = (import.meta.env.VITE_API_URL as string) || "http://localhost:4000/api";
 type Adm = { id: string; patient_name: string; phone?: string | null; ward?: string | null; bed_number?: string | null; uhid?: string | null; policy_number?: string | null; verification?: string | null; insurer_name?: string | null; tpa_name?: string | null; insured?: boolean };
 type Insurer = { id: string; name: string; kind: string };
-type Ref = { id: string; inward_id: string; status: string; note?: string | null };
+type Ref = { id: string; inward_id: string; status: string; note?: string | null; source?: string | null };
 const EMPTY = { insurerId: "", tpaId: "", policyNumber: "", memberId: "", policyHolder: "", coverageType: "cashless", policyValidTill: "", sumInsured: "", verification: "pending", notes: "" };
 const RESULTS: [string, string][] = [["pending", "Pending"], ["verified", "Genuine"], ["rejected", "Rejected"]];
 
@@ -18,7 +18,7 @@ function stage(r: Adm) {
   return { label: "Pending check", cls: "bg-amber-50 text-amber-700", btn: "Verify", done: false };
 }
 
-export default function InsuranceVerification({ referrals = [], onChange }: { referrals?: Ref[]; onChange?: () => void }) {
+export default function InsuranceVerification({ mode = "todo", referrals = [], onChange, onVerified }: { mode?: "todo" | "all"; referrals?: Ref[]; onChange?: () => void; onVerified?: () => void }) {
   const [rows, setRows] = useState<Adm[]>([]);
   const [insurers, setInsurers] = useState<Insurer[]>([]);
   const [search, setSearch] = useState("");
@@ -26,7 +26,7 @@ export default function InsuranceVerification({ referrals = [], onChange }: { re
   const [open, setOpen] = useState<Adm | null>(null);
   const [f, setF] = useState<any>(EMPTY);
   const [busy, setBusy] = useState(false);
-  const closed = useRef<Set<string>>(new Set());
+  const [taking, setTaking] = useState("");
   const head = { "Content-Type": "application/json", Authorization: "Bearer " + getToken() };
 
   async function call(path: string, method = "GET", body?: any) {
@@ -46,16 +46,17 @@ export default function InsuranceVerification({ referrals = [], onChange }: { re
   useEffect(() => { load(); }, []);
 
   const openRef = (id: string) => referrals.find((x) => x.inward_id === id && (x.status === "sent" || x.status === "picked"));
+  const fresh = (id: string) => (openRef(id)?.status === "sent" ? 1 : 0);
 
-  useEffect(() => {
-    rows.forEach((r) => {
-      const rf = openRef(r.id);
-      if (rf && r.insured && (r.verification === "verified" || r.verification === "rejected") && !closed.current.has(rf.id)) {
-        closed.current.add(rf.id);
-        call("/insurance-referrals/" + rf.id + "/verify", "POST", { result: r.verification, note: "" }).then(() => onChange && onChange()).catch(() => {});
-      }
-    });
-  }, [rows, referrals]);
+  async function take(r: Adm) {
+    setTaking(r.id);
+    try {
+      await call("/insurance-referrals", "POST", { inwardId: r.id, note: "Taken by insurance desk", source: "desk" });
+      toast.success("Added to To do");
+      if (onChange) onChange();
+    } catch (e: any) { toast.error(e.message || "Failed"); }
+    finally { setTaking(""); }
+  }
 
   async function edit(a: Adm) {
     setOpen(a); setF(EMPTY);
@@ -93,9 +94,11 @@ export default function InsuranceVerification({ referrals = [], onChange }: { re
             await call("/insurance-referrals/" + ref.id + "/verify", "POST", { result: f.verification, note: f.notes });
         } catch {}
       }
-      toast.success("Saved");
+      const verified = f.verification === "verified";
+      toast.success(verified ? "Verified. Now raise the pre-auth." : "Saved");
       setOpen(null);
       await load(); if (onChange) onChange();
+      if (verified && onVerified) onVerified();
     } catch (e: any) { toast.error(e.message || "Failed"); }
     finally { setBusy(false); }
   }
@@ -103,22 +106,31 @@ export default function InsuranceVerification({ referrals = [], onChange }: { re
   const set = (k: string, v: string) => setF((p: any) => ({ ...p, [k]: v }));
   const q = search.toLowerCase();
   const match = (r: Adm) => [r.patient_name, r.phone, r.uhid, r.policy_number].some((v) => (v || "").toLowerCase().includes(q));
-  const todoAll = rows.filter((r) => !stage(r).done);
-  const doneAll = rows.filter((r) => stage(r).done);
-  const shown = (view === "done" ? doneAll : todoAll).filter(match).sort((a, b) => Number(!!openRef(b.id)) - Number(!!openRef(a.id)));
+  const todoAll = rows.filter((r) => !!openRef(r.id));
+  const doneAll = rows.filter((r) => !openRef(r.id) && stage(r).done);
+  const base = mode === "all" ? rows : view === "done" ? doneAll : todoAll;
+  const shown = base.filter(match).sort((a, b) => (mode === "todo" ? fresh(b.id) - fresh(a.id) : 0));
   const lab = "block text-xs font-medium text-gray-600 mb-1";
   const sel = "w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm";
   const tabCls = (on: boolean) => "px-4 py-1.5 rounded-full text-sm font-medium " + (on ? "bg-teal-600 text-white" : "bg-gray-100 text-gray-600");
+  const empty = mode === "all" ? "No admitted patients." : view === "done" ? "Nothing verified yet." : "Nothing to do. Patients sent from the front desk will show here.";
 
   return (
     <div className="space-y-4">
-      <div><h1 className="text-xl font-bold text-gray-900">Patients</h1><p className="text-sm text-gray-500">Check each admitted patient&apos;s insurance and mark it genuine or rejected.</p></div>
+      <div>
+        <h1 className="text-xl font-bold text-gray-900">{mode === "all" ? "All patients" : "To do"}</h1>
+        <p className="text-sm text-gray-500">{mode === "all" ? "Every admitted patient. Take one to move it to To do." : "Patients sent by the front desk or taken from All patients. Verify the policy, then raise the pre-auth."}</p>
+      </div>
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={() => setView("todo")} className={tabCls(view === "todo")}>To do ({todoAll.length})</button>
-        <button type="button" onClick={() => setView("done")} className={tabCls(view === "done")}>Done ({doneAll.length})</button>
+        {mode === "todo" ? (
+          <>
+            <button type="button" onClick={() => setView("todo")} className={tabCls(view === "todo")}>To do ({todoAll.length})</button>
+            <button type="button" onClick={() => setView("done")} className={tabCls(view === "done")}>Done ({doneAll.length})</button>
+          </>
+        ) : null}
         <Input placeholder="Search patient, UHID, phone or policy..." value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-xs ml-auto" />
       </div>
-      {shown.length === 0 ? <div className="text-center py-16 text-gray-400">{view === "done" ? "Nothing verified yet." : "Nothing to do."}</div> : (
+      {shown.length === 0 ? <div className="text-center py-16 text-gray-400">{empty}</div> : (
         <div className="space-y-2">
           {shown.map((r) => {
             const s = stage(r);
@@ -126,14 +138,19 @@ export default function InsuranceVerification({ referrals = [], onChange }: { re
             return (
               <div key={r.id} className="bg-white rounded-2xl border border-gray-100 p-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="font-semibold text-gray-900 flex items-center gap-2">{r.patient_name}{rf ? <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-50 text-blue-700">From front desk</span> : null}</p>
+                  <p className="font-semibold text-gray-900 flex items-center gap-2">{r.patient_name}{rf && rf.source !== "desk" ? <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-50 text-blue-700">From front desk</span> : null}</p>
                   <p className="text-xs text-gray-500">{[r.uhid, r.ward && r.bed_number ? r.ward + " / " + r.bed_number : ""].filter(Boolean).join(" / ")}</p>
                   <p className="text-xs text-gray-600 mt-0.5">{r.insured ? [r.insurer_name, r.tpa_name, r.policy_number].filter(Boolean).join(" / ") : "No insurance details yet"}</p>
-                  {rf && rf.note ? <p className="text-xs text-gray-500 mt-0.5">Note: {rf.note}</p> : null}
+                  {rf && rf.note && rf.source !== "desk" ? <p className="text-xs text-gray-500 mt-0.5">Note: {rf.note}</p> : null}
                 </div>
                 <div className="flex items-center gap-2">
                   <span className={"px-2 py-1 rounded-full text-xs font-medium " + s.cls}>{s.label}</span>
-                  <button type="button" onClick={() => edit(r)} className={"px-3 py-1.5 rounded-lg text-xs font-medium " + (s.done ? "bg-gray-100 text-gray-700" : "bg-teal-500 text-white")}>{s.btn}</button>
+                  {mode === "all" ? (
+                    rf ? <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700">In To do</span>
+                      : <button type="button" disabled={taking === r.id} onClick={() => take(r)} className="px-3 py-1.5 rounded-lg bg-teal-500 text-white text-xs font-medium disabled:opacity-50">{taking === r.id ? "Adding..." : "Take"}</button>
+                  ) : (
+                    <button type="button" onClick={() => edit(r)} className={"px-3 py-1.5 rounded-lg text-xs font-medium " + (s.done ? "bg-gray-100 text-gray-700" : "bg-teal-500 text-white")}>{s.btn}</button>
+                  )}
                 </div>
               </div>
             );
