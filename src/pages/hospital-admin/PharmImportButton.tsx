@@ -1,5 +1,4 @@
-import DateInput from "@/components/DateInput";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getToken } from "@/api";
 
 const BASE = (import.meta.env.VITE_API_URL as string) || "http://localhost:4000/api";
@@ -9,7 +8,7 @@ const UNITS = ["", "box", "strip", "bottle", "vial", "tube", "sachet", "inhaler"
 type Row = {
   name: string; brandName: string; medCategory: string; quantity: string; quantityUnit: string; tabletsPerStrip: string; stripsPerBox: string; batchNo: string;
   expiryDate: string; purchasePrice: string; sellingPrice: string; gstPercent: string; hsn: string; hsnReplace: boolean; supplier: string;
-  allowNoBatchExpiry: boolean; warnings: string[];
+  allowNoBatchExpiry: boolean; warnings: string[]; autoGst?: string;
 };
 type Issue = { level: "blocked" | "held" | "warn"; code: string; msg: string };
 type Check = { status: "ready" | "attention" | "held" | "blocked"; issues: Issue[]; preview: { stock: string; cost: string }; existing: boolean; hsn?: string; savedHsn?: string | null };
@@ -79,6 +78,39 @@ export default function PharmImportButton() {
   const upd = (i: number, k: keyof Row, v: string | boolean) =>
     setRows(p => p.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
 
+  // When an HSN code is typed, look up its GST rate and fill a blank GST % (never overwrites a value you typed).
+  // An unclear HSN (ambiguous, not in the table, invalid) is not guessed: the GST % stays for you to enter.
+  const hsnTimers = useRef<Record<number, ReturnType<typeof setTimeout>>>({});
+  const onHsn = (i: number, v: string) => {
+    upd(i, "hsn", v);
+    clearTimeout(hsnTimers.current[i]);
+    const digits = v.replace(/[\s.\-]/g, "");
+    if (digits.length < 4) return;
+    hsnTimers.current[i] = setTimeout(async () => {
+      try {
+        const res = await fetch(BASE + "/pharmacy-module/gst/lookup?hsn=" + encodeURIComponent(digits), { headers: { Authorization: "Bearer " + getToken() } });
+        const info: any = await res.json().catch(() => ({}));
+        if (!res.ok) return;
+        const note = "GST % filled from the HSN rule";
+        setRows(p => p.map((r, j) => {
+          if (j !== i || r.hsn.replace(/[\s.\-]/g, "") !== digits) return r;     // the HSN changed again meanwhile
+          const blankOrAuto = r.gstPercent.trim() === "" || r.gstPercent === r.autoGst;
+          const why = "GST % not filled";
+          const rest = r.warnings.filter(w => !w.startsWith(note) && !w.startsWith(why));
+          if (info.status === "ok" && info.rate !== null && blankOrAuto) {
+            const g = String(info.rate);
+            return { ...r, gstPercent: g, autoGst: g, warnings: [...rest, note + " (" + g + "% for HSN " + digits + ") - verify before saving"] };
+          }
+          if (info.status !== "ok" && r.autoGst && r.gstPercent === r.autoGst)   // the earlier fill no longer applies to this HSN
+            return { ...r, gstPercent: "", autoGst: "", warnings: [...rest, why + ": " + info.message + (/manually/.test(String(info.message)) ? "" : " Enter it manually.")] };
+          if (info.status !== "ok" && r.gstPercent.trim() === "")
+            return { ...r, warnings: [...rest, why + ": " + info.message + (/manually/.test(String(info.message)) ? "" : " Enter it manually.")] };
+          return r;
+        }));
+      } catch { /* the server fills it when saving, if the rule is clear */ }
+    }, 400);
+  };
+
   // Re-check the rows with the server shortly after every edit.
   useEffect(() => {
     if (!open || result || !rows.length) return;
@@ -88,7 +120,7 @@ export default function PharmImportButton() {
         const d = await call("/validate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ supplier, invoiceNo, rows: rows.map(({ warnings, ...r }) => r) }),
+          body: JSON.stringify({ supplier, invoiceNo, rows: rows.map(({ warnings, autoGst, ...r }) => r) }),
         });
         if (!cancelled) { setChecks(d.rows || []); setDup(d.duplicate || null); }
       } catch (e: any) { if (!cancelled) setErr(e.message); }
@@ -109,7 +141,7 @@ export default function PharmImportButton() {
       const d = await call("/commit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ supplier, invoiceNo, confirmDuplicate: confirmDup || partial, rows: rows.map(({ warnings, ...r }) => r) }),
+        body: JSON.stringify({ supplier, invoiceNo, confirmDuplicate: confirmDup || partial, rows: rows.map(({ warnings, autoGst, ...r }) => r) }),
       });
       setResult(d);
       window.dispatchEvent(new CustomEvent("pharmacy-updated"));
@@ -202,11 +234,16 @@ export default function PharmImportButton() {
                   Qty and prices are for the unit in the Unit column (strips, bottles or packs if it is empty). Boxes are converted using Strips/box, and stock stays in packs.
                   Rows marked "Needs details" or "Fix" are not saved until you complete them. Medicines already in stock are restocked; new ones are created.
                 </p>
+                <p className="text-xs text-gray-500">
+                  <b>Prices:</b> the price on a supplier invoice is what the supplier charges you, so it is saved as the <b>Purchase price</b>.
+                  Your <b>Selling price</b> (what you charge customers) is not on an invoice: for a new medicine type it here or set it later in Inventory.
+                  A medicine already in stock keeps its saved selling price.
+                </p>
                 <div className="overflow-x-auto">
                   <table className="min-w-full text-xs">
                     <thead>
                       <tr className="text-left text-gray-500">
-                        {["", "Medicine", "Brand", "Category", "Qty", "Unit", "Tabs/strip", "Strips/box", "Batch", "Expiry", "Purchase price", "MRP", "GST %", "HSN code", ""].map((h, k) => <th key={k} className="px-1 py-1 font-medium">{h}</th>)}
+                        {["", "Medicine", "Brand", "Category", "Qty", "Unit", "Tabs/strip", "Strips/box", "Batch", "Expiry", "Purchase price", "Selling price", "GST %", "HSN code", ""].map((h, k) => <th key={k} className="px-1 py-1 font-medium">{h}</th>)}
                       </tr>
                     </thead>
                     <tbody>
@@ -251,12 +288,12 @@ export default function PharmImportButton() {
                             <td className="px-1 py-1 w-16"><input value={r.tabletsPerStrip} onChange={e => upd(i, "tabletsPerStrip", e.target.value)} className={inp} inputMode="numeric" /></td>
                             <td className="px-1 py-1 w-16"><input value={r.stripsPerBox} onChange={e => upd(i, "stripsPerBox", e.target.value)} className={inp} inputMode="numeric" /></td>
                             <td className="px-1 py-1 w-24"><input value={r.batchNo} onChange={e => upd(i, "batchNo", e.target.value)} className={inp + (r.batchNo ? "" : " border-amber-300")} /></td>
-                            <td className="px-1 py-1 w-40"><DateInput className="w-full" value={r.expiryDate} onChange={e => upd(i, "expiryDate", e.target.value)} /></td>
+                            <td className="px-1 py-1 w-32"><input type="date" value={r.expiryDate} onChange={e => upd(i, "expiryDate", e.target.value)} className={inp + (r.expiryDate ? "" : " border-amber-300")} /></td>
                             <td className="px-1 py-1 w-20"><input value={r.purchasePrice} onChange={e => upd(i, "purchasePrice", e.target.value)} className={inp} inputMode="decimal" /></td>
-                            <td className="px-1 py-1 w-20"><input value={r.sellingPrice} onChange={e => upd(i, "sellingPrice", e.target.value)} className={inp} inputMode="decimal" /></td>
+                            <td className="px-1 py-1 w-20"><input value={r.sellingPrice} onChange={e => upd(i, "sellingPrice", e.target.value)} className={inp} inputMode="decimal" placeholder="set later" title="Your selling price to customers. Not taken from the invoice." /></td>
                             <td className="px-1 py-1 w-14"><input value={r.gstPercent} onChange={e => upd(i, "gstPercent", e.target.value)} className={inp} inputMode="decimal" /></td>
                             <td className="px-1 py-1 w-28">
-                              <input value={r.hsn} onChange={e => upd(i, "hsn", e.target.value)} className={inp + (r.hsn ? "" : " border-red-300")} inputMode="numeric" placeholder="HSN" />
+                              <input value={r.hsn} onChange={e => onHsn(i, e.target.value)} className={inp + (r.hsn ? "" : " border-red-300")} inputMode="numeric" placeholder="HSN" />
                               {c && c.hsn === "conflict" && (
                                 <label className="flex items-center gap-1 text-gray-600">
                                   <input type="checkbox" checked={r.hsnReplace} onChange={e => upd(i, "hsnReplace", e.target.checked)} />
