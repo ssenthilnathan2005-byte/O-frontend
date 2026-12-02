@@ -11,9 +11,10 @@ import { Button } from "@/components/ui/button";
 import { useExtraNav, ExtraPanel } from "@/components/StaffExtras";
 import useModules from "@/hooks/useModules";
 import GstInvoice from "./hospital-admin/GstInvoice";
+import PharmacyCreateBill from "./PharmacyCreateBill";
 import { PharmRevenue, PharmInventory, PharmPatients, PharmSold, PharmStockUpdate, usePharmacySocket } from "./hospital-admin/PharmacyModule";
 import {
-  Pill, LogOut, RefreshCw, HandMetal, Search, Inbox, ArrowUpDown, Clock, CheckCircle2, Package, BarChart3, ShoppingCart, Users, FileText, Menu as HamburgerIcon, X as CloseIcon } from "lucide-react";
+  Pill, Receipt, LogOut, RefreshCw, HandMetal, Search, Inbox, ArrowUpDown, Clock, CheckCircle2, Package, BarChart3, ShoppingCart, Users, FileText, Menu as HamburgerIcon, X as CloseIcon } from "lucide-react";
 
 // pharmacy-layout-v3
 const BASE = (import.meta.env.VITE_API_URL as string) || "http://localhost:4000/api";
@@ -161,7 +162,7 @@ export default function PharmacyDashboard() {
   const { nav: extraNav, loading: extraLoading } = useExtraNav(["pharmacy", "inventory"]);
   // The open page lives in the URL: /pharmacy/dashboard, /pharmacy/stock, /pharmacy/sales ...
   const [tab, setTab] = useTabRoute("/pharmacy", {
-    allowed: ["rx", "revenue", "inventory", "patients", "sold", "gst", "stock", ...extraNav.map((n) => n.key)],
+    allowed: ["rx", "bill", "revenue", "inventory", "patients", "sold", "gst", "stock", ...extraNav.map((n) => n.key)],
     ready: !extraLoading,
   });
   const { has } = useModules();
@@ -815,6 +816,7 @@ export default function PharmacyDashboard() {
 
   const NAV_ITEMS = [
     { key: "rx", label: "Prescriptions", icon: Pill },
+    { key: "bill", label: "Create Bill", icon: Receipt },
     { key: "revenue", label: "Pharmacy Revenue", icon: BarChart3 },
     { key: "inventory", label: "Inventory Management", icon: Package },
     { key: "patients", label: "Patient Purchases", icon: Users },
@@ -892,7 +894,7 @@ export default function PharmacyDashboard() {
         {sidebar}
         <div className="flex-1 min-w-0">
           {mobileTabs}
-          {tab.startsWith("x:") ? <ExtraPanel moduleKey={tab.slice(2)} /> : tab === "revenue" ? <PharmRevenue /> : tab === "inventory" ? <PharmInventory iconActions /> : tab === "patients" ? <PharmPatients /> : tab === "stock" ? <PharmStockUpdate /> : tab === "gst" ? <GstInvoice /> : <PharmSold />}
+          {tab.startsWith("x:") ? <ExtraPanel moduleKey={tab.slice(2)} /> : tab === "revenue" ? <PharmRevenue /> : tab === "inventory" ? <PharmInventory iconActions /> : tab === "patients" ? <PharmPatients /> : tab === "stock" ? <PharmStockUpdate /> : tab === "gst" ? <GstInvoice /> : tab === "bill" ? <PharmacyCreateBill /> : <PharmSold />}
         </div>
       </div>
     );
