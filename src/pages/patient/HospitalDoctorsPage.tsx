@@ -16,7 +16,8 @@ function resolvePhotoUrl(url: string | null | undefined): string | null {
 }
 import { getSessionLabelForDate } from "../../data/seed";
 import { useRouter } from "../../router/RouterContext";
-import type { Doctor } from "../../api";
+import type { Doctor, Hospital } from "../../api";
+import * as apiClient from "../../api";
 import type { SessionType } from "../../types";
 
 // "Morning (9:00 AM - 10:00 AM)" -> { name: "Morning", time: "9:00 AM - 10:00 AM" }
@@ -57,11 +58,44 @@ export default function HospitalDoctorsPage({ id }: Props) {
     document.body.scrollTop = 0;
   }, [id]);
 
-  const hospital = hospitals.find((h) => h.id === id);
+  const storeHospital = hospitals.find((h) => h.id === id);
+  const [fetchedHospital, setFetchedHospital] = useState<Hospital | null>(null);
+  const [lookup, setLookup] = useState<"checking" | "failed">("checking");
+  const hospital = storeHospital ?? fetchedHospital;
+
+  useEffect(() => {
+    if (storeHospital) return;
+    let stop = false;
+    let tries = 0;
+    setLookup("checking");
+    const run = () => {
+      apiClient.hospitals.get(id)
+        .then((h) => {
+          if (stop) return;
+          if (h) setFetchedHospital(h);
+          else setLookup("failed");
+        })
+        .catch(() => {
+          if (stop) return;
+          tries += 1;
+          if (tries < 4) setTimeout(run, 3000);
+          else setLookup("failed");
+        });
+    };
+    run();
+    return () => { stop = true; };
+  }, [id, !!storeHospital]); // eslint-disable-line
   const hospitalDoctors = doctors.filter((d) => d.hospitalId === id && d.isAvailable !== false);
 
   if (!hospital)
-    return <div className="p-8 text-center">Hospital not found</div>;
+    return lookup === "checking" ? (
+      <div className="p-8 text-center text-gray-500">Loading hospital...</div>
+    ) : (
+      <div className="p-8 text-center">
+        <p>Hospital not found or server busy.</p>
+        <button className="mt-3 underline" onClick={() => window.location.reload()}>Retry</button>
+      </div>
+    );
   if (showLab) return <HospitalLabPage id={id} onBack={() => setShowLab(false)} />;
 
   function handleDoctorClick(doctor: Doctor) {
