@@ -359,7 +359,7 @@ function LandingPage() {
             <div className="flex items-center gap-2 mr-10">
               <img src="/assets/Logo.jpg" alt="Logo" className="w-10 h-10 rounded-full object-contain"
                 onError={e => { (e.target as HTMLImageElement).src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%2314b8a6'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='18' font-family='sans-serif'%3EDB%3C/text%3E%3C/svg%3E"; }} />
-              <span className="text-xl font-bold text-gray-800" translate="no"><span className="text-teal-600">Doctor</span>Booked</span>
+              <span className="text-xl font-bold text-gray-800" translate="no"><span className="text-gray-900">Doctor</span><span className="text-teal-500"> Booked</span></span>
             </div>
             <nav className="hidden lg:flex items-center gap-8 text-sm font-medium text-gray-700">
               <button onClick={() => navigate({ path: "/patient/hospitals" })} className="hover:text-teal-600 transition-colors">Find Hospitals</button>
@@ -441,7 +441,7 @@ function LandingPage() {
         </main>
         <footer className="border-t border-gray-200 mt-auto bg-white px-4 py-8 lg:py-10">
           <div className="max-w-7xl 2xl:max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-4 gap-8">
-            <div><div className="flex items-center gap-2 mb-2"><span className="font-bold text-gray-900">Doctor</span><span className="font-bold text-teal-500">Booked</span></div><p className="text-gray-400 text-sm">Skip the waiting room. Track your token live.</p><button onClick={() => navigate({ path: "/about" })} className="mt-3 text-sm font-medium text-gray-600 hover:text-teal-600 transition-colors">About Us</button></div>
+            <div><div className="flex items-center gap-2 mb-2"><span className="font-bold text-gray-900">Doctor</span><span className="font-bold text-teal-500"> Booked</span></div><p className="text-gray-400 text-sm">Skip the waiting room. Track your token live.</p><button onClick={() => navigate({ path: "/about" })} className="mt-3 text-sm font-medium text-gray-600 hover:text-teal-600 transition-colors">About Us</button></div>
             <div className="hidden lg:block">
               <h5 className="text-xs font-semibold text-gray-900 uppercase mb-3">For Patients</h5>
               <div className="flex flex-col gap-2 text-sm text-gray-500">

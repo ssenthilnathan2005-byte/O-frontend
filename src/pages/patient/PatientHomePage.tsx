@@ -477,7 +477,7 @@ useEffect(() => {
 
           {/* db-mobile-footer */}
           <div className="mt-6 pt-5 border-t border-gray-200 text-center">
-            <p className="text-sm font-bold text-gray-800">Doctor<span className="text-teal-500">Booked</span></p>
+            <p className="text-sm font-bold text-gray-800">Doctor<span className="text-teal-500"> Booked</span></p>
             <p className="text-xs text-gray-400 mt-1">Skip the waiting room. Track your token live.</p>
             <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-medium text-gray-500">
               <button type="button" onClick={() => navigate({ path: "/about" })} className="hover:text-teal-600">About Us</button>

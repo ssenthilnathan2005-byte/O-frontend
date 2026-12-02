@@ -11,7 +11,7 @@ export default function MobileDesign() {
 </div>
 <div>
 <div className="flex items-center gap-1.5">
-<span className="text-base font-bold tracking-tight text-slate-900 leading-none">Doctor<span className="text-teal-700">Booked</span></span>
+<span className="text-base font-bold tracking-tight text-slate-900 leading-none">Doctor<span className="text-teal-500"> Booked</span></span>
 <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-teal-50 text-teal-800 border border-teal-200/60 leading-none">EHR Core</span>
 </div>
 <span className="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mt-0.5">Clinical Outpatient Network</span>
