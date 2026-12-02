@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { getToken } from "../api";
+import { useDialog } from "./InsuranceDialog";
 
 const BASE = (import.meta.env.VITE_API_URL as string) || "http://localhost:4000/api";
 type Claim = { id: string; status: string; patient_name: string; uhid?: string | null; insurer_name?: string | null; tpa_name?: string | null; policy_number?: string | null; claim_amount?: string | number | null; approved_amount?: string | number | null; settled_amount?: string | number | null; claim_ref?: string | null; notes?: string | null; decision_note?: string | null; docs_total?: number; docs_done?: number };
@@ -31,6 +32,7 @@ export default function InsuranceClaims() {
   const [editId, setEditId] = useState("");
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState<Ready[]>([]);
+  const { ask, confirmBox, dialog } = useDialog();
   const [docClaim, setDocClaim] = useState<Claim | null>(null);
   const [docs, setDocs] = useState<any[]>([]);
   const [newDoc, setNewDoc] = useState("");
@@ -91,26 +93,26 @@ export default function InsuranceClaims() {
   async function act(c: Claim, action: string) {
     const body: any = { action };
     if (action === "approve") {
-      const amt = window.prompt("Approved amount"); if (!amt) return;
-      body.amount = amt; body.ref = window.prompt("Approval reference (optional)") || ""; body.note = window.prompt("Note (optional)") || "";
+      const dv = await ask({ title: "Approve claim", message: c.patient_name + ". Claim " + money(c.claim_amount) + ".", okLabel: "Approve", fields: [{ key: "amount", label: "Approved amount", type: "number", required: true }, { key: "ref", label: "Approval reference (optional)" }, { key: "note", label: "Note (optional)" }]}); if (!dv) return; const amt = dv.amount; if (!amt) return;
+      body.amount = amt; body.ref = dv.ref || ""; body.note = dv.note || "";
     } else if (action === "settle") {
-      const amt = window.prompt("Amount received from insurer / TPA"); if (!amt) return;
-      const ref = window.prompt("Payment reference (UTR / cheque number)"); if (!ref) return;
-      body.amount = amt; body.ref = ref; body.paidOn = window.prompt("Payment date (YYYY-MM-DD)", today()) || today();
+      const sv = await ask({ title: "Settle claim", message: c.patient_name + ". Approved " + money(c.approved_amount) + ".", okLabel: "Record settlement", fields: [{ key: "amount", label: "Amount received from insurer / TPA", type: "number", required: true }, { key: "ref", label: "Payment reference (UTR / cheque number)", required: true }, { key: "paidOn", label: "Payment date", type: "date", value: today(), required: true }] }); if (!sv) return; const amt = sv.amount; if (!amt) return;
+      const ref = sv.ref; if (!ref) return;
+      body.amount = amt; body.ref = ref; body.paidOn = sv.paidOn || today();
     } else if (["query", "reply", "reject"].includes(action)) {
-      const n = window.prompt(action === "query" ? "What did the insurer / TPA ask for?" : action === "reply" ? "Your reply" : "Rejection reason");
+      const nv = await ask({ title: action === "query" ? "Record a query" : action === "reply" ? "Reply to the insurer / TPA" : "Reject", okLabel: action === "reject" ? "Reject" : "Save", danger: action === "reject", fields: [{ key: "note", label: action === "query" ? "What did the insurer / TPA ask for?" : action === "reply" ? "Your reply" : "Rejection reason", type: "textarea", required: true }] }); if (!nv) return; const n = nv.note;
       if (!n) return; body.note = n;
     } else if (action === "reverse") {
-      const r = window.prompt("Reason for reversing the settlement"); if (!r) return; body.reason = r;
+      const rv = await ask({ title: "Reverse settlement", message: c.patient_name, okLabel: "Reverse", danger: true, fields: [{ key: "reason", label: "Reason for reversing the settlement", type: "textarea", required: true }] }); if (!rv) return; const r = rv.reason; if (!r) return; body.reason = r;
     } else if (action === "cancel") {
-      if (!window.confirm("Cancel this claim?")) return;
+      if (!(await confirmBox("Cancel this claim?", "Yes, cancel", "Cancel claim"))) return;
     }
     setBusy(true);
     try {
       try { await call("/claims/" + c.id + "/action", "POST", body); }
       catch (e: any) {
-        if (e.data?.incompleteDocs && window.confirm(e.message + " Submit anyway?")) await call("/claims/" + c.id + "/action", "POST", { ...body, allowIncomplete: true });
-        else if (e.data?.existingInsurancePayment != null && window.confirm(e.message + " Record anyway?")) await call("/claims/" + c.id + "/action", "POST", { ...body, acknowledgeExisting: true });
+        if (e.data?.incompleteDocs && (await confirmBox(e.message, "Submit anyway", "Documents not complete"))) await call("/claims/" + c.id + "/action", "POST", { ...body, allowIncomplete: true });
+        else if (e.data?.existingInsurancePayment != null && (await confirmBox(e.message, "Record anyway", "Payment already recorded"))) await call("/claims/" + c.id + "/action", "POST", { ...body, acknowledgeExisting: true });
         else throw e;
       }
       toast.success("Updated"); await load();
@@ -198,6 +200,7 @@ export default function InsuranceClaims() {
           </div>
         </div>
       )}
+      {dialog}
       {group === "active" && ready.length > 0 && (
         <div className="space-y-2">
           <p className="text-sm font-semibold text-gray-800">Ready to claim ({ready.length})</p>

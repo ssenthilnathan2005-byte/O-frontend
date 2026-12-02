@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { getToken } from "../api";
+import { useDialog } from "./InsuranceDialog";
 
 const BASE = (import.meta.env.VITE_API_URL as string) || "http://localhost:4000/api";
 type Req = { id: string; inward_id?: string; kind?: string; status: string; patient_name: string; uhid?: string | null; insurer_name?: string | null; tpa_name?: string | null; policy_number?: string | null; diagnosis?: string | null; proposed_treatment?: string | null; expected_stay_days?: number | null; doctor_name?: string | null; clinical_notes?: string | null; requested_amount?: string | number | null; approved_amount?: string | number | null; decision_note?: string | null };
@@ -28,6 +29,7 @@ export default function InsurancePreauth({ onClaims }: { onClaims?: () => void }
   const [editId, setEditId] = useState("");
   const [busy, setBusy] = useState(false);
   const [claimed, setClaimed] = useState<Record<string, string>>({});
+  const { ask, confirmBox, dialog } = useDialog();
 
   async function call(path: string, method = "GET", body?: any) {
     const res = await fetch(BASE + "/insurance" + path, {
@@ -76,17 +78,17 @@ export default function InsurancePreauth({ onClaims }: { onClaims?: () => void }
   async function act(r: Req, action: string) {
     const body: any = { action };
     if (action === "approve") {
-      const amt = window.prompt("Approved amount");
+      const dv = await ask({ title: "Approve pre-authorisation", message: r.patient_name + ". Asked " + money(r.requested_amount) + ".", okLabel: "Approve", fields: [{ key: "amount", label: "Approved amount", type: "number", required: true }, { key: "ref", label: "Approval reference (optional)" }, { key: "note", label: "Note (optional)" }]}); if (!dv) return; const amt = dv.amount;
       if (!amt) return;
       body.amount = amt;
-      body.ref = window.prompt("Approval reference (optional)") || "";
-      body.note = window.prompt("Note (optional)") || "";
+      body.ref = dv.ref || "";
+      body.note = dv.note || "";
     } else if (["query", "reply", "reject"].includes(action)) {
-      const n = window.prompt(action === "query" ? "What did the insurer / TPA ask for?" : action === "reply" ? "Your reply" : "Rejection reason");
+      const nv = await ask({ title: action === "query" ? "Record a query" : action === "reply" ? "Reply to the insurer / TPA" : "Reject", okLabel: action === "reject" ? "Reject" : "Save", danger: action === "reject", fields: [{ key: "note", label: action === "query" ? "What did the insurer / TPA ask for?" : action === "reply" ? "Your reply" : "Rejection reason", type: "textarea", required: true }] }); if (!nv) return; const n = nv.note;
       if (!n) return;
       body.note = n;
     } else if (action === "cancel") {
-      if (!window.confirm("Cancel this request?")) return;
+      if (!(await confirmBox("Cancel this request?", "Yes, cancel", "Cancel request"))) return;
     }
     setBusy(true);
     try { await call("/preauth/" + r.id + "/action", "POST", body); toast.success("Updated"); await load(); }
@@ -106,9 +108,9 @@ export default function InsurancePreauth({ onClaims }: { onClaims?: () => void }
     finally { setBusy(false); }
   }
   async function askMore(r: Req) {
-    const amt = window.prompt("Additional amount needed");
+    const ev = await ask({ title: "Ask for more", message: r.patient_name + ". Extra amount beyond what was approved.", okLabel: "Create request", fields: [{ key: "amount", label: "Additional amount needed", type: "number", required: true }, { key: "reason", label: "Reason (longer stay, complication, added procedure...)", type: "textarea", required: true }] }); if (!ev) return; const amt = ev.amount;
     if (!amt) return;
-    const why = window.prompt("Reason (longer stay, complication, added procedure...)");
+    const why = ev.reason;
     if (!why) return;
     setBusy(true);
     try {
@@ -153,6 +155,7 @@ export default function InsurancePreauth({ onClaims }: { onClaims?: () => void }
           <button key={l} onClick={() => setGroup(k)} className={`px-3 py-1 rounded-full text-xs font-medium ${group === k ? "bg-teal-600 text-white" : "bg-gray-100 text-gray-600"}`}>{l}</button>
         ))}
       </div>
+      {dialog}
       {rows.length === 0 ? <div className="text-center py-16 text-gray-400">No requests here.</div> : (
         <div className="space-y-2">
           {rows.map((r) => (
