@@ -34,6 +34,66 @@ const availText = (s: StockItem) =>
 const inputCls = "w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500";
 const labelCls = "block text-xs font-medium text-gray-600 mb-1";
 
+// Name box for medicines that are not in inventory: suggests names from the medicine catalog, any typed name is still allowed.
+function MedicineNameInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [opts, setOpts] = useState<string[]>([]);
+  const [hi, setHi] = useState(0);
+  const seq = useRef(0);
+
+  useEffect(() => {
+    const q = value.trim();
+    if (!open || q.length < 2) { setOpts([]); return; }
+    const my = ++seq.current;
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`${BASE}/pharmacy/medicines?q=${encodeURIComponent(q)}`, { headers: { Authorization: `Bearer ${getToken()}` } });
+        const data = await res.json();
+        if (my !== seq.current || !Array.isArray(data)) return;
+        const lc = q.toLowerCase();
+        const names: string[] = Array.from(new Set<string>(data.filter((m: any) => m && m.name && !m.in_inventory).map((m: any) => String(m.name))));
+        names.sort((a, b) => Number(!a.toLowerCase().startsWith(lc)) - Number(!b.toLowerCase().startsWith(lc)) || a.localeCompare(b));
+        setOpts(names.slice(0, 12));
+        setHi(0);
+      } catch { setOpts([]); }
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [value, open]);
+
+  const choose = (n: string) => { onChange(n); setOpen(false); setOpts([]); };
+
+  return (
+    <div className="relative">
+      <input
+        className={inputCls}
+        value={value}
+        autoComplete="off"
+        placeholder="Type medicine name (not in inventory, no stock deducted)"
+        onFocus={() => setOpen(true)}
+        onBlur={() => setOpen(false)}
+        onChange={e => { onChange(e.target.value); setOpen(true); }}
+        onKeyDown={e => {
+          if (!open || opts.length === 0) return;
+          if (e.key === "ArrowDown") { e.preventDefault(); setHi(h => Math.min(h + 1, opts.length - 1)); }
+          else if (e.key === "ArrowUp") { e.preventDefault(); setHi(h => Math.max(h - 1, 0)); }
+          else if (e.key === "Enter") { e.preventDefault(); choose(opts[hi] ?? opts[0]); }
+          else if (e.key === "Escape") { setOpen(false); }
+        }}
+      />
+      {open && opts.length > 0 && (
+        <ul className="absolute z-20 mt-1 w-full max-h-60 overflow-auto rounded-lg border border-gray-200 bg-white shadow-lg">
+          {opts.map((n, i) => (
+            <li key={n}>
+              <button type="button" onMouseDown={e => { e.preventDefault(); choose(n); }}
+                className={"w-full text-left px-3 py-2 text-sm " + (i === hi ? "bg-teal-50" : "hover:bg-gray-50")}>{n}</button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export default function PharmacyCreateBill() {
   const { user } = useStore();
   const hospitalId = (user as any)?.hospitalId ?? "";
@@ -199,7 +259,7 @@ export default function PharmacyCreateBill() {
               <div className="flex items-start gap-2">
                 <div className="flex-1 min-w-0">
                   {l.manual ? (
-                    <input className={inputCls} value={l.name} onChange={e => setLine(l.key, { name: e.target.value })} placeholder="Medicine name (not in inventory, no stock deducted)" />
+                    <MedicineNameInput value={l.name} onChange={v => setLine(l.key, { name: v })} />
                   ) : (
                     <StockSearchSelect
                       value={l.itemId}
