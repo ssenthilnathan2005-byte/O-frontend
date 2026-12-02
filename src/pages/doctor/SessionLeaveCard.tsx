@@ -2,7 +2,7 @@
 // The doctor picks a date + session and marks leave. Patients, front office, admin and
 // hospital admin then see that session as unavailable (server blocks new bookings too).
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CalendarOff, Loader2, Undo2 } from "lucide-react";
+import { CalendarOff, ChevronDown, Loader2, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { leaves as leavesApi, type DoctorLeave } from "@/api";
 import { useStore } from "../../context/StoreContext";
@@ -31,6 +31,7 @@ export default function SessionLeaveCard({ doctor, onChanged }: Props) {
   const [leaves, setLeaves] = useState<DoctorLeave[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -112,13 +113,29 @@ export default function SessionLeaveCard({ doctor, onChanged }: Props) {
   return (
     <Card className="border border-gray-100 shadow-sm">
       <CardContent className="p-5">
-        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
-          <CalendarOff className="w-3.5 h-3.5 text-red-500" /> Session Leave
-        </p>
-        <p className="text-sm text-gray-500 mt-1">
-          Pick a date and session. Patients will not be able to book it.
-        </p>
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          className="w-full flex items-start justify-between gap-3 text-left"
+        >
+          <span className="min-w-0">
+            <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
+              <CalendarOff className="w-3.5 h-3.5 text-red-500" /> Session Leave
+            </span>
+            <span className="block text-sm text-gray-500 mt-1">
+              Pick a date and session. Patients will not be able to book it.
+            </span>
+          </span>
+          <span className="shrink-0 flex items-center gap-2">
+            <span className={`text-xs font-medium px-3 py-1.5 rounded-full ${leaves.length ? "bg-red-50 text-red-600" : "bg-gray-100 text-gray-500"}`}>
+              {leaves.length} {leaves.length === 1 ? "leave" : "leaves"}
+            </span>
+            <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform ${open ? "rotate-180" : ""}`} />
+          </span>
+        </button>
 
+        {open && (<>
         <div className="mt-3 flex justify-center">
           <Calendar
             mode="single"
@@ -129,7 +146,7 @@ export default function SessionLeaveCard({ doctor, onChanged }: Props) {
             disabled={{ before: fromIso(today) }}
             modifiers={{ leave: leaveDays }}
             modifiersClassNames={{ leave: "ring-2 ring-red-300 rounded-md" }}
-            className="p-0 [--cell-size:--spacing(9)]"
+            className="p-0 [--cell-size:2.25rem]"
           />
         </div>
 
@@ -181,6 +198,8 @@ export default function SessionLeaveCard({ doctor, onChanged }: Props) {
             {alreadyOnLeave ? "Already on leave" : "Mark as Leave"}
           </Button>
         </div>
+
+        </>)}
 
         <div className="mt-4 border-t border-gray-100 pt-3">
           <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Upcoming leaves</p>
