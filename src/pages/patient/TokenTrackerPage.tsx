@@ -166,7 +166,7 @@ export default function TokenTrackerPage({ sessionId, tokenNumber }: Props) {
       case "unvisited": {
         const reasonSuffix = booking?.closeReason ? ` Reason given: "${booking.closeReason}"` : "";
         const text = booking?.paymentDone
-          ? `Session closed early by the doctor.${reasonSuffix} Refund will be processed.`
+          ? `Session closed early by the doctor.${reasonSuffix} Sorry for the inconvenience. Please rebook for another slot.`
           : `Session closed early by the doctor.${reasonSuffix} Please rebook for another available slot.`;
         return { text, color: "text-red-600", bg: "bg-red-50 border-red-200" };
       }

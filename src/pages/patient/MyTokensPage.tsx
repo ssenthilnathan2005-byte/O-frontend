@@ -400,9 +400,10 @@ export default function MyTokensPage() {
                                 : (booking as any).forUserId
                                   ? <span className="inline-block whitespace-nowrap mt-1 text-xs font-bold text-teal-700">For: {booking.patientName}</span>
                                   : null}
-                              <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${STATUS_BADGE[booking.status]?.className ?? "bg-gray-100 text-gray-600"}`}>
+                              <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${STATUS_BADGE[booking.status]?.className ?? "bg-gray-100 text-gray-600"} ${booking.status === "confirmed" ? "line-through opacity-70" : ""}`}>
                                 {STATUS_BADGE[booking.status]?.label ?? booking.status}
                               </span>
+                              {booking.status === "confirmed" && <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-orange-100 text-orange-700">Not seen</span>}
                             </div>
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 mt-1">
                               <span className="flex items-center gap-1"><Hospital className="w-3 h-3" /> {booking.hospitalName}</span>
