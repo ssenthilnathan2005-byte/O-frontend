@@ -155,7 +155,7 @@ export default function InsuranceVerification({ mode = "todo", referrals = [], o
         {mode === "todo" ? (
           <>
             <button type="button" onClick={() => setView("todo")} className={tabCls(view === "todo")}>To do ({todoAll.length})</button>
-            <button type="button" onClick={() => setView("done")} className={tabCls(view === "done")}>Done ({doneAll.length})</button>
+            <button type="button" onClick={() => setView("done")} className={tabCls(view === "done")}>Verified ({doneAll.length})</button>
           </>
         ) : null}
         <Input placeholder="Search patient, UHID, phone or policy..." value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-xs ml-auto" />

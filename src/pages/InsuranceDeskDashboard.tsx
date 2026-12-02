@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTabRoute } from "../router/RouterContext";
-import { FileText, ShieldCheck, UserCheck, Users, Wallet } from "lucide-react";
+import { FileText, ShieldCheck, UserCheck, Users, Wallet, BadgeCheck } from "lucide-react";
 import { getToken } from "../api";
 import { useStore } from "../context/StoreContext";
 import LabShell from "../components/layout/LabShell";
@@ -8,6 +8,7 @@ import useModules from "../hooks/useModules";
 import InsuranceVerification from "../components/InsuranceVerification";
 import InsurancePreauth from "../components/InsurancePreauth";
 import InsuranceClaims from "../components/InsuranceClaims";
+import InsuranceHistory from "../components/InsuranceHistory";
 
 const BASE = (import.meta.env.VITE_API_URL as string) || "http://localhost:4000/api";
 
@@ -18,6 +19,7 @@ const TABS = [
   { key: "all", label: "All patients", icon: Users },
   { key: "preauth", label: "Pre-auth", icon: FileText },
   { key: "claims", label: "Claims", icon: Wallet },
+  { key: "approved", label: "Approved", icon: BadgeCheck },
 ];
 
 export default function InsuranceDeskDashboard() {
@@ -55,7 +57,7 @@ export default function InsuranceDeskDashboard() {
   return (
     <LabShell title={user?.hospitalName || "Hospital"} subtitle="Insurance Desk Console" logo={ShieldCheck} items={navItems} active={tab} onSelect={(k) => setTab(k)} onLogout={logout}>
       <div className="w-full space-y-4 p-4 md:p-6">
-        {tab === "claims" ? <InsuranceClaims /> : tab === "preauth" ? <InsurancePreauth onClaims={() => setTab("claims")} /> : tab === "all" ? <InsuranceVerification mode="all" referrals={refs} onChange={load} /> : <InsuranceVerification mode="todo" referrals={refs} onChange={load} onVerified={() => setTab("preauth")} />}
+        {tab === "approved" ? <InsuranceHistory /> : tab === "claims" ? <InsuranceClaims /> : tab === "preauth" ? <InsurancePreauth onClaims={() => setTab("claims")} /> : tab === "all" ? <InsuranceVerification mode="all" referrals={refs} onChange={load} /> : <InsuranceVerification mode="todo" referrals={refs} onChange={load} onVerified={() => setTab("preauth")} />}
       </div>
     </LabShell>
   );

@@ -8,7 +8,7 @@ const BASE = (import.meta.env.VITE_API_URL as string) || "http://localhost:4000/
 type Claim = { id: string; status: string; patient_name: string; uhid?: string | null; insurer_name?: string | null; tpa_name?: string | null; policy_number?: string | null; claim_amount?: string | number | null; approved_amount?: string | number | null; settled_amount?: string | number | null; claim_ref?: string | null; notes?: string | null; decision_note?: string | null; docs_total?: number; docs_done?: number };
 type Adm = { id: string; patient_name: string; uhid?: string | null; insured?: boolean };
 type Ready = { id: string; inward_id: string; patient_name: string; uhid?: string | null; insurer_name?: string | null; tpa_name?: string | null; approved_amount?: string | number | null; admission_status?: string | null };
-const GROUPS: [string, string][] = [["active", "Active"], ["done", "Done"]];
+const GROUPS: [string, string][] = [];
 const MAP: Record<string, string[]> = { active: ["open", "approved"], done: ["settled", "closed"] };
 const BADGE: Record<string, string> = {
   draft: "bg-gray-100 text-gray-600", submitted: "bg-blue-50 text-blue-700", query: "bg-amber-50 text-amber-700",
