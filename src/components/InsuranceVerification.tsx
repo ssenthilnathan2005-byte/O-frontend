@@ -27,6 +27,7 @@ export default function InsuranceVerification({ mode = "todo", referrals = [], o
   const [f, setF] = useState<any>(EMPTY);
   const [busy, setBusy] = useState(false);
   const [taking, setTaking] = useState("");
+  const [loadState, setLoadState] = useState("loading");
   const head = { "Content-Type": "application/json", Authorization: "Bearer " + getToken() };
 
   async function call(path: string, method = "GET", body?: any) {
@@ -39,15 +40,16 @@ export default function InsuranceVerification({ mode = "todo", referrals = [], o
     try {
       const [a, i] = await Promise.all([call("/insurance/admissions?status=admitted"), call("/insurance/insurers")]);
       if (Array.isArray(a)) setRows(a);
+      setLoadState("ok");
       const list = Array.isArray(i) ? i : Array.isArray((i as any)?.insurers) ? (i as any).insurers : [];
       setInsurers(list);
-    } catch {}
+    } catch { setLoadState("error"); }
   }
   useEffect(() => {
-    (async () => {
-      try { await call("/insurance/insurers/seed", "POST", {}); } catch {}
-      await load();
-    })();
+    load();
+    if (!sessionStorage.getItem("ins_seeded")) {
+      call("/insurance/insurers/seed", "POST", {}).then(() => { sessionStorage.setItem("ins_seeded", "1"); return load(); }).catch(() => {});
+    }
   }, []);
 
   const nameOf = (id?: string | null) => insurers.find((s) => s.id === id)?.name || "";
@@ -158,7 +160,7 @@ export default function InsuranceVerification({ mode = "todo", referrals = [], o
         ) : null}
         <Input placeholder="Search patient, UHID, phone or policy..." value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-xs ml-auto" />
       </div>
-      {shown.length === 0 ? <div className="text-center py-16 text-gray-400">{empty}</div> : (
+      {loadState === "loading" && rows.length === 0 ? <div className="text-center py-16 text-gray-400">Loading...</div> : loadState === "error" && rows.length === 0 ? <div className="text-center py-16 text-gray-500">Could not load patients. <button type="button" onClick={() => { setLoadState("loading"); load(); }} className="underline text-teal-600">Retry</button></div> : shown.length === 0 ? <div className="text-center py-16 text-gray-400">{empty}</div> : (
         <div className="space-y-2">
           {shown.map((r) => {
             const s = stage(r);

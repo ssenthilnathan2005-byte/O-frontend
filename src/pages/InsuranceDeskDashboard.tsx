@@ -29,12 +29,18 @@ export default function InsuranceDeskDashboard() {
 
   async function load() {
     try {
-      const res = await fetch(BASE + "/insurance-referrals/inbox", { headers: { Authorization: "Bearer " + getToken() } });
+      const res = await fetch(BASE + "/insurance-referrals/inbox?status=open", { headers: { Authorization: "Bearer " + getToken() } });
       const d = await res.json().catch(() => null);
       if (res.ok && Array.isArray(d)) setRefs(d);
     } catch {}
   }
-  useEffect(() => { load(); const t = setInterval(load, 5000); return () => clearInterval(t); }, []);
+  useEffect(() => {
+    load();
+    const t = setInterval(() => { if (!document.hidden) load(); }, 15000);
+    const vis = () => { if (!document.hidden) load(); };
+    document.addEventListener("visibilitychange", vis);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", vis); };
+  }, []);
 
   function logout() {
     if (typeof store.logout === "function") store.logout();
