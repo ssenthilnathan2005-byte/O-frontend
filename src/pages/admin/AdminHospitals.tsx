@@ -73,7 +73,7 @@ export default function AdminHospitals() {
       await addHospital({
         id: `h_${Date.now()}`, name: form.name.trim(), area: form.area.trim(),
         address: form.address, phone: form.phone,
-        loginId: form.loginId.trim() || undefined,
+        loginId: form.plan === "basic" ? undefined : (form.loginId.trim() || undefined),
         plan: form.plan,
         doctorCount: 0, rating: 4.0, gradient: "from-slate-400 to-slate-600",
       } as any);
@@ -268,7 +268,7 @@ export default function AdminHospitals() {
               <div className="space-y-1.5">
                 <Label>Plan</Label>
                 <div className="inline-flex rounded-lg border border-gray-200 overflow-hidden">
-                  <button type="button" onClick={() => setForm(f => ({ ...f, plan: "basic" }))}
+                  <button type="button" onClick={() => setForm(f => ({ ...f, plan: "basic", loginId: "" }))}
                     className={`px-3 py-1.5 text-xs font-medium ${form.plan === "basic" ? "bg-gray-900 text-white" : "bg-white text-gray-500 hover:bg-gray-50"}`}>
                     Basic · ₹8/token
                   </button>
@@ -278,12 +278,12 @@ export default function AdminHospitals() {
                   </button>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Label only: shows which plan the hospital is on and sets the per-token rate used on the Billing page. It does not restrict any logins.
+                  Basic: Doctor, Front office and Pharmacy logins only (no Hospital Admin login). Premium: also gets the Hospital Admin login. The plan also sets the per-token rate on the Billing page.
                 </p>
               </div>
               <div className="space-y-1.5">
                 <Label>Hospital Staff Login ID (optional)</Label>
-                <Input placeholder="e.g. apollo-chennai" value={form.loginId}
+                <Input placeholder="e.g. apollo-chennai" disabled={form.plan === "basic"} value={form.loginId}
                   onChange={e => setForm(f => ({ ...f, loginId: e.target.value }))}
                   data-ocid="admin.input" />
                 <p className="text-xs text-muted-foreground">
