@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Users, Plus, Pencil, Trash2, Loader2 } from "lucide-react";
+import { Users, Pencil, Trash2, Loader2 } from "lucide-react";
 import { familyMembers } from "../api";
 import type { FamilyMember } from "../api";
 
@@ -9,7 +9,6 @@ const BLOODS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 const RELATIONS = ["Father", "Mother", "Spouse", "Son", "Daughter", "Brother", "Sister", "Grandfather", "Grandmother", "Other"];
 
 type Form = { id: string; relation: string; name: string; yearOfBirth: string; gender: string; bloodGroup: string };
-const EMPTY: Form = { id: "", relation: "", name: "", yearOfBirth: "", gender: "", bloodGroup: "" };
 
 export default function FamilyMembersSection() {
   const [list, setList] = useState<FamilyMember[]>([]);
@@ -39,8 +38,8 @@ export default function FamilyMembersSection() {
     };
     setSaving(true);
     try {
-      if (form.id) await familyMembers.update(form.id, payload);
-      else await familyMembers.add(payload);
+      if (!form.id) return;
+      await familyMembers.update(form.id, payload);
       toast.success("Saved");
       setForm(null);
       await load();
@@ -71,12 +70,6 @@ export default function FamilyMembersSection() {
           <Users className="w-4 h-4 text-teal-600" />
           <p className="text-sm font-medium text-gray-900">Family Members</p>
         </div>
-        {!form && (
-          <button type="button" onClick={() => setForm({ ...EMPTY })}
-            className="text-xs font-medium text-teal-600 hover:text-teal-700 flex items-center gap-1">
-            <Plus className="w-3.5 h-3.5" /> Add
-          </button>
-        )}
       </div>
 
       {loading ? (
@@ -84,7 +77,7 @@ export default function FamilyMembersSection() {
       ) : (
         <div className="space-y-2">
           {list.length === 0 && !form && (
-            <p className="text-xs text-gray-400">Add your parents, spouse or children to book for them in one tap.</p>
+            <p className="text-xs text-gray-400">Family members appear here when they register with your phone number and you approve the request.</p>
           )}
           {list.map(m => (
             <div key={m.id} className="flex items-center justify-between gap-2 border border-gray-100 rounded-xl p-3">
