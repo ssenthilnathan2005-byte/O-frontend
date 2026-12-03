@@ -206,6 +206,10 @@ export default function AdminDoctors() {
     return (hospitals.find((h) => h.id === hospitalId)?.plan ?? "premium") === "basic";
   }
 
+  // Founder console lists only Basic hospital doctors. Premium hospitals manage their own.
+  const basicDoctors = doctors.filter((d) => isBasicHospital(d.hospitalId));
+  const basicHospitals = hospitals.filter((h) => (h.plan ?? "premium") === "basic");
+
   async function handleDelete(id: string) {
     const doc = doctors.find((d) => d.id === id);
     if (!doc || !isBasicHospital(doc.hospitalId)) {
@@ -226,7 +230,7 @@ export default function AdminDoctors() {
         <div>
           <h1 className="text-2xl font-bold">Doctor Management</h1>
           <p className="text-muted-foreground mt-1">
-            {doctors.length} doctors registered
+            {basicDoctors.length} doctors registered (Basic hospitals)
           </p>
         </div>
         <Dialog open={addOpen} onOpenChange={setAddOpen}>
@@ -305,7 +309,7 @@ export default function AdminDoctors() {
                     <SelectValue placeholder="Select hospital" />
                   </SelectTrigger>
                   <SelectContent>
-                    {hospitals.map((h) => (
+                    {basicHospitals.map((h) => (
                       <SelectItem key={h.id} value={h.id}>
                         {h.name}
                       </SelectItem>
@@ -374,7 +378,7 @@ export default function AdminDoctors() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {doctors.map((doctor, idx) => (
+            {basicDoctors.map((doctor, idx) => (
               <TableRow key={doctor.id} data-ocid={`admin.item.${idx + 1}`}>
                 <TableCell className="font-medium">{doctor.name}</TableCell>
                 <TableCell className="text-muted-foreground text-sm">
@@ -521,7 +525,7 @@ export default function AdminDoctors() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {hospitals.map((h) => (
+                    {basicHospitals.map((h) => (
                       <SelectItem key={h.id} value={h.id}>
                         {h.name}
                       </SelectItem>
