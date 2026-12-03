@@ -301,7 +301,7 @@ export default function AdminHospitals() {
 
       <div className="flex items-center gap-2 px-1 py-2 text-sm text-muted-foreground bg-muted/30 rounded-lg border border-border/50 mb-4">
         <span>✏️</span>
-        <span>Click the edit icon in the Actions column to modify hospital details. Changes are saved immediately.</span>
+        <span>Click the edit icon in the Actions column to modify hospital details. Changes are saved immediately. The key icon is the Hospital Admin login (Premium hospitals only).</span>
       </div>
 
       {/* Table */}
@@ -333,7 +333,7 @@ export default function AdminHospitals() {
               <TableHead className="h-11 px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground w-[80px] text-center">Doctors</TableHead>
               <TableHead className="h-11 px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground w-[210px] text-center">Plan</TableHead>
               <TableHead className="h-11 px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground w-[130px] text-center">Mode</TableHead>
-              <TableHead className="h-11 px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground w-[200px] text-right">Actions</TableHead>
+              <TableHead className="h-11 px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground w-[200px] text-right"><div>Actions</div><div className="text-[10px] font-normal normal-case tracking-normal text-muted-foreground"><KeyRound className="inline w-3 h-3" /> = Hospital Admin login</div></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -418,7 +418,7 @@ export default function AdminHospitals() {
                     {/* hide Login for Basic: Basic hospitals are not provided with a Hospital Admin account.
                         An empty slot keeps the remaining icons aligned across rows. */}
                     {(hospital.plan ?? "premium") !== "basic" ? (
-                      <Button variant="ghost" size="icon" className="size-8" title="Staff login" aria-label="Staff login" onClick={() => openLoginDialog(hospital)} data-ocid="admin.button">
+                      <Button variant="ghost" size="icon" className="size-8" title="Hospital Admin login" aria-label="Hospital Admin login" onClick={() => openLoginDialog(hospital)} data-ocid="admin.button">
                         <KeyRound className="w-4 h-4" />
                       </Button>
                     ) : (
@@ -572,7 +572,7 @@ export default function AdminHospitals() {
       {/* Hospital Staff Login Dialog */}
       <Dialog open={!!loginDialogHospital} onOpenChange={open => { if (!open) { setLoginDialogHospital(null); setLoginInfo(null); setNewLoginIdInput(""); } }}>
         <DialogContent data-ocid="admin.dialog">
-          <DialogHeader><DialogTitle>Staff Login: {loginDialogHospital?.name}</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>Hospital Admin Login: {loginDialogHospital?.name}</DialogTitle></DialogHeader>
           <div className="space-y-4">
             {loginInfoLoading ? (
               <div className="flex items-center justify-center py-8 text-muted-foreground">
