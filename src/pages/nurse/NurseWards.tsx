@@ -992,31 +992,58 @@ export default function NurseWards() {
               {showVitalsAdd && (
                 <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                   <div className="grid grid-cols-2 gap-2">
-                    <Input type="number" placeholder="Temp (°F)" value={vitalsForm.temperature}
-                      onChange={e => setVitalsForm(f => ({ ...f, temperature: e.target.value }))} />
-                    <Input type="number" placeholder="Pulse (bpm)" value={vitalsForm.pulse}
-                      onChange={e => setVitalsForm(f => ({ ...f, pulse: e.target.value }))} />
+                    <div className="min-w-0">
+                      <label className="block text-[11px] font-semibold text-gray-500 mb-0.5">Temperature (&deg;F)</label>
+                      <Input type="number" value={vitalsForm.temperature}
+                        onChange={e => setVitalsForm(f => ({ ...f, temperature: e.target.value }))} />
+                    </div>
+                    <div className="min-w-0">
+                      <label className="block text-[11px] font-semibold text-gray-500 mb-0.5">Pulse (bpm)</label>
+                      <Input type="number" value={vitalsForm.pulse}
+                        onChange={e => setVitalsForm(f => ({ ...f, pulse: e.target.value }))} />
+                    </div>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
-                    <Input type="number" placeholder="BP Systolic" value={vitalsForm.bpSystolic}
-                      onChange={e => setVitalsForm(f => ({ ...f, bpSystolic: e.target.value }))} />
-                    <Input type="number" placeholder="BP Diastolic" value={vitalsForm.bpDiastolic}
-                      onChange={e => setVitalsForm(f => ({ ...f, bpDiastolic: e.target.value }))} />
+                    <div className="min-w-0">
+                      <label className="block text-[11px] font-semibold text-gray-500 mb-0.5">BP Systolic (mmHg)</label>
+                      <Input type="number" value={vitalsForm.bpSystolic}
+                        onChange={e => setVitalsForm(f => ({ ...f, bpSystolic: e.target.value }))} />
+                    </div>
+                    <div className="min-w-0">
+                      <label className="block text-[11px] font-semibold text-gray-500 mb-0.5">BP Diastolic (mmHg)</label>
+                      <Input type="number" value={vitalsForm.bpDiastolic}
+                        onChange={e => setVitalsForm(f => ({ ...f, bpDiastolic: e.target.value }))} />
+                    </div>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
-                    <Input type="number" placeholder="SpO2 (%)" value={vitalsForm.spo2}
-                      onChange={e => setVitalsForm(f => ({ ...f, spo2: e.target.value }))} />
-                    <Input type="number" placeholder="Resp Rate" value={vitalsForm.respRate}
-                      onChange={e => setVitalsForm(f => ({ ...f, respRate: e.target.value }))} />
+                    <div className="min-w-0">
+                      <label className="block text-[11px] font-semibold text-gray-500 mb-0.5">SpO&#8322; (%)</label>
+                      <Input type="number" value={vitalsForm.spo2}
+                        onChange={e => setVitalsForm(f => ({ ...f, spo2: e.target.value }))} />
+                    </div>
+                    <div className="min-w-0">
+                      <label className="block text-[11px] font-semibold text-gray-500 mb-0.5">Resp Rate (breaths/min)</label>
+                      <Input type="number" value={vitalsForm.respRate}
+                        onChange={e => setVitalsForm(f => ({ ...f, respRate: e.target.value }))} />
+                    </div>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
-                    <Input type="number" placeholder="Weight (kg)" value={vitalsForm.weight}
-                      onChange={e => setVitalsForm(f => ({ ...f, weight: e.target.value }))} />
-                    <Input type="number" placeholder="Glucose (mg/dL)" value={vitalsForm.bloodGlucose}
-                      onChange={e => setVitalsForm(f => ({ ...f, bloodGlucose: e.target.value }))} />
+                    <div className="min-w-0">
+                      <label className="block text-[11px] font-semibold text-gray-500 mb-0.5">Weight (kg)</label>
+                      <Input type="number" value={vitalsForm.weight}
+                        onChange={e => setVitalsForm(f => ({ ...f, weight: e.target.value }))} />
+                    </div>
+                    <div className="min-w-0">
+                      <label className="block text-[11px] font-semibold text-gray-500 mb-0.5">Glucose (mg/dL)</label>
+                      <Input type="number" value={vitalsForm.bloodGlucose}
+                        onChange={e => setVitalsForm(f => ({ ...f, bloodGlucose: e.target.value }))} />
+                    </div>
                   </div>
-                  <Input placeholder="Recorded by (nurse name)" value={vitalsForm.recordedBy}
-                    onChange={e => setVitalsForm(f => ({ ...f, recordedBy: e.target.value }))} />
+                  <div className="min-w-0">
+                    <label className="block text-[11px] font-semibold text-gray-500 mb-0.5">Recorded By (Nurse Name)</label>
+                    <Input value={vitalsForm.recordedBy}
+                      onChange={e => setVitalsForm(f => ({ ...f, recordedBy: e.target.value }))} />
+                  </div>
                   <button onClick={handleAddVitalsInline} disabled={vitalsSaving}
                     className="w-full px-3 py-1.5 rounded-md text-xs bg-teal-600 hover:bg-teal-700 text-white font-medium disabled:opacity-50">
                     {vitalsSaving ? "Saving..." : "Save Vitals"}
