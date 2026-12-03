@@ -568,20 +568,44 @@ function Outpatients({ canVitals = true }: { canVitals?: boolean }) {
                             {scanOn && <div className="mb-2"><VitalsScanAll include={[ik("temperature") && "temperature", ik("bp") && "bpSystolic", ik("bp") && "bpDiastolic", ik("pulse") && "pulse", ik("spo2") && "spo2"].filter(Boolean) as any[]} onApply={v => setVf(f => ({ ...f, ...v }))} /></div>}
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                               {ik("temperature") && (
-                                <div className="flex gap-1 min-w-0">
-                                  <Input className="min-w-0" placeholder="Temp" value={vf.temperature} onChange={e => setVf({ ...vf, temperature: e.target.value })} />
-                                  <select data-skip-enter="1" className="h-10 rounded-md border border-gray-200 bg-white px-1 text-sm" value={vf.tempUnit} onChange={e => setVf({ ...vf, tempUnit: e.target.value })}><option value="F">F</option><option value="C">C</option></select>
+                                <div className="min-w-0">
+                                  <label className="block text-[10px] font-semibold text-gray-500 mb-0.5">Temperature (&deg;{vf.tempUnit || "F"})</label>
+                                  <div className="flex gap-1 min-w-0">
+                                    <Input className="min-w-0" value={vf.temperature} onChange={e => setVf({ ...vf, temperature: e.target.value })} />
+                                    <select data-skip-enter="1" className="h-10 rounded-md border border-gray-200 bg-white px-1 text-sm" value={vf.tempUnit} onChange={e => setVf({ ...vf, tempUnit: e.target.value })}><option value="F">F</option><option value="C">C</option></select>
+                                  </div>
                                 </div>
                               )}
                               {ik("bp") && (
-                                <div className="flex gap-1 min-w-0">
-                                  <Input className="min-w-0" placeholder="BP high" value={vf.bpSystolic} onChange={e => setVf({ ...vf, bpSystolic: e.target.value })} />
-                                  <Input className="min-w-0" placeholder="BP low" value={vf.bpDiastolic} onChange={e => setVf({ ...vf, bpDiastolic: e.target.value })} />
+                                <div className="col-span-2 grid grid-cols-2 gap-2 min-w-0">
+                                  <div className="min-w-0">
+                                    <label className="block text-[10px] font-semibold text-gray-500 mb-0.5">BP Systolic (mmHg)</label>
+                                    <Input className="min-w-0" value={vf.bpSystolic} onChange={e => setVf({ ...vf, bpSystolic: e.target.value })} />
+                                  </div>
+                                  <div className="min-w-0">
+                                    <label className="block text-[10px] font-semibold text-gray-500 mb-0.5">BP Diastolic (mmHg)</label>
+                                    <Input className="min-w-0" value={vf.bpDiastolic} onChange={e => setVf({ ...vf, bpDiastolic: e.target.value })} />
+                                  </div>
                                 </div>
                               )}
-                              {ik("pulse") && <Input placeholder="Pulse" value={vf.pulse} onChange={e => setVf({ ...vf, pulse: e.target.value })} />}
-                              {ik("spo2") && <Input placeholder="SpO2 %" value={vf.spo2} onChange={e => setVf({ ...vf, spo2: e.target.value })} />}
-                              {ik("weight") && <Input placeholder="Weight kg" value={vf.weight} onChange={e => setVf({ ...vf, weight: e.target.value })} />}
+                              {ik("pulse") && (
+                                <div className="min-w-0">
+                                  <label className="block text-[10px] font-semibold text-gray-500 mb-0.5">Pulse (bpm)</label>
+                                  <Input value={vf.pulse} onChange={e => setVf({ ...vf, pulse: e.target.value })} />
+                                </div>
+                              )}
+                              {ik("spo2") && (
+                                <div className="min-w-0">
+                                  <label className="block text-[10px] font-semibold text-gray-500 mb-0.5">SpO&#8322; (%)</label>
+                                  <Input value={vf.spo2} onChange={e => setVf({ ...vf, spo2: e.target.value })} />
+                                </div>
+                              )}
+                              {ik("weight") && (
+                                <div className="min-w-0">
+                                  <label className="block text-[10px] font-semibold text-gray-500 mb-0.5">Weight (kg)</label>
+                                  <Input value={vf.weight} onChange={e => setVf({ ...vf, weight: e.target.value })} />
+                                </div>
+                              )}
                               {heightDef && renderField(heightDef)}
                             </div>
                           </div>
