@@ -5,6 +5,8 @@ import { getToken } from "@/api";
 import { useStore } from "../context/StoreContext";
 import StockSearchSelect from "@/components/StockSearchSelect";
 import { showInvoicePopup } from "@/lib/printInvoice";
+import RoundOffToggle from "@/components/RoundOffToggle";
+import { roundToRupee } from "@/lib/roundOff";
 
 // pharmacy-create-bill-v1: walk-in customers with an outside or old prescription
 const BASE = (import.meta.env.VITE_API_URL as string) || "http://localhost:4000/api";
@@ -138,6 +140,7 @@ export default function PharmacyCreateBill() {
   const [gstType, setGstType] = useState("");
   const [sellerGstin, setSellerGstin] = useState("");
   const [busy, setBusy] = useState(false);
+  const [roundOn, setRoundOn] = useState(false); // Round Off is off by default
   const [recent, setRecent] = useState<RecentBill[]>([]);
 
   // Keep the draft up to date so it is still here after visiting another page (pharmacy-create-bill-draft).
@@ -207,6 +210,10 @@ export default function PharmacyCreateBill() {
   const subIncl = round2(lines.reduce((s, l) => s + inclOf(l), 0));
   const grandTotal = gstOn ? round2(subIncl - round2((subIncl * (discPct >= 0 && discPct <= 100 ? discPct : 0)) / 100)) : total;
   const kGst = subIncl > 0 ? grandTotal / subIncl : 1;
+  // Round Off (optional): final bill to the nearest whole rupee. When off, nothing below changes.
+  const roundCalc = roundToRupee(grandTotal);
+  const roundOffAmt = roundOn ? roundCalc.adjustment : 0;
+  const payable = roundOn ? roundCalc.rounded : grandTotal;
   const taxRows = lines.map(l => {
     const rate = rateOf(l);
     const gross = round2(inclOf(l) * kGst);
@@ -221,7 +228,7 @@ export default function PharmacyCreateBill() {
 
 
   function reset() {
-    setLines([newLine(false)]); setCustomer(""); setPhone(""); setSource("outside"); setDoctor(""); setNote(""); setDisc(""); setPayMode(""); setBuyerGstin("");
+    setLines([newLine(false)]); setCustomer(""); setPhone(""); setSource("outside"); setDoctor(""); setNote(""); setDisc(""); setPayMode(""); setBuyerGstin(""); setRoundOn(false);
   }
 
   async function openInvoice(id: string, buyer = "") {
@@ -268,7 +275,7 @@ export default function PharmacyCreateBill() {
       const res = await fetch(`${BASE}/pharmacy/walk-in-bill`, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...auth() },
-        body: JSON.stringify({ customerName: customer.trim(), customerPhone: phone, source, doctorName: doctor.trim(), note: note.trim(), discountPct: discPct, paymentMode: payMode, items }),
+        body: JSON.stringify({ customerName: customer.trim(), customerPhone: phone, source, doctorName: doctor.trim(), note: note.trim(), discountPct: discPct, paymentMode: payMode, roundOff: roundOn, items }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Could not save the bill");
@@ -404,6 +411,7 @@ export default function PharmacyCreateBill() {
             ))}
           </div>
         </div>
+        <RoundOffToggle checked={roundOn} onChange={setRoundOn} />
         <div className="border-t border-gray-100 pt-3 space-y-1 text-sm">
           <div className="flex justify-between text-gray-600"><span>{gstOn ? "Subtotal (before GST)" : "Subtotal"}</span><span>{inr(subtotal)}</span></div>
           {discAmt > 0 && <div className="flex justify-between text-gray-600"><span>Discount ({discPct}%)</span><span>- {inr(discAmt)}</span></div>}
@@ -419,7 +427,10 @@ export default function PharmacyCreateBill() {
               <p className="text-xs text-gray-400">GST is added on top of the price.</p>
             </>
           )}
-          <div className="flex justify-between text-base font-bold text-gray-900"><span>Total</span><span>{inr(grandTotal)}</span></div>
+          {roundOn && (
+            <div className="flex justify-between text-gray-600"><span>Round Off</span><span className={roundOffAmt < 0 ? "text-red-600" : "text-emerald-700"}>{roundOffAmt < 0 ? "- " : "+ "}{inr(Math.abs(roundOffAmt))}</span></div>
+          )}
+          <div className="flex justify-between text-base font-bold text-gray-900"><span>Total</span><span>{inr(payable)}</span></div>
         </div>
         <div className="flex justify-end gap-2">
           <button type="button" onClick={reset} disabled={busy} className="px-4 py-2 rounded-lg text-sm border border-gray-200 text-gray-700 hover:bg-gray-50 disabled:opacity-50">Clear</button>

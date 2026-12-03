@@ -1,3 +1,5 @@
+import RoundOffToggle from "@/components/RoundOffToggle";
+import { roundToRupee } from "@/lib/roundOff";
 import StockSearchSelect from "@/components/StockSearchSelect";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useTabRoute } from "@/router/RouterContext";
@@ -150,6 +152,7 @@ export default function PharmacyDashboard() {
   const [payModes, setPayModes] = useState<Record<string, string>>({});
   const [chargeIp, setChargeIp] = useState<Record<string, boolean>>({});
   const [taxes, setTaxes] = useState<Record<string, { cgst: string; sgst: string; disc: string }>>({});
+  const [roundOffs, setRoundOffs] = useState<Record<string, boolean>>({});
   const [filter, setFilter] = useState<"received" | "given">("received");
   const [manualDeduct, setManualDeduct] = useState<Record<string, boolean>>({});
   const [manualLines, setManualLines] = useState<Record<string, Record<number, { qty: string; price: string }>>>({});
@@ -269,6 +272,8 @@ export default function PharmacyDashboard() {
     const m = manualLine(p, i);
     return round2((Number(m.qty) || 0) * (Number(m.price) || 0));
   }
+  // Round Off applies only when switched on, and never when the medicines are charged to the IP main bill.
+  const roundActive = (p: Prescription) => roundOffs[p.id] === true && !(p.inward_id && p.patient_type === "IP" && chargeIp[p.id] === true);
   function grandTotal(p: Prescription): number {
     return round2(p.items.reduce((s, _it, i) => s + lineTotal(p, i) + manualTotal(p, i), 0));
   }
@@ -369,7 +374,7 @@ export default function PharmacyDashboard() {
     try {
       if (p.status === "pending") await send("packed", { dispense });
       if (p.status === "pending" || p.status === "packed") await send("ready", {});
-      await send("handed_over", { handover: handoverPayload, billAmount: billTotal, paymentMode: payModes[p.id] || "cash", chargeToIpBill: !!(p.inward_id && p.patient_type === "IP" && chargeIp[p.id]), billingMode: (p.inward_id && p.patient_type === "IP" && chargeIp[p.id] === true) ? "IP_BILL" : "COUNTER", discountPct: Number(taxes[p.id]?.disc) || 0, cgstPct: Number(taxes[p.id]?.cgst) || 0, sgstPct: Number(taxes[p.id]?.sgst) || 0, manualItems });
+      await send("handed_over", { handover: handoverPayload, billAmount: billTotal, paymentMode: payModes[p.id] || "cash", chargeToIpBill: !!(p.inward_id && p.patient_type === "IP" && chargeIp[p.id]), billingMode: (p.inward_id && p.patient_type === "IP" && chargeIp[p.id] === true) ? "IP_BILL" : "COUNTER", discountPct: Number(taxes[p.id]?.disc) || 0, cgstPct: Number(taxes[p.id]?.cgst) || 0, sgstPct: Number(taxes[p.id]?.sgst) || 0, manualItems, roundOff: roundActive(p) });
       toast.success("Marked as given. Patient notified");
       await printInvoiceFor(p.id, true);
     } catch (err: any) {
@@ -644,7 +649,7 @@ export default function PharmacyDashboard() {
           <div className="flex items-center gap-2">
             <label className="text-xs text-gray-600 shrink-0">Grand Total ({"\u20b9"})</label>
             <input type="number" min={0} step="0.01" inputMode="decimal" placeholder="Auto total"
-              value={autoBill ? billShown.toFixed(2) : (amounts[p.id] ?? "")}
+              value={autoBill ? (roundActive(p) ? roundToRupee(billShown).rounded.toFixed(2) : billShown.toFixed(2)) : (amounts[p.id] ?? "")}
               readOnly={autoBill}
               onChange={e => setAmounts(prev => ({ ...prev, [p.id]: e.target.value }))}
               className="flex-1 border border-gray-200 rounded-md text-sm px-2 py-1.5 bg-white" />
@@ -692,6 +697,20 @@ export default function PharmacyDashboard() {
             </div>
           );
         })()}
+        {!isGiven && autoBill && !(p.inward_id && p.patient_type === "IP" && chargeIp[p.id] === true) && (
+          <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 space-y-1.5">
+            <RoundOffToggle compact checked={roundOffs[p.id] === true} onChange={v => setRoundOffs(prev => ({ ...prev, [p.id]: v }))} />
+            {roundOffs[p.id] === true && (() => {
+              const ro = roundToRupee(billShown);
+              return (
+                <div className="flex items-center justify-between text-xs text-gray-700">
+                  <span>Grand Total {"\u20b9"}{billShown.toFixed(2)} {"\u2192"} {"\u20b9"}{ro.rounded.toFixed(2)}</span>
+                  <span className={"font-medium " + (ro.adjustment < 0 ? "text-red-600" : "text-emerald-700")}>{ro.adjustment < 0 ? "-" : "+"}{"\u20b9"}{Math.abs(ro.adjustment).toFixed(2)}</span>
+                </div>
+              );
+            })()}
+          </div>
+        )}
         {!isGiven && (
           confirming ? (
             <div className="flex gap-2">

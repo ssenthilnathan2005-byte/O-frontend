@@ -1,6 +1,6 @@
 export type InvoiceData = {
   supplyType?: "intra" | "inter"; buyerGstin?: string; buyerStateCode?: string | null; buyerGstinInvalid?: boolean;
-  subtotal?: number | null; discountPct?: number; discountAmount?: number; cgstPct?: number; sgstPct?: number; cgstAmount?: number; sgstAmount?: number; invoiceNo?: string; gstType?: string; taxInvoiceNo?: string | null; seller?: { name: string; address: string; gstin: string; drugLicence: string }; billNo?: number | null; hospitalName: string; patientId: string; patientName: string; doctorName: string; issuedAt: string | null;
+  subtotal?: number | null; roundOff?: number; discountPct?: number; discountAmount?: number; cgstPct?: number; sgstPct?: number; cgstAmount?: number; sgstAmount?: number; invoiceNo?: string; gstType?: string; taxInvoiceNo?: string | null; seller?: { name: string; address: string; gstin: string; drugLicence: string }; billNo?: number | null; hospitalName: string; patientId: string; patientName: string; doctorName: string; issuedAt: string | null;
   paymentMode: string | null; lines: { name: string; tablets: number; unitPrice: number; amount: number; note?: string; manual?: boolean; hsn?: string | null; gstPercent?: number | null; adjustment?: boolean }[]; total: number | null; status: string;
 };
 const ESC: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -38,11 +38,18 @@ export function invoiceSummary(inv: Partial<InvoiceData>): { label: string; amou
   const out: { label: string; amount: string }[] = [];
   const disc = Number(inv.discountPct) || 0;
   const cg = Number(inv.cgstPct) || 0, sg = Number(inv.sgstPct) || 0;
-  if (!(disc > 0 || cg > 0 || sg > 0)) return out;
-  out.push({ label: "Subtotal", amount: inr(inv.subtotal) });
-  if (disc > 0) out.push({ label: "Discount (" + disc + "%)", amount: "-" + inr(inv.discountAmount) });
-  if (cg > 0) out.push({ label: "CGST (" + cg + "%)", amount: inr(inv.cgstAmount) });
-  if (sg > 0) out.push({ label: "SGST (" + sg + "%)", amount: inr(inv.sgstAmount) });
+  if (disc > 0 || cg > 0 || sg > 0) {
+    out.push({ label: "Subtotal", amount: inr(inv.subtotal) });
+    if (disc > 0) out.push({ label: "Discount (" + disc + "%)", amount: "-" + inr(inv.discountAmount) });
+    if (cg > 0) out.push({ label: "CGST (" + cg + "%)", amount: inr(inv.cgstAmount) });
+    if (sg > 0) out.push({ label: "SGST (" + sg + "%)", amount: inr(inv.sgstAmount) });
+  }
+  // Round Off (optional): its own line when the bill was rounded to the nearest rupee.
+  const ro = r2(Number(inv.roundOff) || 0);
+  if (Math.abs(ro) >= 0.005) {
+    if (out.length === 0) out.push({ label: "Amount before round off", amount: inr(r2((Number(inv.total) || 0) - ro)) });
+    out.push({ label: "Round Off", amount: (ro > 0 ? "+" : "-") + inr(Math.abs(ro)) });
+  }
   return out;
 }
 
@@ -65,7 +72,7 @@ function taxView(inv: InvoiceData) {
   if ((Number(inv.cgstPct) || 0) + (Number(inv.sgstPct) || 0) > 0) return null;
   const sum = inv.lines.reduce((s, l) => s + (Number(l.amount) || 0), 0);
   const total = Number(inv.total) || 0;
-  const k = sum > 0 ? total / sum : 1;
+  const k = sum > 0 ? (total - (Number(inv.roundOff) || 0)) / sum : 1;
   // Same state: CGST + SGST (half each). Different state (valid buyer GSTIN): IGST at the full rate. The GST total is the same either way.
   const inter = inv.supplyType === "inter";
   const lines = inv.lines.map(l => {
@@ -116,7 +123,7 @@ table.ik td{border:1px solid #ccc;padding:3px 5px;text-align:center}table.ik .l{
 <div class="sum"><span>Taxable value</span><span>${inr(tv.taxable)}</span></div>
 ${tv.inter ? `<div class="sum"><span>IGST</span><span>${inr(tv.ig)}</span></div>` : `<div class="sum"><span>CGST</span><span>${inr(tv.cg)}</span></div>
 <div class="sum"><span>SGST</span><span>${inr(tv.sg)}</span></div>`}
-${Math.abs(tv.roundOff) >= 0.005 ? `<div class="sum"><span>Round off / discount adjustment</span><span>${inr(tv.roundOff)}</span></div>` : ""}
+${Math.abs(tv.roundOff) >= 0.005 ? `<div class="sum"><span>${Number(inv.roundOff) ? "Round Off" : "Round off / discount adjustment"}</span><span>${inr(tv.roundOff)}</span></div>` : ""}
 <div class="total"><span>Amount payable (${esc(inv.paymentMode || "cash")})</span><span>${inr(tv.total)}</span></div>
 <table><thead><tr><th>HSN</th><th class="r">GST %</th><th class="r">Taxable</th>${tv.inter ? '<th class="r">IGST</th>' : '<th class="r">CGST</th><th class="r">SGST</th>'}<th class="r">Total</th></tr></thead><tbody>${hsnRows}</tbody></table>
 <p class="muted" style="margin-top:8px">Amounts are inclusive of GST. Taxable value = amount paid less GST. Only the quantity purchased is billed.</p>
