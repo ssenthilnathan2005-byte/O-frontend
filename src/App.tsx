@@ -570,6 +570,7 @@ function AppRoutes() {
   const hideTopNav =
     route.path === "/mobile-preview" ||
     isAdmin ||
+    user?.role === "doctor" ||
     route.path === "/about" ||
     (!user && (route.path === "/login" || route.path === "/terms" || route.path === "/privacy" || route.path === "/delete-account" || route.path === "/hospital-admin/login" || route.path === "/pharmacy/login" || route.path === "/nurse/login" || route.path === "/front-office/login" || route.path === "/pharmacy-owner/login" || route.path === "/pharmacy-owner/register" || route.path === "/lab-admin/login")) ||
     (!!user && route.path === "/terms");

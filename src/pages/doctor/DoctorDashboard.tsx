@@ -58,6 +58,7 @@ import { CalendarOff } from "lucide-react";
 import PrescriptionDialog from "@/components/PrescriptionDialog";
 import NurseTab from "@/components/NurseTab";
 import { Mic as NurseMic, UsersRound as StaffIcon } from "lucide-react";
+import { LogOut as LogoutIcon } from "lucide-react";
 import StaffManagementPanel, { fetchStaffAccess } from "./StaffManagementPanel";
 import BreakManagementCard, { resumeBreakNow } from "./BreakManagementCard";
 import SessionLeaveCard from "./SessionLeaveCard";
@@ -294,6 +295,7 @@ export default function DoctorDashboard() {
     refreshFromStorage,
   } = useStore();
 
+  const { logout: doctorLogout } = useStore();
   const doctorUser = user as { doctorId: string; code: string };
   const doctor = doctors.find((d) => d.id === doctorUser.doctorId)!;
   const [hasPharmacyRaw, setHasPharmacy] = useState(false);
@@ -1327,6 +1329,23 @@ export default function DoctorDashboard() {
             </button>
           ))}
         </nav>
+        <div className="shrink-0 border-t border-white/10 px-1.5 md:px-3 py-3 space-y-2">
+          <div className="hidden md:flex items-center gap-2 px-3 min-w-0">
+            <User className="w-4 h-4 text-white/50 shrink-0" />
+            <span className="text-sm text-white/80 truncate">{doctor?.name}</span>
+          </div>
+          <button
+            type="button"
+            data-ocid="nav.logout_button"
+            title="Logout"
+            aria-label="Logout"
+            onClick={doctorLogout}
+            className="w-full flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-3 px-1 md:px-3 py-2 md:py-2.5 rounded-lg text-[10px] md:text-sm font-medium text-white/70 hover:bg-red-500/20 hover:text-red-300 transition-colors"
+          >
+            <LogoutIcon className="w-4 h-4 shrink-0" />
+            <span>Logout</span>
+          </button>
+        </div>
       </aside>
 
       <div className="flex-1 min-w-0">
