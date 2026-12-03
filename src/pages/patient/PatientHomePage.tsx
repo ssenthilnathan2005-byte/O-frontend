@@ -489,7 +489,7 @@ useEffect(() => {
               <button type="button" onClick={() => navigate({ path: "/pharmacy-owner/login" })} className="hover:text-teal-600">Pharmacy Owner Login</button>
               <button type="button" onClick={() => navigate({ path: "/lab-admin/login" })} className="hover:text-teal-600">Lab Staff Login</button>
             </div>
-            <p className="mt-4 text-[11px] text-gray-400">Doctor Booked 2026. All rights reserved.</p>
+            <p className="mt-4 text-[11px] text-gray-400">Copyright &copy; 2026, DoctorBooked. All rights reserved.</p>
           </div>
         </div>
       </div>

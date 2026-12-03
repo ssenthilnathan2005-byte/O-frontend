@@ -459,7 +459,7 @@ function LandingPage() {
                 <button onClick={() => navigate({ path: "/lab-admin/login" })} className="text-left hover:text-teal-600 transition-colors">Lab Staff Login</button>
               </div>
             </div>
-            <div className="flex lg:items-start lg:justify-end"><p className="text-xs text-gray-400">Doctor Booked 2026. All rights reserved.</p></div>
+            <div className="flex lg:items-start lg:justify-end"><p className="text-xs text-gray-400">Copyright &copy; 2026, DoctorBooked. All rights reserved.</p></div>
           </div>
         </footer>
       </div>
