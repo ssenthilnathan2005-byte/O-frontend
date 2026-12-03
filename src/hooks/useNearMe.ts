@@ -91,7 +91,8 @@ export function useNearMe(hospitals: Hospital[]) {
       if (!Capacitor.isNativePlatform()) return;
       const { App: CapApp } = await import("@capacitor/app");
       const handle = await CapApp.addListener("appStateChange", ({ isActive }) => {
-        if (isActive && stateRef.current.status === "denied") {
+        const s = stateRef.current.status;
+        if (isActive && (s === "denied" || s === "gps-off")) {
           locate();
         }
       });
