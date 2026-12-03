@@ -54,6 +54,7 @@ import {
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useTabRoute } from "../../router/RouterContext";
 import { Download } from "lucide-react";
+import { CalendarOff } from "lucide-react";
 import PrescriptionDialog from "@/components/PrescriptionDialog";
 import NurseTab from "@/components/NurseTab";
 import { Mic as NurseMic, UsersRound as StaffIcon } from "lucide-react";
@@ -324,7 +325,7 @@ export default function DoctorDashboard() {
   // The open page lives in the URL: /doctor/dashboard, /doctor/profile, /doctor/live-tokens ...
   // A URL for a page this doctor may not open is replaced with the dashboard.
   const allowedTabs = [
-    "regulator", "livetokens", "profile", "followups", "presets", "nurse", "intakevitals",
+    "regulator", "livetokens", "profile", "followups", "presets", "nurse", "intakevitals", "leaves",
     ...(staffEnabled ? ["staff"] : []),
     ...extraNav.map((n) => n.key),
   ];
@@ -1287,6 +1288,7 @@ export default function DoctorDashboard() {
     { key: "livetokens", label: "Live", icon: Clock },
     { key: "profile", label: "Profile", icon: User },
     { key: "followups", label: "Follow-ups", icon: Bell },
+    { key: "leaves", label: "Session Leave", icon: CalendarOff },
     { key: "presets", label: "Presets", icon: ClipboardList },
     { key: "nurse", label: "Nurse", icon: NurseMic },
     { key: "intakevitals", label: "Intake Vitals", icon: Activity },
@@ -1407,15 +1409,12 @@ export default function DoctorDashboard() {
             </Card>
 
             {/* ── Break Management ── */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-              <BreakManagementCard
+            <BreakManagementCard
                 doctorId={doctor?.id}
                 onChanged={() => { void refreshFromStorage(); }}
                 onAvailabilityChange={setBreakState}
                 refreshSignal={breakRefresh}
               />
-              <SessionLeaveCard doctor={doctor} onChanged={() => { void refreshFromStorage(); }} />
-            </div>
 
             {/* Session selectors */}
             <Card className="border border-gray-100 shadow-sm">
@@ -2000,7 +1999,12 @@ export default function DoctorDashboard() {
         </TabsContent>
 
       {extraNav.map(n => (<TabsContent key={n.key} value={n.key}><ExtraPanel moduleKey={n.key.slice(2)} /></TabsContent>))}
-        <TabsContent value="followups"><FollowUpsPanel /></TabsContent>
+        <TabsContent value="leaves">
+            <div className="max-w-3xl">
+              <SessionLeaveCard doctor={doctor} onChanged={() => { void refreshFromStorage(); }} />
+            </div>
+          </TabsContent>
+          <TabsContent value="followups"><FollowUpsPanel /></TabsContent>
         {staffEnabled && <TabsContent value="staff"><StaffManagementPanel /></TabsContent>}
         <TabsContent value="presets">
         <PrescriptionPresetsManager doctor={doctor} />

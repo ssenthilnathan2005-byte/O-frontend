@@ -51,7 +51,7 @@ export const TAB_CONFIG: Record<TabBase, { default: string; slugs: Record<string
     default: "regulator",
     slugs: {
       regulator: "dashboard", livetokens: "live-tokens", profile: "profile",
-      followups: "follow-ups", presets: "presets", nurse: "nurse", staff: "staff",
+      followups: "follow-ups", leaves: "session-leave", presets: "presets", nurse: "nurse", staff: "staff",
     },
   },
   "/pharmacy": {
