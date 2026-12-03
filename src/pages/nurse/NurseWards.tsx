@@ -204,6 +204,7 @@ export default function NurseWards() {
   const [vitalsForm, setVitalsForm] = useState({ ...EMPTY_VITALS });
   const [noteForm, setNoteForm] = useState({ ...EMPTY_NOTE });
   const [vitalsSaving, setVitalsSaving] = useState(false);
+  const [editingVitalsId, setEditingVitalsId] = useState<string | null>(null);
   const [noteSaving, setNoteSaving] = useState(false);
 
   // ---- Manage wards & beds: edit ward, add / edit / remove bed ----
@@ -544,11 +545,13 @@ export default function NurseWards() {
   async function handleAddVitalsInline() {
     if (!detailsTarget) return;
     const { wardId, bed } = detailsTarget;
+    const anyVital = [vitalsForm.temperature, vitalsForm.pulse, vitalsForm.bpSystolic, vitalsForm.bpDiastolic, vitalsForm.spo2, vitalsForm.respRate, vitalsForm.weight, vitalsForm.bloodGlucose].some(x => String(x ?? "").trim() !== "");
+    if (!anyVital) { alert("Please enter at least one vital value before saving."); return; }
     const vErr = validateVitals(vitalsForm);
     if (vErr) { alert(vErr); return; }
     setVitalsSaving(true);
     try {
-      await api("/nursing/vitals", "POST", {
+      await api(editingVitalsId ? "/nursing/vitals/" + editingVitalsId : "/nursing/vitals", editingVitalsId ? "PUT" : "POST", {
         patientName: bed.occupant_name || bed.patient_name,
         patientId: bed.inward_id, bedId: bed.id, wardId,
         temperature: vitalsForm.temperature ? Number(vitalsForm.temperature) : null,
@@ -562,11 +565,24 @@ export default function NurseWards() {
         recordedBy: vitalsForm.recordedBy || null,
         ocrScan: (vitalsForm as any).ocr || null,
       });
-      setVitalsForm({ ...EMPTY_VITALS }); setShowVitalsAdd(false);
+      setVitalsForm({ ...EMPTY_VITALS }); setShowVitalsAdd(false); setEditingVitalsId(null);
       await loadHistory(bed);
     } catch (e: any) { alert(e?.message || "Could not save vitals."); } finally { setVitalsSaving(false); }
   }
 
+  function startEditVitals(v: any) {
+    const s = (x: any) => (x === null || x === undefined ? "" : String(x));
+    setVitalsForm({
+      ...EMPTY_VITALS,
+      temperature: s(v.temperature), pulse: s(v.pulse),
+      bpSystolic: s(v.bp_systolic), bpDiastolic: s(v.bp_diastolic),
+      spo2: s(v.spo2), respRate: s(v.resp_rate),
+      weight: s(v.weight), bloodGlucose: s(v.blood_glucose),
+      recordedBy: s(v.recorded_by),
+    });
+    setEditingVitalsId(v.id);
+    setShowVitalsAdd(true);
+  }
   async function handleAddNoteInline() {
     if (!detailsTarget || !noteForm.note.trim()) return;
     const { wardId, bed } = detailsTarget;
@@ -588,7 +604,7 @@ export default function NurseWards() {
       setOccupyTarget({ wardId, bed });
     } else if (bed.status === "occupied") {
       setDetailsTarget({ wardId, bed });
-      setShowVitalsAdd(false); setShowNoteAdd(false);
+      setEditingVitalsId(null); setShowVitalsAdd(false); setShowNoteAdd(false);
       setVitalsForm({ ...EMPTY_VITALS }); setNoteForm({ ...EMPTY_NOTE });
       loadHistory(bed);
     } else {
@@ -985,12 +1001,13 @@ export default function NurseWards() {
               <div className="flex flex-wrap items-center justify-between gap-y-2">
                 <h3 className="text-sm font-semibold text-gray-700">Vitals</h3>
                 <div className="order-last basis-full space-y-2"><VitalsScanAll captureAudit onApply={v => { setShowVitalsAdd(true); setVitalsForm(f => ({ ...f, ...v })); }} /><VitalsScanner onApply={v => { setShowVitalsAdd(true); setVitalsForm(f => ({ ...f, ...v })); }} /></div>
-                <button onClick={() => setShowVitalsAdd(s => !s)} className="text-xs text-teal-600 font-medium hover:underline">
+                <button onClick={() => { if (showVitalsAdd) { setEditingVitalsId(null); setVitalsForm({ ...EMPTY_VITALS }); } setShowVitalsAdd(s => !s); }} className="text-xs text-teal-600 font-medium hover:underline">
                   {showVitalsAdd ? "Cancel" : "+ Add"}
                 </button>
               </div>
               {showVitalsAdd && (
                 <div className="bg-gray-50 rounded-lg p-3 space-y-2">
+                  {editingVitalsId && <p className="text-[11px] font-semibold text-amber-700">Editing a saved record</p>}
                   <div className="grid grid-cols-2 gap-2">
                     <div className="min-w-0">
                       <label className="block text-[11px] font-semibold text-gray-500 mb-0.5">Temperature (&deg;F)</label>
@@ -1041,13 +1058,21 @@ export default function NurseWards() {
                   </div>
                   <div className="min-w-0">
                     <label className="block text-[11px] font-semibold text-gray-500 mb-0.5">Recorded By (Nurse Name)</label>
-                    <Input value={vitalsForm.recordedBy}
+                    <Input disabled={!!editingVitalsId} value={vitalsForm.recordedBy}
                       onChange={e => setVitalsForm(f => ({ ...f, recordedBy: e.target.value }))} />
                   </div>
-                  <button onClick={handleAddVitalsInline} disabled={vitalsSaving}
-                    className="w-full px-3 py-1.5 rounded-md text-xs bg-teal-600 hover:bg-teal-700 text-white font-medium disabled:opacity-50">
-                    {vitalsSaving ? "Saving..." : "Save Vitals"}
-                  </button>
+                  <div className="flex gap-2">
+                    <button onClick={handleAddVitalsInline} disabled={vitalsSaving}
+                      className="flex-1 px-3 py-1.5 rounded-md text-xs bg-teal-600 hover:bg-teal-700 text-white font-medium disabled:opacity-50">
+                      {vitalsSaving ? "Saving..." : (editingVitalsId ? "Save Changes" : "Save Vitals")}
+                    </button>
+                    {editingVitalsId && (
+                      <button onClick={() => { setEditingVitalsId(null); setVitalsForm({ ...EMPTY_VITALS }); setShowVitalsAdd(false); }} disabled={vitalsSaving}
+                        className="px-4 py-1.5 rounded-md text-xs border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-50">
+                        Cancel
+                      </button>
+                    )}
+                  </div>
                 </div>
               )}
               {historyLoading ? (
@@ -1055,7 +1080,7 @@ export default function NurseWards() {
               ) : vitals.length === 0 ? (
                 <p className="text-xs text-gray-400">No vitals recorded yet.</p>
               ) : (
-                <div className="space-y-1.5 max-h-32 overflow-y-auto">
+                <div className="space-y-1.5 max-h-52 overflow-y-auto">
                   {vitals.slice(0, 5).map(v => (
                     <div key={v.id} className="text-xs bg-gray-50 rounded px-2 py-1.5">
                       <div className="flex flex-wrap gap-x-3 text-gray-600">
@@ -1070,6 +1095,8 @@ export default function NurseWards() {
                       <p className="text-[10px] text-gray-400 mt-0.5">
                         {new Date(v.recorded_at).toLocaleString()}{v.recorded_by ? ` · ${v.recorded_by}` : ""}
                       </p>
+                      {(v as any).edited_at && <p className="text-[10px] text-amber-600">Edited {new Date((v as any).edited_at).toLocaleString()}{(v as any).edited_by ? " by " + (v as any).edited_by : ""}</p>}
+                      <button onClick={() => startEditVitals(v)} className="mt-1 text-[11px] text-teal-600 font-medium hover:underline">Edit</button>
                     </div>
                   ))}
                 </div>
