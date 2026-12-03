@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Eye, EyeOff, KeyRound, Loader2, Plus, UsersRound, X } from "lucide-react";
+import { Eye, EyeOff, KeyRound, Loader2, Pencil, Plus, UsersRound, X } from "lucide-react";
 import { getToken } from "../../api";
 
 const BASE = (import.meta.env.VITE_API_URL as string) || "http://localhost:4000/api";
@@ -83,6 +83,8 @@ export default function StaffManagementPanel() {
   const [revealed, setRevealed] = useState<Record<string, string>>({});
   const [changing, setChanging] = useState<Account | null>(null);
   const [newPassword, setNewPassword] = useState("");
+  const [editingId, setEditingId] = useState<Account | null>(null);
+  const [newLoginId, setNewLoginId] = useState("");
 
   const roleLabel = ROLES.find(r => r.key === role)!.label;
   const list = accounts.filter(a => a.type === role);
@@ -126,6 +128,20 @@ export default function StaffManagementPanel() {
       setRevealed(r => ({ ...r, [a.id]: d.password }));
       setTimeout(() => setRevealed(r => { const n = { ...r }; delete n[a.id]; return n; }), 15000);   // hides itself after 15 seconds
     } catch (e: any) { toast.error(e.message || "Could not show the password"); load(true); }
+  }
+
+  async function saveLoginId() {
+    if (!editingId) return;
+    const v = newLoginId.trim();
+    if (!/^[A-Za-z0-9._-]{3,30}$/.test(v)) { toast.error("Login ID must be 3-30 characters: letters, numbers, dot, dash or underscore"); return; }
+    setBusy(true);
+    try {
+      await call("/" + editingId.type + "/" + encodeURIComponent(editingId.id) + "/login-id", "POST", { loginId: v });
+      toast.success("Login ID changed to " + v, { duration: 8000 });
+      setEditingId(null); setNewLoginId("");
+      load(true);
+    } catch (e: any) { toast.error(e.message || "Could not change the Login ID"); }
+    finally { setBusy(false); }
   }
 
   async function saveNewPassword() {
@@ -210,6 +226,10 @@ export default function StaffManagementPanel() {
                     {revealed[a.id] !== undefined ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                     {revealed[a.id] !== undefined ? "Hide" : "Show"}
                   </button>
+                  <button type="button" onClick={() => { setEditingId(a); setNewLoginId(a.loginId); }}
+                    className="flex items-center gap-1 rounded-lg border border-gray-200 px-3 py-1.5 text-xs hover:bg-gray-50">
+                    <Pencil className="h-3.5 w-3.5" />Change Login ID
+                  </button>
                   <button type="button" onClick={() => { setChanging(a); setNewPassword(""); }}
                     className="flex items-center gap-1 rounded-lg bg-teal-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-600">
                     <KeyRound className="h-3.5 w-3.5" />Change Password
@@ -219,6 +239,20 @@ export default function StaffManagementPanel() {
             ))}
           </ul>
         </div>
+      )}
+
+      {editingId && (
+        <Modal title={"Change Login ID - " + editingId.name} onClose={() => setEditingId(null)}>
+          <div className="space-y-3">
+            <p className="text-sm text-gray-600">Current Login ID: <span className="font-mono font-medium">{editingId.loginId}</span>. Use 3-30 letters, numbers, dot, dash or underscore. The staff member must use the new ID to log in.</p>
+            <input value={newLoginId} onChange={e => setNewLoginId(e.target.value.replace(/\s/g, ""))} placeholder="New Login ID" autoFocus autoComplete="off"
+              className="w-full rounded-lg border border-gray-200 px-3 py-2.5 font-mono text-sm outline-none focus:border-teal-400" />
+            <div className="flex gap-2">
+              <button type="button" onClick={() => setEditingId(null)} className="flex-1 rounded-lg border border-gray-200 py-2 text-sm">Cancel</button>
+              <button type="button" disabled={busy} onClick={saveLoginId} className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-teal-500 py-2 text-sm font-medium text-white hover:bg-teal-600 disabled:opacity-60">{busy && <Loader2 className="h-4 w-4 animate-spin" />}Save</button>
+            </div>
+          </div>
+        </Modal>
       )}
 
       {changing && (
