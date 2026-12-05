@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/capacitor";
 import React from "react";
 
 interface Props {
@@ -17,6 +18,7 @@ export default class ErrorBoundary extends React.Component<Props, State> {
   }
 
   componentDidCatch(error: unknown, info: unknown) {
+    Sentry.captureException(error);
     console.error("[ErrorBoundary] Caught:", error, info);
   }
 

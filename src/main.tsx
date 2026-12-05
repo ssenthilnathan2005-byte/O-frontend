@@ -1,3 +1,4 @@
+import "./sentry";
 const _si = window.setInterval.bind(window);
 (window as any).setInterval = (fn: any, ms?: number, ...a: any[]) =>
   _si(typeof fn === "function" ? (...x: any[]) => { if (!document.hidden) fn(...x); } : fn, ms, ...a);
