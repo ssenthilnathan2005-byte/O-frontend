@@ -46,13 +46,6 @@ export default function DeleteAccountCard() {
       ) : (
         <div className="space-y-2">
           <input
-            type="password"
-            value={password}
-            onChange={e => setPassword(e.target.value)}
-            placeholder="Your password (leave empty if you use Google)"
-            className="w-full border rounded-lg px-3 py-2 text-sm"
-          />
-          <input
             type="text"
             value={confirmText}
             onChange={e => setConfirmText(e.target.value)}
