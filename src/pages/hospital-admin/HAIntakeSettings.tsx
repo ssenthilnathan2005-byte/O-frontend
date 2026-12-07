@@ -71,7 +71,7 @@ export default function HAIntakeSettings({ hideType = false }: { hideType?: bool
     <Card>
       <CardHeader><CardTitle className="text-base">Front desk intake</CardTitle></CardHeader>
       <CardContent className="space-y-4">
-        {loading ? <p className="text-sm text-gray-400">Loading...</p> : (
+        {loading ? <p className="text-sm text-gray-500">Loading...</p> : (
           <>
             <div className={"space-y-1" + (hideType ? " hidden" : "")}>
               <label className="text-sm font-medium text-gray-700">Hospital type</label>
@@ -86,7 +86,7 @@ export default function HAIntakeSettings({ hideType = false }: { hideType?: bool
                 {allFields.map((f) => (
                   <label key={f.key} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
                     <input type="checkbox" checked={on.includes(f.key)} onChange={() => toggle(f.key)} />
-                    {f.label}{f.unit ? <span className="text-gray-400 text-xs">({f.unit})</span> : null}
+                    {f.label}{f.unit ? <span className="text-gray-500 text-xs">({f.unit})</span> : null}
                   </label>
                 ))}
               </div>

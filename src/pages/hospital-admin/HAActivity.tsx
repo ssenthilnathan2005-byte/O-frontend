@@ -224,7 +224,7 @@ export default function HAActivity() {
       </div>
 
       <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by person, role, patient or change"
           className="h-10 w-full rounded-lg border border-gray-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-teal-400" />
       </div>
@@ -232,7 +232,7 @@ export default function HAActivity() {
       {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
 
       {loading ? (
-        <div className="flex items-center justify-center py-16 text-gray-400"><Loader2 className="h-6 w-6 animate-spin" /></div>
+        <div className="flex items-center justify-center py-16 text-gray-500"><Loader2 className="h-6 w-6 animate-spin" /></div>
       ) : items.length === 0 ? (
         <div className="rounded-2xl border border-gray-100 bg-white py-16 text-center">
           <Activity className="mx-auto mb-3 h-10 w-10 text-gray-200" />
@@ -243,7 +243,7 @@ export default function HAActivity() {
         <div className="space-y-5">
           {groups.map((g) => (
             <section key={g.key} className="space-y-2">
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-400">{dayLabel(g.key)}</h2>
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">{dayLabel(g.key)}</h2>
               {g.items.map((it) => {
                 const meta = CATS.find((c) => c.key === it.category) || CATS[0];
                 const Icon = meta.icon;
@@ -255,7 +255,7 @@ export default function HAActivity() {
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span className="text-sm font-semibold text-gray-900">{it.actor_name || "Staff"}</span>
                         {role && <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-600">{role}</span>}
-                        <span className="ml-auto text-right text-xs text-gray-400" title={exactLabel(it.at)}>
+                        <span className="ml-auto text-right text-xs text-gray-500" title={exactLabel(it.at)}>
                           {exactLabel(it.at)}{agoLabel(it.at) ? <span className="ml-1 text-teal-600">({agoLabel(it.at)})</span> : null}
                         </span>
                       </div>
@@ -275,7 +275,7 @@ export default function HAActivity() {
                               ) : (
                                 <>
                                   <span className="rounded bg-red-50 px-1.5 py-0.5 text-red-700 line-through">{c.from}</span>
-                                  <ArrowRight className="h-3 w-3 text-gray-400" />
+                                  <ArrowRight className="h-3 w-3 text-gray-500" />
                                   <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-700">{c.to}</span>
                                 </>
                               )}

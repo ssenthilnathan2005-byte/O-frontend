@@ -235,7 +235,7 @@ function MobileLanding() {
         {/* Search bar over map */}
         <div className="absolute bottom-5 left-3 right-3 z-10 flex gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-2.5 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-2.5 w-4 h-4 text-gray-500" />
             <input value={search} onChange={e => setSearch(e.target.value)}
               placeholder="Search hospitals, doctors or areas"
               className="w-full pl-9 pr-3 py-2.5 rounded-xl border-2 border-teal-600 bg-white text-sm font-medium shadow-xl focus:outline-none focus:ring-2 focus:ring-teal-400" />
@@ -383,7 +383,7 @@ function LandingPage() {
               onClick={() => navigate({ path: "/patient/hospitals" })}
               className="w-full max-w-md flex items-center gap-2.5 bg-white border-2 border-teal-600 rounded-xl px-4 py-3 text-left shadow-md hover:shadow-lg transition-shadow"
             >
-              <Search className="w-4 h-4 text-gray-400 shrink-0" />
+              <Search className="w-4 h-4 text-gray-500 shrink-0" />
               <span className="text-sm text-gray-500">Search hospitals, doctors or specialty</span>
             </button>
           </div>
@@ -412,7 +412,7 @@ function LandingPage() {
                   {cityList.map(city => (
                     <button key={city} type="button" onClick={() => navigate({ path: "/patient/hospitals", city })}
                       className="flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-4 py-2 rounded-lg transition-colors">
-                      <MapPin className="w-3.5 h-3.5 text-gray-400" />{city}
+                      <MapPin className="w-3.5 h-3.5 text-gray-500" />{city}
                     </button>
                   ))}
                 </div>
@@ -441,7 +441,7 @@ function LandingPage() {
         </main>
         <footer className="border-t border-gray-200 mt-auto bg-white px-4 py-8 lg:py-10">
           <div className="max-w-7xl 2xl:max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-4 gap-8">
-            <div><div className="flex items-center gap-2 mb-2"><span className="font-bold text-gray-900">Doctor</span><span className="font-bold text-teal-500"> Booked</span></div><p className="text-gray-400 text-sm">Skip the waiting room. Track your token live.</p><button onClick={() => navigate({ path: "/about" })} className="mt-3 text-sm font-medium text-gray-600 hover:text-teal-600 transition-colors">About Us</button></div>
+            <div><div className="flex items-center gap-2 mb-2"><span className="font-bold text-gray-900">Doctor</span><span className="font-bold text-teal-500"> Booked</span></div><p className="text-gray-500 text-sm">Skip the waiting room. Track your token live.</p><button onClick={() => navigate({ path: "/about" })} className="mt-3 text-sm font-medium text-gray-600 hover:text-teal-600 transition-colors">About Us</button></div>
             <div className="hidden lg:block">
               <h5 className="text-xs font-semibold text-gray-900 uppercase mb-3">For Patients</h5>
               <div className="flex flex-col gap-2 text-sm text-gray-500">
@@ -459,7 +459,7 @@ function LandingPage() {
                 <button onClick={() => navigate({ path: "/lab-admin/login" })} className="text-left hover:text-teal-600 transition-colors">Lab Staff Login</button>
               </div>
             </div>
-            <div className="flex lg:items-start lg:justify-end"><p className="text-xs text-gray-400">Copyright &copy; 2026, DoctorBooked. All rights reserved.</p></div>
+            <div className="flex lg:items-start lg:justify-end"><p className="text-xs text-gray-500">Copyright &copy; 2026, DoctorBooked. All rights reserved.</p></div>
           </div>
         </footer>
       </div>

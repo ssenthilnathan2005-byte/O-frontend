@@ -177,10 +177,10 @@ export default function HAPermissions() {
 
               {logins.length > 0 && (
                 <div className="px-5 pt-3 flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] uppercase tracking-wider text-gray-400 mr-1">Logins</span>
+                  <span className="text-[11px] uppercase tracking-wider text-gray-500 mr-1">Logins</span>
                   {logins.map(l => (
                     <span key={l.code} className="text-xs bg-gray-50 border border-gray-200 rounded-md px-2 py-0.5 text-gray-600">
-                      {l.name} <span className="font-mono text-gray-400">{l.code}</span>
+                      {l.name} <span className="font-mono text-gray-500">{l.code}</span>
                     </span>
                   ))}
                 </div>
@@ -189,7 +189,7 @@ export default function HAPermissions() {
               <div className="px-5 py-4 space-y-4">
                 {groups.map(([group, mods]) => (
                   <div key={group}>
-                    <p className="text-[11px] uppercase tracking-wider text-gray-400 mb-1.5">{group}</p>
+                    <p className="text-[11px] uppercase tracking-wider text-gray-500 mb-1.5">{group}</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 grid-flow-dense items-start gap-2">
                       {mods.map(m => {
                         const mm = MODULE_META[m] || { label: m, hint: "" };

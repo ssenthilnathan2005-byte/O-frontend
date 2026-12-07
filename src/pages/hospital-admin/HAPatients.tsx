@@ -308,8 +308,8 @@ export default function HAPatients() {
                         <div key={i} className="flex items-center gap-1">
                           <Pill className="w-3 h-3 text-teal-500 shrink-0" />
                           <span className="text-xs font-medium text-gray-700">{item.name}</span>
-                          {item.dosage && <span className="text-xs text-gray-400">{item.dosage}</span>}
-                          {item.duration && <span className="text-xs text-gray-400">· {item.duration}</span>}
+                          {item.dosage && <span className="text-xs text-gray-500">{item.dosage}</span>}
+                          {item.duration && <span className="text-xs text-gray-500">· {item.duration}</span>}
                         </div>
                       ))}
                     </div>

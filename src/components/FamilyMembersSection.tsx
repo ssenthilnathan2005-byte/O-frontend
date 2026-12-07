@@ -44,7 +44,7 @@ export default function FamilyMembersSection() {
       ) : (
         <div className="space-y-2">
           {list.length === 0 && (
-            <p className="text-xs text-gray-400">Family members appear here when they register with your phone number and you approve the request.</p>
+            <p className="text-xs text-gray-500">Family members appear here when they register with your phone number and you approve the request.</p>
           )}
           {list.map(m => (
             <div key={m.id} className="flex items-center justify-between gap-2 border border-gray-100 rounded-xl p-3">
@@ -58,12 +58,12 @@ export default function FamilyMembersSection() {
               </div>
               {m.relation !== "Self" && (
                 <button type="button" aria-label="Remove" onClick={() => void remove(m)}
-                  className="shrink-0 p-2 text-gray-400 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
+                  className="shrink-0 p-2 text-gray-500 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
               )}
             </div>
           ))}
           {hasOthers && (
-            <p className="text-xs text-gray-400 pt-1">
+            <p className="text-xs text-gray-500 pt-1">
               Each person edits their own details from their own login. You can still book for them.
             </p>
           )}

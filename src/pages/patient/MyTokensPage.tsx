@@ -87,7 +87,7 @@ function PastFolder({
           </p>
         </div>
         <span className="text-sm font-semibold text-gray-600 bg-gray-100 rounded-full px-2.5 py-0.5">{count}</span>
-        <ChevronDown className={`w-5 h-5 text-gray-400 transition-transform ${open ? "rotate-180" : ""}`} />
+        <ChevronDown className={`w-5 h-5 text-gray-500 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && count > 0 && <div className="px-4 pb-4 pt-1 space-y-3 border-t border-gray-100">{children}</div>}
     </div>
@@ -115,7 +115,7 @@ function markExpired(b: LabBooking): LabBooking {
   return b;
 }
 function DayHeading({ label }: { label: string }) {
-  return <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-400 pt-2">{label}</h3>;
+  return <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 pt-2">{label}</h3>;
 }
 
 export default function MyTokensPage() {

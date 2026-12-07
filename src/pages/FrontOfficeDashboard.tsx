@@ -83,7 +83,7 @@ function PatientFinder({ f, found, setFound, setField, onPick, onNew }: any) {
         <div className="space-y-1.5"><Label className="block">Phone</Label>
           <Input style={{ height: 40 }} inputMode="numeric" value={f.phone} onChange={(e: any) => setField("phone", e.target.value.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "").replace(/^[^6-9]+/, "").slice(0, 10))} /></div>
       </div>
-      <p className="text-[11px] text-gray-400">Type a UHID or a phone number. Leave the UHID blank for a new patient, who gets a UHID after saving.</p>
+      <p className="text-[11px] text-gray-500">Type a UHID or a phone number. Leave the UHID blank for a new patient, who gets a UHID after saving.</p>
       {busy && <p className="text-xs text-gray-500">Searching...</p>}
       {!busy && searching && !found && matches.length === 0 && <p className="text-xs text-gray-500">No patient found. For a new patient, just fill the details below.</p>}
       {found && (
@@ -122,7 +122,7 @@ function PatientFinder({ f, found, setFound, setField, onPick, onNew }: any) {
               </button>
             );
           })}
-          {matches.length > 1 && !found && <p className="text-[11px] text-gray-400">A new person with this phone? Skip these and fill the details below.</p>}
+          {matches.length > 1 && !found && <p className="text-[11px] text-gray-500">A new person with this phone? Skip these and fill the details below.</p>}
         </div>
       )}
     </div>
@@ -243,9 +243,9 @@ function RegisterWalkIn() {
         </select>
       </div>
       {symData ? (
-        <div className="space-y-1.5 md:col-span-2"><Label className="block">Symptoms / Reason for visit <span className="text-xs text-gray-400">({symData.label})</span></Label>
+        <div className="space-y-1.5 md:col-span-2"><Label className="block">Symptoms / Reason for visit <span className="text-xs text-gray-500">({symData.label})</span></Label>
           <div className="rounded-md border border-gray-200 bg-white max-h-52 overflow-y-auto p-1">
-            <p className="text-xs text-gray-400 px-2 pt-1 pb-1">Select all that apply</p>
+            <p className="text-xs text-gray-500 px-2 pt-1 pb-1">Select all that apply</p>
             {symData.symptoms.map((sy) => (
               <label key={sy} className="flex items-center gap-2 px-2 py-1.5 text-sm rounded hover:bg-gray-50 cursor-pointer">
                 <input type="checkbox" checked={syms.includes(sy)} onChange={() => setSyms((p) => p.includes(sy) ? p.filter((x) => x !== sy) : [...p, sy])} />
@@ -453,7 +453,7 @@ function Outpatients({ canVitals = true }: { canVitals?: boolean }) {
           </div>
         );
       })()}
-      {Object.keys(groups).length === 0 && <p className="text-sm text-gray-400 py-8 text-center">No bookings for this date.</p>}
+      {Object.keys(groups).length === 0 && <p className="text-sm text-gray-500 py-8 text-center">No bookings for this date.</p>}
       {Object.entries(groups).filter(([, a]) => docTab === "all" || !shown.some(b => b.doctor_name === docTab) || a[0].doctor_name === docTab).sort(([, a], [, c]) => Number(sessionOver(a[0])) - Number(sessionOver(c[0]))).map(([k, list]) => (
         <div key={k} className="bg-white border border-gray-200 rounded-xl overflow-hidden">
           <div className={"px-4 py-2 bg-gray-50 text-sm font-semibold text-gray-700 flex items-center gap-2" + (sessionOver(list[0]) ? " cursor-pointer" : "")} onClick={() => { if (sessionOver(list[0])) setOpenEnded(p => ({ ...p, [k]: !p[k] })); }}>
@@ -750,8 +750,8 @@ function Admit({ canBill = true }: { canBill?: boolean }) {
           <Button size="sm" variant="outline" onClick={load}><RefreshCw className="w-4 h-4" /></Button>
         </div>
         {inward.length > 0 && <Input className="mb-3" placeholder="Search admitted patients (name, UHID, phone, ward, bed, doctor, area)" value={aq} onChange={e => setAq(e.target.value)} />}
-        {inward.length === 0 && <p className="text-sm text-gray-400 py-6 text-center">No admitted patients.</p>}
-        {inward.length > 0 && inwardShown.length === 0 && <p className="text-sm text-gray-400 py-6 text-center">No admitted patient matches "{aq}".</p>}
+        {inward.length === 0 && <p className="text-sm text-gray-500 py-6 text-center">No admitted patients.</p>}
+        {inward.length > 0 && inwardShown.length === 0 && <p className="text-sm text-gray-500 py-6 text-center">No admitted patient matches "{aq}".</p>}
         <div className="space-y-2">
           {inwardShown.map(p => (
             <div key={p.id} className="border border-gray-100 rounded-xl px-3.5 py-3 hover:border-teal-200 transition-colors cursor-pointer" onClick={() => setProfileQ({ inwardId: p.id, uhid: p.uhid || "", phone: p.phone || "", name: p.patient_name })}>
@@ -779,14 +779,14 @@ function Admit({ canBill = true }: { canBill?: boolean }) {
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
                 {p.uhid
                   ? <span className="inline-flex items-center gap-1 rounded-md bg-teal-50 border border-teal-100 px-2 py-0.5 text-[11px] font-semibold text-teal-800"><span className="text-[10px] font-medium uppercase tracking-wide text-teal-600">UHID</span><span className="font-mono tracking-wide">{p.uhid}</span></span>
-                  : <span className="inline-flex items-center rounded-md bg-gray-50 border border-gray-200 px-2 py-0.5 text-[11px] text-gray-400">UHID not assigned</span>}
-                <span className="inline-flex items-center gap-1 rounded-md bg-gray-50 border border-gray-100 px-2 py-0.5 text-[11px] text-gray-600"><BedDouble className="w-3 h-3 text-gray-400" />{p.ward} / {p.bed_number}</span>
+                  : <span className="inline-flex items-center rounded-md bg-gray-50 border border-gray-200 px-2 py-0.5 text-[11px] text-gray-500">UHID not assigned</span>}
+                <span className="inline-flex items-center gap-1 rounded-md bg-gray-50 border border-gray-100 px-2 py-0.5 text-[11px] text-gray-600"><BedDouble className="w-3 h-3 text-gray-500" />{p.ward} / {p.bed_number}</span>
               </div>
               {(p.admitting_doctor_name || p.area || p.diagnosis) && (
                 <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs">
-                  {p.admitting_doctor_name && (<><dt className="text-gray-400">Doctor</dt><dd className="text-gray-700 truncate">{p.admitting_doctor_name}</dd></>)}
-                  {p.area && (<><dt className="text-gray-400">Area</dt><dd className="text-gray-700 truncate">{p.area}</dd></>)}
-                  {p.diagnosis && (<><dt className="text-gray-400">Diagnosis</dt><dd className="text-gray-700">{p.diagnosis}</dd></>)}
+                  {p.admitting_doctor_name && (<><dt className="text-gray-500">Doctor</dt><dd className="text-gray-700 truncate">{p.admitting_doctor_name}</dd></>)}
+                  {p.area && (<><dt className="text-gray-500">Area</dt><dd className="text-gray-700 truncate">{p.area}</dd></>)}
+                  {p.diagnosis && (<><dt className="text-gray-500">Diagnosis</dt><dd className="text-gray-700">{p.diagnosis}</dd></>)}
                 </dl>
               )}
             </div>

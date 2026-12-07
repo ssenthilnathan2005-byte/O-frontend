@@ -38,7 +38,7 @@ export default function TermsPage() {
               />
               <div>
                 <h1 className="text-2xl font-bold text-gray-900">Terms & Conditions</h1>
-                <p className="text-xs text-gray-400 mt-0.5">Last updated: June 2026 · Doctor Booked · Care In Motion Private Limited</p>
+                <p className="text-xs text-gray-500 mt-0.5">Last updated: June 2026 · Doctor Booked · Care In Motion Private Limited</p>
               </div>
             </div>
             <div className="bg-teal-50 border border-teal-100 rounded-xl px-4 py-3 text-sm text-teal-800">
@@ -145,7 +145,7 @@ export default function TermsPage() {
 
           {/* Footer */}
           <div className="mt-10 pt-6 border-t border-gray-100 text-center">
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-gray-500">
               © 2026 Doctor Booked. All rights reserved. · Udyam Registered · Made in India 🇮🇳
             </p>
             <button

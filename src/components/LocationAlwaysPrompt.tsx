@@ -30,7 +30,7 @@ export default function LocationAlwaysPrompt({ enabled }: { enabled: boolean }) 
         <button
           type="button"
           onClick={dismiss}
-          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
+          className="absolute top-4 right-4 text-gray-500 hover:text-gray-600"
           aria-label="Dismiss"
         >
           <X className="w-5 h-5" />

@@ -47,18 +47,18 @@ export default function StockSearchSelect({ value, options, onChange, placeholde
       {value && !open && (
         <button type="button" aria-label="Clear stock item"
           onMouseDown={e => { e.preventDefault(); onChange(""); }}
-          className="absolute right-1.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-sm leading-none">
+          className="absolute right-1.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-600 text-sm leading-none">
           &times;
         </button>
       )}
       {open && (
         <div className="absolute z-20 mt-1 w-full max-h-56 overflow-auto bg-white border border-gray-200 rounded-md shadow-lg">
-          {matches.length === 0 && <p className="px-2 py-2 text-xs text-gray-400">No matching stock item</p>}
+          {matches.length === 0 && <p className="px-2 py-2 text-xs text-gray-500">No matching stock item</p>}
           {matches.map((o, n) => (
             <button key={o.id} type="button"
               onMouseDown={e => { e.preventDefault(); choose(o.id); }}
               onMouseEnter={() => setHi(n)}
-              className={"w-full text-left px-2 py-1.5 text-xs " + (n === hi ? "bg-teal-50" : "") + (o.outOfStock ? " text-gray-400" : " text-gray-800")}>
+              className={"w-full text-left px-2 py-1.5 text-xs " + (n === hi ? "bg-teal-50" : "") + (o.outOfStock ? " text-gray-500" : " text-gray-800")}>
               {o.label}{o.outOfStock ? " \u2013 out of stock" : ""}
             </button>
           ))}

@@ -13,12 +13,12 @@ import { useQueueNotifications } from "../../hooks/useQueueNotifications";
 import PatientBreakBanner from "../../components/PatientBreakBanner";
 
 const TOKEN_CLASSES: Record<TokenStatus, string> = {
-  white:    "bg-gray-100 border-2 border-gray-200 text-gray-400",
+  white:    "bg-gray-100 border-2 border-gray-200 text-gray-500",
   red:      "token-red",
   orange:   "token-orange",
   yellow:   "token-yellow",
   green:    "token-green",
-  unvisited:"bg-gray-100 border-2 border-gray-200 text-gray-400",
+  unvisited:"bg-gray-100 border-2 border-gray-200 text-gray-500",
 };
 
 const STATUS_LABELS: Record<TokenStatus, string> = {
@@ -278,7 +278,7 @@ export default function TokenTrackerPage({ sessionId, tokenNumber }: Props) {
           <span className="animate-pulse bg-green-500 text-white text-xs font-bold px-3 py-1 rounded-full">
             LIVE
           </span>
-          <span className="text-xs text-gray-400">Updates every 5 seconds</span>
+          <span className="text-xs text-gray-500">Updates every 5 seconds</span>
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
@@ -463,7 +463,7 @@ export default function TokenTrackerPage({ sessionId, tokenNumber }: Props) {
             return elements;
           })}
         </div>
-        <p className="text-xs text-gray-400 mt-3">
+        <p className="text-xs text-gray-500 mt-3">
           Blue ring indicates your token.
         </p>
       </div>

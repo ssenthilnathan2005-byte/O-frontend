@@ -75,7 +75,7 @@ function MedItems({ p, compact }: { p: Prescription; compact?: boolean }) {
               <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5">
                 {fields.map(([k, v]) => (
                   <span key={k} className={(compact ? "text-[11px]" : "text-xs") + " text-gray-500"}>
-                    <span className="text-gray-400">{k}:</span>{" "}
+                    <span className="text-gray-500">{k}:</span>{" "}
                     <span className="font-medium text-gray-700">{v}</span>
                   </span>
                 ))}
@@ -84,8 +84,8 @@ function MedItems({ p, compact }: { p: Prescription; compact?: boolean }) {
           </div>
         );
       })}
-      {p.diagnosis && <p className="text-xs text-gray-600"><span className="text-gray-400">Diagnosis:</span> <span className="font-medium text-gray-700">{p.diagnosis}</span></p>}
-      {p.notes && <p className="text-[11px] text-gray-400 italic">Note: {p.notes}</p>}
+      {p.diagnosis && <p className="text-xs text-gray-600"><span className="text-gray-500">Diagnosis:</span> <span className="font-medium text-gray-700">{p.diagnosis}</span></p>}
+      {p.notes && <p className="text-[11px] text-gray-500 italic">Note: {p.notes}</p>}
     </div>
   );
 }
@@ -169,7 +169,7 @@ export default function MyPrescriptionsPage() {
       <div className="bg-white border-b shadow-sm px-4 py-4 flex items-center gap-3">
         <button
           onClick={() => { if (showPast) setShowPast(false); else navigate({ path: "/patient/tokens" }); }}
-          className="text-gray-400 hover:text-gray-600"
+          className="text-gray-500 hover:text-gray-600"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
@@ -196,20 +196,20 @@ export default function MyPrescriptionsPage() {
 
       <div className="max-w-lg mx-auto px-4 py-5 space-y-3">
         {showPast && !loading && pastList.length > 0 && (
-          <p className="text-[11px] text-gray-400">Given prescriptions older than {PAST_DAYS} days</p>
+          <p className="text-[11px] text-gray-500">Given prescriptions older than {PAST_DAYS} days</p>
         )}
         {loading ? (
-          <p className="text-center text-gray-400 py-12">Loading...</p>
+          <p className="text-center text-gray-500 py-12">Loading...</p>
         ) : prescriptions.length === 0 ? (
           <div className="text-center py-16">
             <Pill className="w-10 h-10 text-gray-300 mx-auto mb-3" />
-            <p className="text-gray-400 text-sm">No prescriptions yet.</p>
+            <p className="text-gray-500 text-sm">No prescriptions yet.</p>
             <p className="text-gray-300 text-xs mt-1">Prescriptions from your doctor will appear here.</p>
           </div>
         ) : visible.length === 0 ? (
           <div className="text-center py-14">
             <Pill className="w-9 h-9 text-gray-300 mx-auto mb-3" />
-            <p className="text-gray-400 text-sm">{showPast ? "No past prescriptions." : "No recent prescriptions."}</p>
+            <p className="text-gray-500 text-sm">{showPast ? "No past prescriptions." : "No recent prescriptions."}</p>
             {!showPast && pastList.length > 0 && (
               <button onClick={() => setShowPast(true)} className="mt-2 text-xs text-teal-600 underline">
                 View {pastList.length} past prescription{pastList.length === 1 ? "" : "s"}
@@ -237,12 +237,12 @@ export default function MyPrescriptionsPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-gray-800 truncate">Dr. {p.doctor_name}{p.patient_type === "IP" && <span className="ml-2 align-middle text-[10px] bg-purple-50 text-purple-700 border border-purple-200 px-1.5 py-0.5 rounded-full font-medium">Inpatient</span>}</p>
-                    <p className="text-[11px] text-gray-400 truncate">
+                    <p className="text-[11px] text-gray-500 truncate">
                       {n} medicine{n === 1 ? "" : "s"}{p.hospital_name ? " \u00b7 " + p.hospital_name : ""}
                     </p>
                   </div>
                   <span className="text-[10px] bg-green-50 text-green-600 border border-green-100 px-2 py-0.5 rounded-full font-medium shrink-0">Given</span>
-                  <ChevronDown className={"w-4 h-4 text-gray-400 shrink-0 transition-transform " + (isOpen ? "rotate-180" : "")} />
+                  <ChevronDown className={"w-4 h-4 text-gray-500 shrink-0 transition-transform " + (isOpen ? "rotate-180" : "")} />
                 </button>
 
                 {isOpen && (
@@ -256,7 +256,7 @@ export default function MyPrescriptionsPage() {
                           <span key={status} className="flex items-center gap-1 text-[11px] text-gray-500">
                             <Icon className="w-3 h-3" />
                             {label}{" "}
-                            <span className="text-gray-400">
+                            <span className="text-gray-500">
                               {new Date(ts).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
                             </span>
                           </span>
@@ -282,7 +282,7 @@ export default function MyPrescriptionsPage() {
             <div key={p.id} className="bg-white rounded-2xl shadow-sm border overflow-hidden">
               <div className="px-4 py-3 border-b bg-gray-50">
                 <p className="font-semibold text-sm">Dr. {p.doctor_name}{p.patient_type === "IP" && <span className="ml-2 align-middle text-[10px] bg-purple-50 text-purple-700 border border-purple-200 px-1.5 py-0.5 rounded-full font-medium">Inpatient</span>}</p>
-                <p className="text-xs text-gray-400">{p.hospital_name} {"\u00b7"} {new Date(p.created_at).toLocaleDateString()}</p>
+                <p className="text-xs text-gray-500">{p.hospital_name} {"\u00b7"} {new Date(p.created_at).toLocaleDateString()}</p>
               </div>
 
               <div className="px-4 py-3">
@@ -290,7 +290,7 @@ export default function MyPrescriptionsPage() {
               </div>
 
               <div className="px-4 py-3 border-t">
-                <p className="text-xs text-gray-400 font-medium mb-3">Status</p>
+                <p className="text-xs text-gray-500 font-medium mb-3">Status</p>
                 <div className="space-y-2">
                   {TIMELINE.map(({ status, label, icon: Icon, color }) => {
                     const reached = isReached(p.status, status);
@@ -303,7 +303,7 @@ export default function MyPrescriptionsPage() {
                         <div className="flex-1">
                           <p className="text-xs font-medium text-gray-700">{label}</p>
                           {reached && ts && (
-                            <p className="text-[10px] text-gray-400">{new Date(ts).toLocaleTimeString()}</p>
+                            <p className="text-[10px] text-gray-500">{new Date(ts).toLocaleTimeString()}</p>
                           )}
                         </div>
                         {(p.status === "handed_over" ? "handed_over" : "pending") === status && (

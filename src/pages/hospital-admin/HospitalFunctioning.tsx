@@ -87,7 +87,7 @@ export default function HospitalFunctioning() {
       <Card>
         <CardHeader><CardTitle className="text-base">Hospital functioning</CardTitle></CardHeader>
         <CardContent className="space-y-4">
-          {loading ? <p className="text-sm text-gray-400">Loading...</p> : (
+          {loading ? <p className="text-sm text-gray-500">Loading...</p> : (
             <>
               <div className="space-y-1">
                 <label className="text-sm font-medium text-gray-700">Hospital type</label>

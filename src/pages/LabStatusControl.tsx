@@ -85,7 +85,7 @@ export default function LabStatusControl({
 
       {!next && !canCancel ? (
         <>
-          <p className="flex items-center gap-1 text-[11px] text-gray-400">
+          <p className="flex items-center gap-1 text-[11px] text-gray-500">
             <Lock className="w-3 h-3" /> {booking.status === "cancelled" ? "Cancelled" : "Completed"} · locked
           </p>
           {booking.report_url && (

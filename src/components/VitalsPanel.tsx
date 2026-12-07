@@ -64,7 +64,7 @@ export default function VitalsPanel({ vitals }: { vitals: Vitals }) {
   const hasBp = v.bpSystolic != null && v.bpDiastolic != null;
   const extras = extraVitals(v);
   const any = v.temperature != null || hasBp || v.pulse != null || v.spo2 != null || v.weight != null || extras.length > 0;
-  if (!any && !v.notes) return <p className="text-sm text-gray-400 italic">No vitals recorded</p>;
+  if (!any && !v.notes) return <p className="text-sm text-gray-500 italic">No vitals recorded</p>;
   return (
     <div className="space-y-2">
       {any && (
@@ -84,7 +84,7 @@ export default function VitalsPanel({ vitals }: { vitals: Vitals }) {
       )}
       {v.notes && (
         <p className="text-sm text-gray-700 bg-white border border-gray-200 rounded-lg px-3 py-2">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mr-2">Note</span>{v.notes}
+          <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 mr-2">Note</span>{v.notes}
         </p>
       )}
     </div>

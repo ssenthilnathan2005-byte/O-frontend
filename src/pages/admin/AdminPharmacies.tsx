@@ -164,8 +164,8 @@ export default function AdminPharmacies() {
             </div>
           </div>
           <h3 className="font-semibold text-gray-900 mb-3">Patient Enquiries</h3>
-          {loadingEnq ? <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-gray-400" /></div>
-          : enquiries.length === 0 ? <p className="text-gray-400 text-sm py-6 text-center">No enquiries yet for this pharmacy.</p>
+          {loadingEnq ? <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-gray-500" /></div>
+          : enquiries.length === 0 ? <p className="text-gray-500 text-sm py-6 text-center">No enquiries yet for this pharmacy.</p>
           : enquiries.map(e => (
             <div key={e.id} className="bg-white rounded-xl border border-gray-100 p-4 mb-2 flex justify-between items-start">
               <div>
@@ -173,7 +173,7 @@ export default function AdminPharmacies() {
                 <div className="text-sm text-teal-600 mt-0.5 flex items-center gap-1"><Phone className="w-3 h-3" />{e.phone}</div>
                 {e.message && <p className="text-sm text-gray-600 mt-1">{e.message}</p>}
               </div>
-              <span className="text-xs text-gray-400 shrink-0 ml-3">{new Date(e.created_at).toLocaleDateString()}</span>
+              <span className="text-xs text-gray-500 shrink-0 ml-3">{new Date(e.created_at).toLocaleDateString()}</span>
             </div>
           ))}
         </div>
@@ -182,7 +182,7 @@ export default function AdminPharmacies() {
       {/* Pharmacy list */}
       {view === "list" && (
         pharmacies.length === 0 ? (
-          <div className="text-center py-20 text-gray-400">
+          <div className="text-center py-20 text-gray-500">
             <Pill className="w-10 h-10 mx-auto mb-3 opacity-30" />
             <p className="font-medium">No pharmacies yet</p>
             <p className="text-sm mt-1">Click <span className="text-teal-600 font-medium">Add Pharmacy</span> to create the first one</p>

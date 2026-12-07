@@ -146,7 +146,7 @@ export default function HospitalIntegrationsDialog({
               </div>
               <div className="flex items-center gap-1 shrink-0">
                 <Button size="sm" variant="ghost" title={i.enabled ? "Disable" : "Enable"} onClick={() => toggle(i)}>
-                  <Power className={`w-4 h-4 ${i.enabled ? "text-teal-600" : "text-gray-400"}`} />
+                  <Power className={`w-4 h-4 ${i.enabled ? "text-teal-600" : "text-gray-500"}`} />
                 </Button>
                 <Button size="sm" variant="ghost" title="Rotate key" onClick={() => rotate(i)}>
                   <RefreshCw className="w-4 h-4" />

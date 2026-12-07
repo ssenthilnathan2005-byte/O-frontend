@@ -253,7 +253,7 @@ export default function PharmImportButton() {
                         return (
                           <tr key={i} className="border-t border-gray-100 align-top">
                             <td className="px-1 py-1 w-24">
-                              {c ? <span className={"px-2 py-0.5 rounded-full font-medium whitespace-nowrap " + STATUS_UI[c.status][1]}>{STATUS_UI[c.status][0]}</span> : <span className="text-gray-400">Checking...</span>}
+                              {c ? <span className={"px-2 py-0.5 rounded-full font-medium whitespace-nowrap " + STATUS_UI[c.status][1]}>{STATUS_UI[c.status][0]}</span> : <span className="text-gray-500">Checking...</span>}
                             </td>
                             <td className="px-1 py-1 min-w-[220px]">
                               <input value={r.name} onChange={e => upd(i, "name", e.target.value)} className={inp} />

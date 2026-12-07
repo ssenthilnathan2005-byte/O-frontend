@@ -145,7 +145,7 @@ export default function SessionLeaveCard({ doctor, onChanged }: Props) {
                 modifiersClassNames={{ leave: "ring-2 ring-red-300 rounded-md" }}
                 className="p-0 [--cell-size:2.5rem]"
               />
-              <p className="mt-4 text-xs text-gray-400 flex items-center gap-2">
+              <p className="mt-4 text-xs text-gray-500 flex items-center gap-2">
                 <span className="inline-block w-3.5 h-3.5 rounded ring-2 ring-red-300" />
                 Date already has a leave
               </p>
@@ -158,7 +158,7 @@ export default function SessionLeaveCard({ doctor, onChanged }: Props) {
                 Session on {dateStr ? niceDate(dateStr) : "-"}
               </p>
               {sessionsForDate.length === 0 ? (
-                <p className="text-sm text-gray-400 rounded-xl border border-dashed border-gray-200 px-4 py-6 text-center">
+                <p className="text-sm text-gray-500 rounded-xl border border-dashed border-gray-200 px-4 py-6 text-center">
                   You have no session left on this date.
                 </p>
               ) : (
@@ -192,7 +192,7 @@ export default function SessionLeaveCard({ doctor, onChanged }: Props) {
 
             <div>
               <label htmlFor="leave-reason" className="block text-sm font-medium text-gray-700 mb-3">
-                Reason <span className="text-gray-400 font-normal">(optional)</span>
+                Reason <span className="text-gray-500 font-normal">(optional)</span>
               </label>
               <Input
                 id="leave-reason"
@@ -218,12 +218,12 @@ export default function SessionLeaveCard({ doctor, onChanged }: Props) {
         {/* Upcoming leaves */}
         <div className="mt-8 border-t border-gray-100 pt-6">
           <div className="flex items-center justify-between mb-4">
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Upcoming leaves</p>
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Upcoming leaves</p>
           </div>
           {loading ? (
-            <p className="text-sm text-gray-400">Loading...</p>
+            <p className="text-sm text-gray-500">Loading...</p>
           ) : leaves.length === 0 ? (
-            <p className="text-sm text-gray-400 rounded-xl border border-dashed border-gray-200 px-4 py-6 text-center">
+            <p className="text-sm text-gray-500 rounded-xl border border-dashed border-gray-200 px-4 py-6 text-center">
               No leave marked.
             </p>
           ) : (

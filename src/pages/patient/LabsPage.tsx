@@ -34,7 +34,7 @@ export default function LabsPage() {
       </div>
 
       <div className="relative mb-5">
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
         <input
           type="text"
           placeholder="Search labs by name or area..."
@@ -45,12 +45,12 @@ export default function LabsPage() {
       </div>
 
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-16 text-gray-400">
+        <div className="flex flex-col items-center justify-center py-16 text-gray-500">
           <Loader2 className="w-8 h-8 animate-spin mb-3" />
           <p className="text-sm">Loading labs...</p>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 text-gray-400">
+        <div className="flex flex-col items-center justify-center py-16 text-gray-500">
           <FlaskConical className="w-10 h-10 mb-3 opacity-40" />
           <p className="text-sm">No labs found{search ? ` for "${search}"` : ""}.</p>
         </div>
@@ -79,7 +79,7 @@ export default function LabsPage() {
                     <span className="truncate">{lab.area}</span>
                   </div>
                   {lab.phone && (
-                    <div className="flex items-center gap-1 text-xs text-gray-400 mt-0.5">
+                    <div className="flex items-center gap-1 text-xs text-gray-500 mt-0.5">
                       <Phone className="w-3.5 h-3.5 shrink-0" />
                       {lab.phone}
                     </div>

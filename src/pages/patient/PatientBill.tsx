@@ -48,7 +48,7 @@ export default function PatientBill({ inwardId }: { inwardId: string }) {
           <div className={"flex justify-between font-bold " + (bill.balance > 0 ? "text-red-600" : "text-teal-700")}>
             <span>{bill.balance < 0 ? "Refund due" : "Remaining balance"}</span><span>{rupee(Math.abs(bill.balance))}</span>
           </div>
-          {bill.status === "admitted" && <p className="text-[11px] text-gray-400">Running bill. The final amount is fixed at discharge.</p>}
+          {bill.status === "admitted" && <p className="text-[11px] text-gray-500">Running bill. The final amount is fixed at discharge.</p>}
         </div>
       )}
     </div>

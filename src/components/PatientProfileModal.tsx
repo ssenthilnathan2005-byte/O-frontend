@@ -71,7 +71,7 @@ export default function PatientProfileModal({ query, onClose }: { query: Query; 
           <button type="button" onClick={onClose} aria-label="Close" className="p-1 text-gray-500 hover:text-gray-800"><X className="w-5 h-5" /></button>
         </div>
 
-        {!data && !error && <p className="py-16 text-center text-sm text-gray-400">Loading...</p>}
+        {!data && !error && <p className="py-16 text-center text-sm text-gray-500">Loading...</p>}
         {error && <p className="py-16 text-center text-sm text-red-600">{error}</p>}
 
         {data && (
@@ -87,7 +87,7 @@ export default function PatientProfileModal({ query, onClose }: { query: Query; 
               <section className="rounded-xl border p-3">
                 <h3 className="flex items-center gap-2 text-sm font-semibold text-blue-700 mb-3"><CalendarDays className="w-4 h-4" />Outpatient visits ({data.opd.length})</h3>
                 <div className="space-y-2 max-h-[45vh] overflow-y-auto pr-1">
-                  {data.opd.length === 0 && <p className="text-xs text-gray-400 py-4 text-center">No outpatient visits</p>}
+                  {data.opd.length === 0 && <p className="text-xs text-gray-500 py-4 text-center">No outpatient visits</p>}
                   {data.opd.map((v) => (
                     <div key={v.id} className="rounded-lg border border-gray-100 p-2.5 text-xs space-y-1">
                       <div className="flex items-center justify-between gap-2"><span className="font-semibold text-gray-800">{fmt(v.date)}</span><Pill s={v.status} /></div>
@@ -102,7 +102,7 @@ export default function PatientProfileModal({ query, onClose }: { query: Query; 
               <section className="rounded-xl border p-3">
                 <h3 className="flex items-center gap-2 text-sm font-semibold text-orange-700 mb-3"><BedDouble className="w-4 h-4" />Inpatient visits ({data.ipd.length})</h3>
                 <div className="space-y-2 max-h-[45vh] overflow-y-auto pr-1">
-                  {data.ipd.length === 0 && <p className="text-xs text-gray-400 py-4 text-center">No inpatient stays</p>}
+                  {data.ipd.length === 0 && <p className="text-xs text-gray-500 py-4 text-center">No inpatient stays</p>}
                   {data.ipd.map((v) => (
                     <div key={v.id} className="rounded-lg border border-gray-100 p-2.5 text-xs space-y-1">
                       <div className="flex items-center justify-between gap-2"><span className="font-semibold text-gray-800">{fmt(v.admitted_at)}{v.discharged_at ? " → " + fmt(v.discharged_at) : ""}</span><Pill s={v.status} /></div>
@@ -117,13 +117,13 @@ export default function PatientProfileModal({ query, onClose }: { query: Query; 
               <section className="rounded-xl border p-3">
                 <h3 className="flex items-center gap-2 text-sm font-semibold text-teal-700 mb-3"><Hospital className="w-4 h-4" />Doctors and hospital ({data.doctors.length})</h3>
                 <div className="space-y-2 max-h-[45vh] overflow-y-auto pr-1">
-                  {data.doctors.length === 0 && <p className="text-xs text-gray-400 py-4 text-center">No doctor records</p>}
+                  {data.doctors.length === 0 && <p className="text-xs text-gray-500 py-4 text-center">No doctor records</p>}
                   {data.doctors.map((d) => (
                     <div key={d.name} className="rounded-lg border border-gray-100 p-2.5 text-xs space-y-1">
                       <p className="flex items-center gap-1.5 font-semibold text-gray-800"><Stethoscope className="w-3.5 h-3.5 text-teal-600" />{d.name}</p>
                       {d.specialty && <p className="text-gray-500">{d.specialty}</p>}
                       <p className="text-gray-700">{d.opd} outpatient{d.ipd > 0 ? " · " + d.ipd + " inpatient" : ""}</p>
-                      <p className="text-gray-400">Last seen {fmt(d.last)}</p>
+                      <p className="text-gray-500">Last seen {fmt(d.last)}</p>
                     </div>
                   ))}
                 </div>

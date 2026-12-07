@@ -102,7 +102,7 @@ export default function HAInsuranceStaff() {
           className="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-50">
           <UserPlus className="w-4 h-4" /> {saving ? "Creating..." : "Create login"}
         </button>
-        <p className="text-xs text-gray-400">The password you set is final; the staff member signs in with it directly. You can see and change it later in Password Management. Each login also appears in HR / Staff and Attendance.</p>
+        <p className="text-xs text-gray-500">The password you set is final; the staff member signs in with it directly. You can see and change it later in Password Management. Each login also appears in HR / Staff and Attendance.</p>
       </div>
 
       <div className="bg-white border rounded-xl">
@@ -110,16 +110,16 @@ export default function HAInsuranceStaff() {
           <p className="font-medium text-sm">Insurance desk logins ({list.length})</p>
         </div>
         {loading ? (
-          <p className="px-4 py-6 text-sm text-gray-400">Loading...</p>
+          <p className="px-4 py-6 text-sm text-gray-500">Loading...</p>
         ) : list.length === 0 ? (
-          <p className="px-4 py-6 text-sm text-gray-400">No insurance desk logins yet.</p>
+          <p className="px-4 py-6 text-sm text-gray-500">No insurance desk logins yet.</p>
         ) : (
           <div className="divide-y">
             {list.map((s) => (
               <div key={s.id} className="flex items-center justify-between px-4 py-2.5 gap-2">
                 <div className="min-w-0">
                   <p className="text-sm font-medium truncate">{s.name}</p>
-                  <p className="text-xs text-gray-400">{s.phone || "no phone"}</p>
+                  <p className="text-xs text-gray-500">{s.phone || "no phone"}</p>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button onClick={() => copy(s.code)} className="flex items-center gap-1 font-mono text-xs bg-gray-100 px-2 py-1 rounded">

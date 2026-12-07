@@ -35,7 +35,7 @@ export default function LabDashboard() {
           </div>
           <div className="min-w-0">
             <h1 className="font-bold text-gray-900 text-sm">{labName}</h1>
-            <p className="text-xs text-gray-400">Lab Staff Dashboard</p>
+            <p className="text-xs text-gray-500">Lab Staff Dashboard</p>
           </div>
         </div>
         <Button variant="outline" size="sm" onClick={logout} className="gap-1.5">
@@ -105,11 +105,11 @@ function BookingsTab() {
       </div>
 
       {loading ? (
-        <div className="py-12 text-center text-gray-400">
+        <div className="py-12 text-center text-gray-500">
           <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2" /> Loading...
         </div>
       ) : bookings.length === 0 ? (
-        <div className="py-12 text-center text-gray-400 text-sm">No bookings yet.</div>
+        <div className="py-12 text-center text-gray-500 text-sm">No bookings yet.</div>
       ) : (
         <Table>
           <TableHeader>
@@ -129,7 +129,7 @@ function BookingsTab() {
                 <TableCell className="text-sm font-bold text-teal-700">{b.token_number != null ? `#${b.token_number}` : "—"}</TableCell>
                 <TableCell>
                   <p className="font-medium text-sm">{b.patient_name}</p>
-                  <p className="text-xs text-gray-400">{b.phone}</p>
+                  <p className="text-xs text-gray-500">{b.phone}</p>
                 </TableCell>
                 <TableCell className="text-sm">{b.test_name}</TableCell>
                 <TableCell className="text-sm text-gray-500">{b.slot_date} · {api.labSessionLabel(b.slot_time)}</TableCell>
@@ -251,11 +251,11 @@ function TestsTab() {
       </div>
 
       {loading ? (
-        <div className="py-12 text-center text-gray-400">
+        <div className="py-12 text-center text-gray-500">
           <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2" /> Loading...
         </div>
       ) : tests.length === 0 ? (
-        <div className="py-12 text-center text-gray-400 text-sm">No tests added yet. Click "Add Test" to get started.</div>
+        <div className="py-12 text-center text-gray-500 text-sm">No tests added yet. Click "Add Test" to get started.</div>
       ) : (
         <Table>
           <TableHeader>

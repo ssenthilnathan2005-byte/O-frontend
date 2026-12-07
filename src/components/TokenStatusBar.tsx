@@ -137,7 +137,7 @@ export default function TokenStatusBar() {
   } else if (isPastSession) {
     bg = "bg-gray-50 border-gray-200";
     textColor = "text-gray-600";
-    subColor = "text-gray-400";
+    subColor = "text-gray-500";
     dotColor = "bg-gray-400";
     mainText = `Token #${activeBooking.tokenNumber} · Session ended · Thank you!`;
     timerText = `Session ended ${formatCountdown(sessionEndsIn)}`;
@@ -146,7 +146,7 @@ export default function TokenStatusBar() {
   if (isVisited) {
     bg = "bg-gray-50 border-gray-200";
     textColor = "text-gray-600";
-    subColor = "text-gray-400";
+    subColor = "text-gray-500";
     dotColor = "bg-gray-400";
     mainText = `Token #${activeBooking.tokenNumber} · Visit complete · Thank you!`;
     timerText = "Visit complete";

@@ -144,7 +144,7 @@ export default function HospitalDoctorsPage({ id }: Props) {
         <div className="bg-white border border-gray-200 rounded-xl px-4 py-3 mb-4 flex items-center justify-between shadow-sm">
           <div>
             <p className="text-sm font-semibold text-gray-800">Browse doctors and availability</p>
-            <p className="text-xs text-gray-400 mt-0.5">Login will be required only when you are ready to pay.</p>
+            <p className="text-xs text-gray-500 mt-0.5">Login will be required only when you are ready to pay.</p>
           </div>
           <Button
             size="sm"
@@ -232,7 +232,7 @@ export default function HospitalDoctorsPage({ id }: Props) {
             </div>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-gray-800 truncate">Lab facility</p>
-              <p className="text-xs text-gray-400 mt-0.5 truncate">{lab.tests.length} tests available to book</p>
+              <p className="text-xs text-gray-500 mt-0.5 truncate">{lab.tests.length} tests available to book</p>
             </div>
           </div>
           <span className="text-xs font-semibold text-teal-600 shrink-0 flex items-center gap-0.5">
@@ -318,7 +318,7 @@ export default function HospitalDoctorsPage({ id }: Props) {
                           {photo ? (
                             <img src={photo} alt={doctor.name} className="w-14 h-14 object-cover" />
                           ) : (
-                            <User className="w-6 h-6 text-gray-400" />
+                            <User className="w-6 h-6 text-gray-500" />
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
@@ -386,7 +386,7 @@ export default function HospitalDoctorsPage({ id }: Props) {
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-bold text-gray-900">Book Appointment</h3>
-              <button type="button" onClick={() => setLoginGateDoctor(null)} className="text-gray-400 hover:text-gray-600 text-xl leading-none">×</button>
+              <button type="button" onClick={() => setLoginGateDoctor(null)} className="text-gray-500 hover:text-gray-600 text-xl leading-none">×</button>
             </div>
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800 mb-5">
               Login is required before payment. Your hospital and doctor selection will stay available, then you can finish the booking.

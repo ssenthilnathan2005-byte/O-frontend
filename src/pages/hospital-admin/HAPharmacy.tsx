@@ -146,7 +146,7 @@ export default function HAPharmacy() {
   const codeBadge = (s: StaffMember) => (
     <button type="button" onClick={() => copyCode(s.code)} title="Copy login code"
       className="inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-gray-50 px-2 py-1 font-mono text-xs text-gray-700 hover:bg-teal-50">
-      {s.code}<Copy className="h-3 w-3 text-gray-400" />
+      {s.code}<Copy className="h-3 w-3 text-gray-500" />
     </button>
   );
   const statusBadge = (s: StaffMember) => (
@@ -157,7 +157,7 @@ export default function HAPharmacy() {
   const actions = (s: StaffMember) => s.is_active ? (
     <div className="flex items-center justify-end gap-1">
       <button type="button" onClick={() => handleResetPassword(s.id)} title="Reset password"
-        className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-teal-600"><KeyRound className="h-4 w-4" /></button>
+        className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-teal-600"><KeyRound className="h-4 w-4" /></button>
       <button type="button" onClick={() => handleRemove(s.id)} title="Deactivate"
         className="rounded-lg p-2 text-red-400 hover:bg-red-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
     </div>
@@ -198,7 +198,7 @@ export default function HAPharmacy() {
           </div>
         ))}
       </div>
-      <p className="-mt-2 text-xs text-gray-400">Counts are prescriptions handed over by the pharmacy.</p>
+      <p className="-mt-2 text-xs text-gray-500">Counts are prescriptions handed over by the pharmacy.</p>
 
       {/* Add staff + list */}
       <div className="grid items-start gap-4 lg:grid-cols-3">
@@ -222,7 +222,7 @@ export default function HAPharmacy() {
             <Plus className="mr-2 h-4 w-4" />
             {saving ? "Adding..." : "Add Staff Member"}
           </Button>
-          <p className="mt-3 text-xs text-gray-400">
+          <p className="mt-3 text-xs text-gray-500">
             A unique login code will be generated. Share it with the staff member along with the password you set.
           </p>
         </div>
@@ -233,9 +233,9 @@ export default function HAPharmacy() {
           </div>
 
           {loading ? (
-            <p className="py-10 text-center text-sm text-gray-400">Loading...</p>
+            <p className="py-10 text-center text-sm text-gray-500">Loading...</p>
           ) : staff.length === 0 ? (
-            <p className="py-10 text-center text-sm text-gray-400">No pharmacy staff added yet.</p>
+            <p className="py-10 text-center text-sm text-gray-500">No pharmacy staff added yet.</p>
           ) : (
             <>
               {/* Table: tablets and up */}

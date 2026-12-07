@@ -50,7 +50,7 @@ function EnquiryCard({ e, onChange }: { e: Enquiry; onChange: () => void }) {
         </div>
         <div className="text-right">
           <span className={"rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize " + BADGE[e.status]}>{e.status}</span>
-          <div className="mt-1 text-xs text-gray-400">{new Date(e.createdAt).toLocaleString()}</div>
+          <div className="mt-1 text-xs text-gray-500">{new Date(e.createdAt).toLocaleString()}</div>
         </div>
       </div>
 

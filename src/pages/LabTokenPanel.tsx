@@ -128,7 +128,7 @@ export default function LabTokenPanel() {
 
   if (loading) {
     return (
-      <div className="py-12 text-center text-gray-400">
+      <div className="py-12 text-center text-gray-500">
         <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2" /> Loading...
       </div>
     );
@@ -148,7 +148,7 @@ export default function LabTokenPanel() {
       </div>
 
       {tests.length === 0 ? (
-        <div className="py-12 text-center text-gray-400 text-sm">Add tests in the Tests &amp; Pricing tab first.</div>
+        <div className="py-12 text-center text-gray-500 text-sm">Add tests in the Tests &amp; Pricing tab first.</div>
       ) : (
         <>
           <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Test</p>
@@ -179,9 +179,9 @@ export default function LabTokenPanel() {
           </div>
 
           {!labId ? (
-            <div className="py-12 text-center text-gray-400 text-sm">No bookings yet. Tokens appear here as patients book.</div>
+            <div className="py-12 text-center text-gray-500 text-sm">No bookings yet. Tokens appear here as patients book.</div>
           ) : !state || nums.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-gray-100 py-12 text-center text-gray-400 text-sm">
+            <div className="bg-white rounded-2xl border border-gray-100 py-12 text-center text-gray-500 text-sm">
               No bookings for this test in the {api.labSessionLabel(session).toLowerCase()} session on this date.
             </div>
           ) : (

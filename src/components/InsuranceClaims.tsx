@@ -183,7 +183,7 @@ export default function InsuranceClaims() {
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4" onClick={closeDocs}>
           <div className="w-full max-w-lg rounded-2xl bg-white p-5 space-y-3 my-8" onClick={(e) => e.stopPropagation()}>
             <div><p className="text-lg font-semibold text-gray-900">{docClaim.patient_name}</p><p className="text-xs text-gray-500">Documents ready: {docs.filter((d) => d.done).length}/{docs.length}</p></div>
-            {docs.length === 0 ? <p className="text-sm text-gray-400">No documents listed.</p> : (
+            {docs.length === 0 ? <p className="text-sm text-gray-500">No documents listed.</p> : (
               <div className="space-y-1">
                 {docs.map((d) => (
                   <div key={d.id} className="flex items-center justify-between gap-2 rounded-lg border border-gray-100 px-3 py-2">
@@ -220,7 +220,7 @@ export default function InsuranceClaims() {
           {rows.length > 0 && <p className="text-sm font-semibold text-gray-800 pt-2">In progress ({rows.length})</p>}
         </div>
       )}
-      {rows.length === 0 ? (group === "active" && ready.length > 0 ? null : <div className="text-center py-16 text-gray-400">No claims here.</div>) : (
+      {rows.length === 0 ? (group === "active" && ready.length > 0 ? null : <div className="text-center py-16 text-gray-500">No claims here.</div>) : (
         <div className="space-y-2">
           {rows.map((c) => (
             <div key={c.id} className="bg-white rounded-2xl border border-gray-100 p-4 space-y-2">

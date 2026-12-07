@@ -643,14 +643,14 @@ export default function NurseWards() {
         ].map(({ label, value, color }) => (
           <div key={label} className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 text-center">
             <p className={`text-2xl font-bold ${color}`}>{value}</p>
-            <p className="text-xs text-gray-400 mt-0.5">{label}</p>
+            <p className="text-xs text-gray-500 mt-0.5">{label}</p>
           </div>
         ))}
       </div>
 
       {/* Ward List */}
       {wards.length === 0 ? (
-        <div className="text-center py-16 text-gray-400">No wards have been set up for this hospital yet.</div>
+        <div className="text-center py-16 text-gray-500">No wards have been set up for this hospital yet.</div>
       ) : (
         <div className="space-y-3">
           {wards.map(ward => (
@@ -660,7 +660,7 @@ export default function NurseWards() {
                 <div className="flex items-center gap-3">
                   <div>
                     <p className="font-semibold text-gray-800">{ward.name}</p>
-                    <p className="text-xs text-gray-400 capitalize">{ward.type} ward</p>
+                    <p className="text-xs text-gray-500 capitalize">{ward.type} ward</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
@@ -688,7 +688,7 @@ export default function NurseWards() {
                     </button>
                   </div>
                   {!beds[ward.id] ? (
-                    <p className="text-sm text-gray-400">Loading beds...</p>
+                    <p className="text-sm text-gray-500">Loading beds...</p>
                   ) : (
                     <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
                       {beds[ward.id].map(bed => (
@@ -775,7 +775,7 @@ export default function NurseWards() {
                 <label className="text-sm font-medium text-gray-600 mb-1 block">Bed Prefix</label>
                 <Input placeholder="e.g. M" value={editWardForm.bedPrefix} maxLength={10}
                   onChange={e => setEditWardForm(f => ({ ...f, bedPrefix: e.target.value.toUpperCase() }))} />
-                <p className="text-xs text-gray-400 mt-1">Changing the prefix renames this ward's existing beds (e.g. NO-01 becomes M1) and is used for new beds.</p>
+                <p className="text-xs text-gray-500 mt-1">Changing the prefix renames this ward's existing beds (e.g. NO-01 becomes M1) and is used for new beds.</p>
               </div>
               {manageError && <p className="text-xs text-red-600">{manageError}</p>}
             </div>
@@ -818,7 +818,7 @@ export default function NurseWards() {
                   <Input type="number" min={1} max={100} placeholder="1"
                     value={bedCountInput}
                     onChange={e => setBedCountInput(e.target.value)} />
-                  <p className="text-xs text-gray-400 mt-1">Beds are numbered automatically using the ward's bed prefix (e.g. 5 beds with prefix M gives M1 to M5).</p>
+                  <p className="text-xs text-gray-500 mt-1">Beds are numbered automatically using the ward's bed prefix (e.g. 5 beds with prefix M gives M1 to M5).</p>
                 </div>
               )}
               {manageError && <p className="text-xs text-red-600">{manageError}</p>}
@@ -1076,9 +1076,9 @@ export default function NurseWards() {
                 </div>
               )}
               {historyLoading ? (
-                <p className="text-xs text-gray-400">Loading...</p>
+                <p className="text-xs text-gray-500">Loading...</p>
               ) : vitals.length === 0 ? (
-                <p className="text-xs text-gray-400">No vitals recorded yet.</p>
+                <p className="text-xs text-gray-500">No vitals recorded yet.</p>
               ) : (
                 <div className="space-y-1.5 max-h-52 overflow-y-auto">
                   {vitals.slice(0, 5).map(v => (
@@ -1092,7 +1092,7 @@ export default function NurseWards() {
                         {v.weight != null && <span>{v.weight} kg</span>}
                         {v.blood_glucose != null && <span>Glucose {v.blood_glucose} mg/dL</span>}
                       </div>
-                      <p className="text-[10px] text-gray-400 mt-0.5">
+                      <p className="text-[10px] text-gray-500 mt-0.5">
                         {new Date(v.recorded_at).toLocaleString()}{v.recorded_by ? ` · ${v.recorded_by}` : ""}
                       </p>
                       {(v as any).edited_at && <p className="text-[10px] text-amber-600">Edited {new Date((v as any).edited_at).toLocaleString()}{(v as any).edited_by ? " by " + (v as any).edited_by : ""}</p>}
@@ -1111,7 +1111,7 @@ export default function NurseWards() {
                 )}
               </div>
               {rxList.length === 0 ? (
-                <p className="text-xs text-gray-400">No prescriptions yet.</p>
+                <p className="text-xs text-gray-500">No prescriptions yet.</p>
               ) : (
                 <div className="space-y-1.5 max-h-48 overflow-y-auto">
                   {rxList.slice(0, 5).map((rx: any) => (
@@ -1124,7 +1124,7 @@ export default function NurseWards() {
                       {(rx.items || []).map((it: any, i: number) => (
                         <p key={i} className="text-gray-600">{it.name}{it.dosage ? ` · ${it.dosage}` : ""}{it.duration ? ` · ${it.duration}` : ""}{it.instructions ? ` · ${it.instructions}` : ""}</p>
                       ))}
-                      <p className="text-[10px] text-gray-400 mt-0.5">{new Date(rx.created_at).toLocaleString()}</p>
+                      <p className="text-[10px] text-gray-500 mt-0.5">{new Date(rx.created_at).toLocaleString()}</p>
                     </div>
                   ))}
                 </div>
@@ -1171,15 +1171,15 @@ export default function NurseWards() {
                 </div>
               )}
               {historyLoading ? (
-                <p className="text-xs text-gray-400">Loading...</p>
+                <p className="text-xs text-gray-500">Loading...</p>
               ) : notes.length === 0 ? (
-                <p className="text-xs text-gray-400">No notes yet.</p>
+                <p className="text-xs text-gray-500">No notes yet.</p>
               ) : (
                 <div className="space-y-1.5 max-h-32 overflow-y-auto">
                   {notes.slice(0, 5).map(n => (
                     <div key={n.id} className="text-xs bg-gray-50 rounded px-2 py-1.5">
                       <p className="text-gray-600">{n.note}</p>
-                      <p className="text-[10px] text-gray-400 mt-0.5 capitalize">
+                      <p className="text-[10px] text-gray-500 mt-0.5 capitalize">
                         {n.shift} shift · {new Date(n.recorded_at).toLocaleString()}{n.recorded_by ? ` · ${n.recorded_by}` : ""}
                       </p>
                     </div>

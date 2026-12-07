@@ -60,7 +60,7 @@ export default function HospitalLabPage({ id, onBack }: { id: string; onBack: ()
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center py-24 text-gray-400">
+      <div className="flex flex-col items-center justify-center py-24 text-gray-500">
         <Loader2 className="w-8 h-8 animate-spin mb-3" /><p className="text-sm">Loading lab...</p>
       </div>
     );
@@ -92,9 +92,9 @@ export default function HospitalLabPage({ id, onBack }: { id: string; onBack: ()
                       <p className="font-semibold text-gray-900 text-sm">{o.test_name}</p>
                       <p className="text-xs text-gray-500 mt-0.5">{o.hospital_name}{o.booked_via === "ipd" ? " · Hospital lab booked report" : ""}</p>
                       {o.booked_via === "ipd" ? (
-                        <p className="text-xs text-gray-400 mt-0.5">Ordered {String(o.ordered_at).slice(0, 10)} · Charged to your IPD bill</p>
+                        <p className="text-xs text-gray-500 mt-0.5">Ordered {String(o.ordered_at).slice(0, 10)} · Charged to your IPD bill</p>
                       ) : (
-                      <p className="text-xs text-gray-400 mt-0.5">
+                      <p className="text-xs text-gray-500 mt-0.5">
                         {o.slot_date} · {o.slot_time} session{o.token_number != null ? ` · Token #${o.token_number}` : ""}
                       </p>
                       )}
@@ -108,7 +108,7 @@ export default function HospitalLabPage({ id, onBack }: { id: string; onBack: ()
                     <a href={o.report_url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="text-xs text-teal-600 underline mt-1 inline-block">View report</a>
                   )}
                   {o.status !== "report_ready" && o.status !== "cancelled" && (
-                    <p className="text-xs text-gray-400 mt-2">{o.booked_via === "ipd" ? "Added to your IPD bill. The report appears here when ready." : `Pay ₹${o.price} at the hospital lab. This updates automatically.`}</p>
+                    <p className="text-xs text-gray-500 mt-2">{o.booked_via === "ipd" ? "Added to your IPD bill. The report appears here when ready." : `Pay ₹${o.price} at the hospital lab. This updates automatically.`}</p>
                   )}
                 </div>
               );
@@ -119,7 +119,7 @@ export default function HospitalLabPage({ id, onBack }: { id: string; onBack: ()
 
       <h2 className="text-lg font-bold text-gray-900 mb-3">Available Tests</h2>
       {!enabled || tests.length === 0 ? (
-        <p className="text-sm text-gray-400 py-8 text-center">No tests available for booking right now.</p>
+        <p className="text-sm text-gray-500 py-8 text-center">No tests available for booking right now.</p>
       ) : (
         <div className="space-y-3">
           {tests.map((t) => (
@@ -132,14 +132,14 @@ export default function HospitalLabPage({ id, onBack }: { id: string; onBack: ()
                 </div>
                 <div className="min-w-0">
                   <p className="font-semibold text-gray-900 text-sm truncate">{t.name}</p>
-                  <div className="flex items-center gap-1 text-xs text-gray-400 mt-0.5">
+                  <div className="flex items-center gap-1 text-xs text-gray-500 mt-0.5">
                     <Clock className="w-3.5 h-3.5" /> Report in {t.report_hours}h · {t.sample_type} sample
                   </div>
                 </div>
               </div>
               <div className="text-right shrink-0">
                 <p className="font-bold text-gray-900 text-sm">₹{t.price}</p>
-                {bookedIds.has(t.id) ? <span className="mt-1 text-xs font-semibold text-gray-400 block">Already booked</span> : <span className="mt-1 text-xs font-semibold text-teal-600 block">Book &rarr;</span>}
+                {bookedIds.has(t.id) ? <span className="mt-1 text-xs font-semibold text-gray-500 block">Already booked</span> : <span className="mt-1 text-xs font-semibold text-teal-600 block">Book &rarr;</span>}
               </div>
             </div>
           ))}
@@ -261,7 +261,7 @@ function BookDialog({ hospitalId, hospitalName, test, onClose }: { hospitalId: s
             </div>
           )}
           <p className="text-xs text-gray-500 mb-1">{booked.slot_date} · {booked.slot_time} session</p>
-          <p className="text-xs text-gray-400 mb-5">Pay ₹{test.price} at the hospital lab.</p>
+          <p className="text-xs text-gray-500 mb-5">Pay ₹{test.price} at the hospital lab.</p>
           {booked.id && (
             <button type="button" onClick={() => navigate({ path: "/labs/track", bookingId: booked.id as string })}
               className="w-full mb-2 border border-teal-200 text-teal-700 rounded-full py-3 text-sm font-semibold">Track my token live</button>
@@ -277,7 +277,7 @@ function BookDialog({ hospitalId, hospitalName, test, onClose }: { hospitalId: s
       <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5 sm:p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-base font-bold text-gray-900">Book {test.name}</h3>
-          <button type="button" onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
+          <button type="button" onClick={onClose} className="text-gray-500 hover:text-gray-600 text-xl leading-none">&times;</button>
         </div>
         <div className="space-y-4">
           <div>

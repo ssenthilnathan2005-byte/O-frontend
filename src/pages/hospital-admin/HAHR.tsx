@@ -98,7 +98,7 @@ export default function HAHR() {
 
   function todayCell(s: Staff) {
     const st = today[s.id];
-    if (!st) return <span className="text-gray-400">Not marked</span>;
+    if (!st) return <span className="text-gray-500">Not marked</span>;
     const label: Record<string, string> = { present: "Present", half_day: "Half day", leave: "Leave", absent: "Absent" };
     const cls: Record<string, string> = { present: "text-green-700", half_day: "text-amber-600", leave: "text-blue-600", absent: "text-red-600" };
     return <span className={cls[st] || "text-gray-500"}>{label[st] || st}</span>;
@@ -233,7 +233,7 @@ export default function HAHR() {
         onChange={e => setSearch(e.target.value)} className="max-w-sm" />
 
       {filtered.length === 0 ? (
-        <div className="text-center py-16 text-gray-400">No staff found.</div>
+        <div className="text-center py-16 text-gray-500">No staff found.</div>
       ) : (
         <div className="rounded-xl border overflow-hidden bg-white">
           {/* Month label */}
@@ -273,7 +273,7 @@ export default function HAHR() {
                     </td>
                     <td className="px-4 py-3">
                       <button onClick={() => toggleActive(s)}
-                        className={`px-2 py-0.5 rounded-full text-xs font-medium ${s.is_active ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-400"}`}>
+                        className={`px-2 py-0.5 rounded-full text-xs font-medium ${s.is_active ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-500"}`}>
                         {s.is_active ? "Active" : "Inactive"}
                       </button>
                     </td>

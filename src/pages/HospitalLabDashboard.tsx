@@ -112,7 +112,7 @@ if (!hasModule("lab")) return (<div className="min-h-screen flex flex-col items-
       <Input placeholder="Search patient or test..." value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-sm" />
 
       {shown.length === 0 ? (
-        <div className="text-center py-16 text-gray-400">No orders found.</div>
+        <div className="text-center py-16 text-gray-500">No orders found.</div>
       ) : (
         <div className="space-y-2">
           {shown.map((o) => {
@@ -200,7 +200,7 @@ const TOKEN_CLS: Record<string, string> = {
   sample_collected: "bg-orange-500 text-white border-orange-600",
   processing: "bg-orange-500 text-white border-orange-600",
   report_ready: "bg-green-100 text-green-700 border-green-400",
-  cancelled: "bg-gray-100 text-gray-400 border-gray-300 line-through",
+  cancelled: "bg-gray-100 text-gray-500 border-gray-300 line-through",
 };
 const TOKEN_LEGEND: [string, string][] = [
   ["ordered", "Waiting"], ["sample_collected", "In progress"], ["report_ready", "Report ready"], ["cancelled", "Cancelled"],
@@ -313,7 +313,7 @@ function TokenBoard({ orders, busy, update, onResult, call, hospitalId, onChange
       </div>
 
       {testList.length === 0 ? (
-        <div className="py-12 text-center text-gray-400 text-sm">No bookings yet. Tokens appear here as patients book.</div>
+        <div className="py-12 text-center text-gray-500 text-sm">No bookings yet. Tokens appear here as patients book.</div>
       ) : (
         <>
           <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Test</p>
@@ -344,7 +344,7 @@ function TokenBoard({ orders, busy, update, onResult, call, hospitalId, onChange
           </div>
 
           {inSession.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-gray-100 py-12 text-center text-gray-400 text-sm">
+            <div className="bg-white rounded-2xl border border-gray-100 py-12 text-center text-gray-500 text-sm">
               No bookings for this test in the {session} session on this date.
             </div>
           ) : (
@@ -542,22 +542,22 @@ function InpatientsPanel({ call, onChanged }: { call: (path: string, method?: st
       <Input placeholder="Search patient, ward or bed..." value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-sm mb-3" />
 
       {!loaded ? (
-        <div className="py-12 text-center text-gray-400 text-sm">Loading...</div>
+        <div className="py-12 text-center text-gray-500 text-sm">Loading...</div>
       ) : shown.length === 0 ? (
-        <div className="py-12 text-center text-gray-400 text-sm">No admitted patients found.</div>
+        <div className="py-12 text-center text-gray-500 text-sm">No admitted patients found.</div>
       ) : (
         <div className="space-y-2">
           {shown.map((p) => (
             <div key={p.id} className="bg-white rounded-xl border border-gray-100 shadow-sm px-4 py-3 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-semibold text-gray-800 truncate">{p.patient_name}
-                  <span className="ml-2 text-xs font-normal text-gray-400">{[p.age != null ? `${p.age}y` : "", p.gender || ""].filter(Boolean).join(" / ")}</span>
+                  <span className="ml-2 text-xs font-normal text-gray-500">{[p.age != null ? `${p.age}y` : "", p.gender || ""].filter(Boolean).join(" / ")}</span>
                 </p>
                 <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
                   <BedDouble className="w-3.5 h-3.5" /> {p.ward || "-"} {"\u00b7"} Bed {p.bed_number || "-"}
                   {p.admitting_doctor_name ? ` \u00b7 ${p.admitting_doctor_name}` : ""}
                 </p>
-                {p.diagnosis && <p className="text-xs text-gray-400 truncate mt-0.5">{p.diagnosis}</p>}
+                {p.diagnosis && <p className="text-xs text-gray-500 truncate mt-0.5">{p.diagnosis}</p>}
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 {p.test_count > 0 && <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-teal-50 text-teal-700">{p.test_count} test{p.test_count > 1 ? "s" : ""}</span>}
@@ -585,8 +585,8 @@ function InpatientsPanel({ call, onChanged }: { call: (path: string, method?: st
                   <div className="space-y-1">
                     {history.map((h) => (
                       <div key={h.id} className="flex items-center justify-between text-xs text-gray-600">
-                        <span className={h.status === "cancelled" ? "line-through text-gray-400" : ""}>{h.test_name}</span>
-                        <span className="text-gray-400">{(BADGE[h.status] || { label: h.status }).label}{h.amount != null ? ` \u00b7 Rs. ${Number(h.amount)}` : ""}</span>
+                        <span className={h.status === "cancelled" ? "line-through text-gray-500" : ""}>{h.test_name}</span>
+                        <span className="text-gray-500">{(BADGE[h.status] || { label: h.status }).label}{h.amount != null ? ` \u00b7 Rs. ${Number(h.amount)}` : ""}</span>
                       </div>
                     ))}
                   </div>
@@ -595,7 +595,7 @@ function InpatientsPanel({ call, onChanged }: { call: (path: string, method?: st
               <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Choose tests</p>
               <Input placeholder="Search tests..." value={testSearch} onChange={(e) => setTestSearch(e.target.value)} />
               {catalog.length === 0 ? (
-                <p className="text-sm text-gray-400 py-4 text-center">No tests in your lab catalog yet. Ask the hospital admin to add tests in the Lab section.</p>
+                <p className="text-sm text-gray-500 py-4 text-center">No tests in your lab catalog yet. Ask the hospital admin to add tests in the Lab section.</p>
               ) : (
                 <div className="space-y-1.5">
                   {tests.map((t) => {
@@ -605,7 +605,7 @@ function InpatientsPanel({ call, onChanged }: { call: (path: string, method?: st
                         <input type="checkbox" checked={on} onChange={() => toggle(t)} className="w-4 h-4 accent-teal-600" />
                         <div className="min-w-0 flex-1" onClick={() => toggle(t)}>
                           <p className="text-sm text-gray-800 truncate">{t.name}</p>
-                          <p className="text-[11px] text-gray-400">{t.category} {"\u00b7"} catalog Rs. {Number(t.price) || 0}</p>
+                          <p className="text-[11px] text-gray-500">{t.category} {"\u00b7"} catalog Rs. {Number(t.price) || 0}</p>
                         </div>
                         {on && (
                           <div className="flex items-center gap-1 shrink-0">

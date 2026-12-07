@@ -58,7 +58,7 @@ export default function HAFrontOfficeStaff({ hospitalId }: { hospitalId?: string
   const codeBadge = (s: Staff) => (
     <button type="button" onClick={() => copy(s.code)} title="Copy login code"
       className="inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-gray-50 px-2 py-1 font-mono text-xs text-gray-700 hover:bg-teal-50">
-      {s.code}<Copy className="h-3 w-3 text-gray-400" />
+      {s.code}<Copy className="h-3 w-3 text-gray-500" />
     </button>
   );
   const statusBadge = (s: Staff) => !s.is_active
@@ -68,8 +68,8 @@ export default function HAFrontOfficeStaff({ hospitalId }: { hospitalId?: string
       : <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">Active</span>;
   const actions = (s: Staff) => (
     <div className="flex items-center justify-end gap-1">
-      <button type="button" title="Change Password" onClick={() => reset(s)} className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-teal-600"><KeyRound className="h-4 w-4" /></button>
-      <button type="button" title={s.is_active ? "Deactivate" : "Activate"} onClick={() => toggle(s)} className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-800"><Power className="h-4 w-4" /></button>
+      <button type="button" title="Change Password" onClick={() => reset(s)} className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-teal-600"><KeyRound className="h-4 w-4" /></button>
+      <button type="button" title={s.is_active ? "Deactivate" : "Activate"} onClick={() => toggle(s)} className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-800"><Power className="h-4 w-4" /></button>
       <button type="button" title="Remove" onClick={() => remove(s)} className="rounded-lg p-2 text-red-400 hover:bg-red-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
     </div>
   );
@@ -91,7 +91,7 @@ export default function HAFrontOfficeStaff({ hospitalId }: { hospitalId?: string
       </div>
 
       {list.length === 0 ? (
-        <p className="py-10 text-center text-sm text-gray-400">No front office staff yet.</p>
+        <p className="py-10 text-center text-sm text-gray-500">No front office staff yet.</p>
       ) : (
         <>
           {/* Table: tablets and up */}

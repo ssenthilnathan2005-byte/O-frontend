@@ -154,15 +154,15 @@ export default function PrescriptionPresetsManager({ doctor }: { doctor?: { spec
                   <div>
                     <p className="text-sm font-medium">{p.name}</p>
                     <p className="text-xs text-gray-500">{p.symptoms.join(", ")}</p>
-                    <p className="text-xs text-gray-400">{p.items.map(i => i.name).join(" · ")}</p>
+                    <p className="text-xs text-gray-500">{p.items.map(i => i.name).join(" · ")}</p>
                   </div>
                   <div className="flex gap-2">
-                    <button onClick={() => startEdit(p)} className="text-gray-400 hover:text-gray-700"><Pencil className="h-4 w-4" /></button>
+                    <button onClick={() => startEdit(p)} className="text-gray-500 hover:text-gray-700"><Pencil className="h-4 w-4" /></button>
                     <button onClick={() => remove(p)} className="text-red-400 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
                   </div>
                 </div>
               ))}
-              {!presets.length && <p className="py-4 text-center text-sm text-gray-400">No presets yet</p>}
+              {!presets.length && <p className="py-4 text-center text-sm text-gray-500">No presets yet</p>}
               <Button className="w-full" onClick={startNew}><Plus className="mr-1 h-4 w-4" /> New preset</Button>
             </div>
           ) : (

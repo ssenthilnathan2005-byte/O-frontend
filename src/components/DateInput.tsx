@@ -255,7 +255,7 @@ export default function DateInput({ value = "", onChange, className = "", min, m
         tabIndex={-1}
         aria-label="Pick date"
         onClick={() => { try { (picker.current as any)?.showPicker?.(); } catch { picker.current?.click(); } }}
-        className="absolute right-0 top-0 h-full w-10 flex items-center justify-center text-gray-400 hover:text-gray-600"
+        className="absolute right-0 top-0 h-full w-10 flex items-center justify-center text-gray-500 hover:text-gray-600"
       >
         <Calendar className="w-4 h-4" />
       </button>

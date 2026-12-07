@@ -27,7 +27,7 @@ export default function LabDetailPage({ id }: Props) {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center py-24 text-gray-400">
+      <div className="flex flex-col items-center justify-center py-24 text-gray-500">
         <Loader2 className="w-8 h-8 animate-spin mb-3" />
         <p className="text-sm">Loading lab...</p>
       </div>
@@ -66,7 +66,7 @@ export default function LabDetailPage({ id }: Props) {
       <h2 className="text-lg font-bold text-gray-900 mb-3">Available Tests</h2>
 
       {tests.length === 0 ? (
-        <p className="text-sm text-gray-400 py-8 text-center">No tests listed for this lab yet.</p>
+        <p className="text-sm text-gray-500 py-8 text-center">No tests listed for this lab yet.</p>
       ) : (
         <div className="space-y-3">
           {tests.map((test) => (
@@ -99,7 +99,7 @@ export default function LabDetailPage({ id }: Props) {
                 </div>
                 <div className="min-w-0">
                   <p className="font-semibold text-gray-900 text-sm truncate">{test.name}</p>
-                  <div className="flex items-center gap-1 text-xs text-gray-400 mt-0.5">
+                  <div className="flex items-center gap-1 text-xs text-gray-500 mt-0.5">
                     <Clock className="w-3.5 h-3.5" /> Report in {test.report_hours}h · {test.sample_type} sample
                   </div>
                 </div>
@@ -243,11 +243,11 @@ function LabBookingDialog({
         <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-md p-5 sm:p-6">
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-base font-bold text-gray-900">Book {test.name}</h3>
-            <button type="button" onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
+            <button type="button" onClick={onClose} className="text-gray-500 hover:text-gray-600 text-xl leading-none">&times;</button>
           </div>
           <div className="text-center pb-3">
             <h3 className="font-semibold text-gray-900 text-base">Who is this booking for?</h3>
-            <p className="text-sm text-gray-400 mt-1">This helps us fill in the right details.</p>
+            <p className="text-sm text-gray-500 mt-1">This helps us fill in the right details.</p>
           </div>
           <div className="space-y-3">
             <button
@@ -268,7 +268,7 @@ function LabBookingDialog({
               className="w-full p-4 rounded-xl border-2 border-gray-200 hover:border-teal-500 hover:bg-teal-50 transition-all text-left disabled:opacity-50"
             >
               <p className="font-medium text-gray-900 text-sm">Booking for Myself</p>
-              <p className="text-xs text-gray-400 mt-0.5">
+              <p className="text-xs text-gray-500 mt-0.5">
                 {profileLoading
                   ? "Checking your profile..."
                   : profile?.isComplete
@@ -287,7 +287,7 @@ function LabBookingDialog({
               className="w-full p-4 rounded-xl border-2 border-gray-200 hover:border-teal-500 hover:bg-teal-50 transition-all text-left"
             >
               <p className="font-medium text-gray-900 text-sm">Booking for Someone Else</p>
-              <p className="text-xs text-gray-400 mt-0.5">Fill in their details fully</p>
+              <p className="text-xs text-gray-500 mt-0.5">Fill in their details fully</p>
             </button>
           </div>
         </div>
@@ -300,7 +300,7 @@ function LabBookingDialog({
       <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5 sm:p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-base font-bold text-gray-900">Book {test.name}</h3>
-          <button type="button" onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl leading-none">×</button>
+          <button type="button" onClick={onClose} className="text-gray-500 hover:text-gray-600 text-xl leading-none">×</button>
         </div>
 
         <div className="space-y-4">

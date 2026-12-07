@@ -156,26 +156,26 @@ export default function AmbulancePage() {
               <span className={`text-xs font-semibold px-2 py-1 rounded-full ${meta.color}`}>{meta.label}</span>
             </div>
             <div className="flex items-start gap-2 text-sm text-gray-700">
-              <MapPin className="w-4 h-4 mt-0.5 text-gray-400 shrink-0" />
+              <MapPin className="w-4 h-4 mt-0.5 text-gray-500 shrink-0" />
               <span>{booked.pickup_address}</span>
             </div>
             {booked.landmark && (
               <div className="flex items-center gap-2 text-sm text-gray-500">
-                <Navigation className="w-4 h-4 text-gray-400" />
+                <Navigation className="w-4 h-4 text-gray-500" />
                 <span>{booked.landmark}</span>
               </div>
             )}
             <div className="flex items-center gap-2 text-sm text-gray-700">
-              <Phone className="w-4 h-4 text-gray-400" />
+              <Phone className="w-4 h-4 text-gray-500" />
               <span>{booked.phone}</span>
             </div>
             <div className="flex items-center gap-2 text-sm text-gray-500">
-              <Clock className="w-4 h-4 text-gray-400" />
+              <Clock className="w-4 h-4 text-gray-500" />
               <span>{new Date(booked.created_at).toLocaleTimeString()}</span>
             </div>
           </div>
 
-          <p className="text-xs text-gray-400 mb-4">Booking ID: {booked.id}</p>
+          <p className="text-xs text-gray-500 mb-4">Booking ID: {booked.id}</p>
 
           <button
             type="button"
@@ -220,7 +220,7 @@ export default function AmbulancePage() {
           <div>
             <label className="block text-xs font-medium text-gray-600 mb-1">Patient Name *</label>
             <div className="relative">
-              <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
               <input
                 type="text"
                 value={form.patientName}
@@ -234,7 +234,7 @@ export default function AmbulancePage() {
           <div>
             <label className="block text-xs font-medium text-gray-600 mb-1">Contact Phone *</label>
             <div className="relative">
-              <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
               <input
                 type="tel"
                 value={form.phone}
@@ -313,7 +313,7 @@ export default function AmbulancePage() {
           {loading ? "Booking…" : "Book Ambulance Now"}
         </button>
 
-        <p className="text-center text-xs text-gray-400">
+        <p className="text-center text-xs text-gray-500">
           We will call you to confirm dispatch. Keep your phone reachable.
         </p>
       </div>

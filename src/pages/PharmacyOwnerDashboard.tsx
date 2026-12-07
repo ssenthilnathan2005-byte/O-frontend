@@ -101,20 +101,20 @@ export default function PharmacyOwnerDashboard() {
               </div>
             ) : pharmacy ? (
               <div className="space-y-3 text-sm">
-                <p className="text-gray-700">{pharmacy.description || <span className="text-gray-400 italic">No description yet</span>}</p>
+                <p className="text-gray-700">{pharmacy.description || <span className="text-gray-500 italic">No description yet</span>}</p>
                 <div className="flex items-start gap-2 text-gray-600"><MapPin className="w-4 h-4 shrink-0 mt-0.5 text-teal-500" />{pharmacy.address || "No address"}, {pharmacy.area}</div>
                 <div className="flex items-center gap-2 text-gray-600"><Phone className="w-4 h-4 text-teal-500" />{pharmacy.phone || "No phone"}</div>
                 <div className="flex items-center gap-2 text-gray-600"><Clock className="w-4 h-4 text-teal-500" />{pharmacy.opening_hours || "Hours not set"}</div>
-                {pharmacy.latitude && <div className="flex items-center gap-2 text-gray-400 text-xs"><MapPin className="w-3.5 h-3.5" />GPS: {pharmacy.latitude}, {pharmacy.longitude}</div>}
+                {pharmacy.latitude && <div className="flex items-center gap-2 text-gray-500 text-xs"><MapPin className="w-3.5 h-3.5" />GPS: {pharmacy.latitude}, {pharmacy.longitude}</div>}
               </div>
-            ) : <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-gray-400" /></div>}
+            ) : <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-gray-500" /></div>}
           </div>
         )}
 
         {tab === "enquiries" && (
           <div className="space-y-3">
             {enquiries.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center text-gray-400">
+              <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center text-gray-500">
                 <MessageSquare className="w-8 h-8 mx-auto mb-2 opacity-40" />
                 <p>No enquiries yet</p>
               </div>
@@ -122,7 +122,7 @@ export default function PharmacyOwnerDashboard() {
               <div key={e.id} className="bg-white rounded-2xl border border-gray-100 p-4 space-y-1">
                 <div className="flex items-center justify-between">
                   <span className="font-medium text-gray-900">{e.name}</span>
-                  <span className="text-xs text-gray-400">{new Date(e.created_at).toLocaleDateString()}</span>
+                  <span className="text-xs text-gray-500">{new Date(e.created_at).toLocaleDateString()}</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-sm text-teal-600"><Phone className="w-3.5 h-3.5" />{e.phone}</div>
                 {e.message && <p className="text-sm text-gray-600">{e.message}</p>}

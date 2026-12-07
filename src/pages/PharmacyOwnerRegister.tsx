@@ -77,7 +77,7 @@ export default function PharmacyOwnerRegister() {
           <Button className="w-full bg-teal-600 hover:bg-teal-700 mt-2" onClick={handleRegister} disabled={loading}>
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Register Pharmacy"}
           </Button>
-          <p className="text-center text-xs text-gray-400">
+          <p className="text-center text-xs text-gray-500">
             Already registered?{" "}
             <button type="button" className="text-teal-600 hover:underline" onClick={() => navigate({ path: "/pharmacy-owner/login" })}>
               Sign in

@@ -101,7 +101,7 @@ export default function BedStatusWatcher() {
         </div>
         <h3 className="text-lg font-bold text-gray-900">{ev.title}</h3>
         <p className="text-sm text-gray-600">{ev.body}</p>
-        {queue.length > 1 && <p className="text-[11px] text-gray-400">{queue.length - 1} more update{queue.length > 2 ? "s" : ""}</p>}
+        {queue.length > 1 && <p className="text-[11px] text-gray-500">{queue.length - 1} more update{queue.length > 2 ? "s" : ""}</p>}
         <button
           type="button"
           onClick={() => { const p = ev.path; next(); navigate({ path: p } as any); }}

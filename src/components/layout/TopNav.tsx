@@ -126,7 +126,7 @@ export default function TopNav() {
         <div className="flex items-end justify-around px-2 pt-1 pb-0.5 max-w-lg mx-auto">
           <button
             type="button"
-            className="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-gray-400 hover:text-teal-600 transition-colors"
+            className="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-gray-500 hover:text-teal-600 transition-colors"
             onClick={() => navigate({ path: "/patient/hospitals" })}
             data-ocid="nav.link"
           >
@@ -136,7 +136,7 @@ export default function TopNav() {
 
           <button
             type="button"
-            className="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-gray-400 hover:text-teal-600 transition-colors"
+            className="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-gray-500 hover:text-teal-600 transition-colors"
             onClick={() => navigate({ path: "/patient/tokens" })}
             data-ocid="nav.link"
           >
@@ -166,7 +166,7 @@ export default function TopNav() {
 
           <button
             type="button"
-            className="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-gray-400 hover:text-teal-600 transition-colors"
+            className="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-gray-500 hover:text-teal-600 transition-colors"
             onClick={() => navigate({ path: "/login", tab: "patient", patientMode: "login" })}
             data-ocid="nav.link"
           >
@@ -176,7 +176,7 @@ export default function TopNav() {
 
           <button
             type="button"
-            className="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-gray-400 hover:text-teal-600 transition-colors"
+            className="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-gray-500 hover:text-teal-600 transition-colors"
             onClick={() => navigate({ path: "/login", tab: "patient", patientMode: "login" })}
             data-ocid="nav.link"
           >
@@ -251,7 +251,7 @@ export default function TopNav() {
 
   // ── Patient: bottom nav ──────────────────────────────────────────────────
   const navActive = "text-teal-600";
-  const navInactive = "text-gray-400";
+  const navInactive = "text-gray-500";
 
   function isActive(paths: string[]) {
     return paths.includes(route.path) ? navActive : navInactive;
@@ -310,16 +310,16 @@ export default function TopNav() {
                 {patientContact && (
                   <p className="flex items-center gap-1 text-xs text-gray-500 mt-0.5 truncate">
                     {isEmailContact ? (
-                      <Mail className="w-3 h-3 text-gray-400 shrink-0" />
+                      <Mail className="w-3 h-3 text-gray-500 shrink-0" />
                     ) : (
-                      <Phone className="w-3 h-3 text-gray-400 shrink-0" />
+                      <Phone className="w-3 h-3 text-gray-500 shrink-0" />
                     )}
                     <span className="truncate">{patientContact}</span>
                   </p>
                 )}
               </div>
               <button
-                className="ml-auto shrink-0 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full p-1.5 transition-colors"
+                className="ml-auto shrink-0 text-gray-500 hover:text-gray-600 hover:bg-gray-100 rounded-full p-1.5 transition-colors"
                 onClick={() => setShowProfileMenu(false)}
               >
                 <X className="w-5 h-5" />

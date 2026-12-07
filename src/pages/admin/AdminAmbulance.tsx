@@ -93,9 +93,9 @@ export default function AdminAmbulance() {
       </div>
 
       {loading ? (
-        <div className="text-center py-16 text-gray-400">Loading…</div>
+        <div className="text-center py-16 text-gray-500">Loading…</div>
       ) : shown.length === 0 ? (
-        <div className="text-center py-16 text-gray-400">No bookings found</div>
+        <div className="text-center py-16 text-gray-500">No bookings found</div>
       ) : (
         <div className="space-y-3">
           {shown.map(b => {
@@ -108,27 +108,27 @@ export default function AdminAmbulance() {
                       <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${meta.color}`}>
                         {meta.label}
                       </span>
-                      <span className="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">
+                      <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
                         {b.emergency_type.replace("_", " ")}
                       </span>
                     </div>
 
                     <div className="flex items-center gap-2 text-sm font-medium text-gray-900">
-                      <User className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                      <User className="w-3.5 h-3.5 text-gray-500 shrink-0" />
                       {b.patient_name}
                     </div>
                     <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <Phone className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                      <Phone className="w-3.5 h-3.5 text-gray-500 shrink-0" />
                       {b.phone}
                     </div>
                     <div className="flex items-start gap-2 text-sm text-gray-600">
-                      <MapPin className="w-3.5 h-3.5 text-gray-400 mt-0.5 shrink-0" />
+                      <MapPin className="w-3.5 h-3.5 text-gray-500 mt-0.5 shrink-0" />
                       <span className="truncate">{b.pickup_address}</span>
                     </div>
                     {b.landmark && (
-                      <p className="text-xs text-gray-400 ml-5">Landmark: {b.landmark}</p>
+                      <p className="text-xs text-gray-500 ml-5">Landmark: {b.landmark}</p>
                     )}
-                    <div className="flex items-center gap-2 text-xs text-gray-400">
+                    <div className="flex items-center gap-2 text-xs text-gray-500">
                       <Clock className="w-3 h-3" />
                       {new Date(b.created_at).toLocaleString()}
                     </div>

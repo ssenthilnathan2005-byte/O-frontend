@@ -141,10 +141,10 @@ export default function HospitalsPage({ city, q }: { city?: string; q?: string }
 
         <div className="relative flex gap-2 mt-4">
           <div className="relative flex-1 min-w-0">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
             <Input className="h-11 pl-10 pr-9 rounded-xl bg-white border-0 text-base text-gray-900 shadow-md placeholder:text-gray-400" placeholder={mode === "specialty" ? "Search specialty, e.g. Cardiology..." : "Search hospital or area..."} value={search} onChange={(e) => setSearch(e.target.value)} data-ocid="hospitals.search_input" />
             {search && (
-              <button type="button" onClick={() => setSearch("")} aria-label="Clear search" className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600">
+              <button type="button" onClick={() => setSearch("")} aria-label="Clear search" className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-gray-500 hover:text-gray-600">
                 <XCircle className="w-4 h-4" />
               </button>
             )}
@@ -197,7 +197,7 @@ export default function HospitalsPage({ city, q }: { city?: string; q?: string }
           <div className="mt-5">
             <h2 className="text-lg font-bold text-gray-900 mb-3">Doctor Specialities</h2>
             {spList.length === 0 ? (
-              <p className="text-sm text-gray-400 py-8 text-center">No specialities available yet</p>
+              <p className="text-sm text-gray-500 py-8 text-center">No specialities available yet</p>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                 {spList.map((sp) => {
@@ -208,7 +208,7 @@ export default function HospitalsPage({ city, q }: { city?: string; q?: string }
                         <Icon className={"w-8 h-8 " + color} />
                       </div>
                       <span className="text-sm font-medium text-gray-800 text-center leading-tight">{sp}</span>
-                      <span className="text-xs text-gray-400">{spCounts.get(sp)} {spCounts.get(sp) === 1 ? "doctor" : "doctors"}</span>
+                      <span className="text-xs text-gray-500">{spCounts.get(sp)} {spCounts.get(sp) === 1 ? "doctor" : "doctors"}</span>
                     </button>
                   );
                 })}
@@ -235,9 +235,9 @@ export default function HospitalsPage({ city, q }: { city?: string; q?: string }
                 const active = norm(search) === norm(c);
                 return (
                   <button key={c} type="button" onClick={() => navigate({ path: "/patient/hospitals", city: c })} className={"shrink-0 flex items-center gap-1.5 text-sm font-medium px-3.5 py-2 rounded-full border transition-colors " + (active ? "bg-teal-700 text-white border-teal-700" : "bg-white text-gray-700 border-gray-200 hover:border-teal-300")} data-ocid={`hospitals.city_chip.${c}`}>
-                    <MapPin className={"w-3.5 h-3.5 " + (active ? "text-teal-100" : "text-gray-400")} />
+                    <MapPin className={"w-3.5 h-3.5 " + (active ? "text-teal-100" : "text-gray-500")} />
                     {c}
-                    <span className={"text-xs " + (active ? "text-teal-100" : "text-gray-400")}>{cityCounts.get(c)}</span>
+                    <span className={"text-xs " + (active ? "text-teal-100" : "text-gray-500")}>{cityCounts.get(c)}</span>
                   </button>
                 );
               })}
@@ -267,7 +267,7 @@ export default function HospitalsPage({ city, q }: { city?: string; q?: string }
       </p>}
 
       {showSpecGrid ? null : filtered.length === 0 ? (
-        <div className="text-center py-16 text-gray-400" data-ocid="hospitals.empty_state">
+        <div className="text-center py-16 text-gray-500" data-ocid="hospitals.empty_state">
           <Search className="w-12 h-12 mx-auto mb-3 opacity-30" />
           <p className="text-lg font-medium">No hospitals found</p>
           <p className="text-sm">
@@ -289,7 +289,7 @@ export default function HospitalsPage({ city, q }: { city?: string; q?: string }
                   <div className="col-span-full flex items-center gap-2 pt-1">
                     <MapPin className="w-4 h-4 text-teal-600" />
                     <h2 className="text-base font-semibold text-gray-800">{groupLabel.get(keyOf(hospital))}</h2>
-                    <span className="text-xs text-gray-400">({groupCount.get(keyOf(hospital))})</span>
+                    <span className="text-xs text-gray-500">({groupCount.get(keyOf(hospital))})</span>
                   </div>
                 )}
                 <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(idx, 8) * 0.04 }} data-ocid={`hospitals.item.${idx + 1}`}>

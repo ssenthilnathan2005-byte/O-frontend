@@ -75,7 +75,7 @@ export default function PhoneRequestPopup() {
           className="w-full mt-2 text-xs text-gray-500 hover:text-gray-700 py-1">
           Decide later
         </button>
-        {reqs.length > 1 && <p className="text-[11px] text-gray-400 text-center mt-1">{reqs.length - 1} more waiting</p>}
+        {reqs.length > 1 && <p className="text-[11px] text-gray-500 text-center mt-1">{reqs.length - 1} more waiting</p>}
       </div>
     </div>
   );

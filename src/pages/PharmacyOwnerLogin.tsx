@@ -51,14 +51,14 @@ export default function PharmacyOwnerLogin() {
           <Button className="w-full bg-teal-600 hover:bg-teal-700" onClick={handleLogin} disabled={loading}>
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Sign In"}
           </Button>
-          <p className="text-center text-xs text-gray-400">
+          <p className="text-center text-xs text-gray-500">
             New pharmacy?{" "}
             <button type="button" className="text-teal-600 hover:underline" onClick={() => navigate({ path: "/pharmacy-owner/register" })}>
               Register here
             </button>
           </p>
           <button type="button" onClick={() => navigate({ path: "/" })}
-            className="w-full text-center text-xs text-gray-400 hover:text-teal-600 transition-colors">
+            className="w-full text-center text-xs text-gray-500 hover:text-teal-600 transition-colors">
             ← Back to home
           </button>
         </div>

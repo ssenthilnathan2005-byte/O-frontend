@@ -324,7 +324,7 @@ useEffect(() => {
                 <Clock className="w-5 h-5 text-teal-600" />
               </div>
               <h3 className="font-bold text-gray-900 text-sm">Track your token</h3>
-              <p className="text-gray-400 text-xs mt-0.5 leading-snug">See your position in the queue</p>
+              <p className="text-gray-500 text-xs mt-0.5 leading-snug">See your position in the queue</p>
               {myTokenNum != null ? (
                 <div className="mt-3 flex items-center gap-1.5 bg-green-50 rounded-lg px-2 py-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-green-500 shrink-0" />
@@ -333,7 +333,7 @@ useEffect(() => {
                 </div>
               ) : (
                 <div className="mt-3 flex items-center gap-1 bg-gray-50 rounded-lg px-2 py-1.5">
-                  <span className="text-xs text-gray-400">No active token</span>
+                  <span className="text-xs text-gray-500">No active token</span>
                   <ChevronRight className="w-3 h-3 text-gray-300 ml-auto" />
                 </div>
               )}
@@ -347,7 +347,7 @@ useEffect(() => {
                 <FileText className="w-5 h-5 text-blue-500" />
               </div>
               <h3 className="font-bold text-gray-900 text-sm">Prescriptions</h3>
-              <p className="text-gray-400 text-xs mt-0.5 leading-snug">View and download your records</p>
+              <p className="text-gray-500 text-xs mt-0.5 leading-snug">View and download your records</p>
               <div className="mt-3 flex items-center gap-1.5 bg-blue-50 rounded-lg px-2 py-1.5">
                 <FileText className="w-3 h-3 text-blue-400 shrink-0" />
                 <span className="text-xs font-semibold text-blue-700 truncate">
@@ -369,7 +369,7 @@ useEffect(() => {
           )}
         <div className="absolute top-3 left-3 right-3 z-10 flex gap-2">
           <div className="relative flex-1 min-w-0">
-            <Search className="absolute left-3 top-2.5 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-2.5 w-4 h-4 text-gray-500" />
             <input value={search} onChange={e => setSearch(e.target.value)}
               placeholder="Search hospitals, doctors or areas"
               className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-medium shadow-md placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-600" />
@@ -441,7 +441,7 @@ useEffect(() => {
               <div className="flex items-center justify-between mb-3">
                 <div>
                   <h2 className="text-base font-bold text-gray-900">Hospitals near you</h2>
-                  <p className="text-xs text-gray-400">Quality care, close to home</p>
+                  <p className="text-xs text-gray-500">Quality care, close to home</p>
                 </div>
                 <button type="button" className="text-teal-600 text-sm font-semibold flex items-center gap-0.5 hover:underline"
                   onClick={() => navigate({ path: "/patient/hospitals" })}>
@@ -464,7 +464,7 @@ useEffect(() => {
                       </div>
                       <div className="p-2 lg:p-2.5">
                         <p className="font-semibold text-gray-900 text-[10px] lg:text-xs leading-tight line-clamp-2">{hospital.name}</p>
-                        <p className="text-gray-400 text-[9px] lg:text-[11px] mt-0.5 flex items-center gap-0.5 truncate">
+                        <p className="text-gray-500 text-[9px] lg:text-[11px] mt-0.5 flex items-center gap-0.5 truncate">
                           <MapPin className="w-2.5 h-2.5 shrink-0" />{hospital.area}
                         </p>
                       </div>
@@ -478,18 +478,18 @@ useEffect(() => {
           {/* db-mobile-footer */}
           <div className="mt-6 pt-5 border-t border-gray-200 text-center">
             <p className="text-sm font-bold text-gray-800">Doctor<span className="text-teal-500"> Booked</span></p>
-            <p className="text-xs text-gray-400 mt-1">Skip the waiting room. Track your token live.</p>
+            <p className="text-xs text-gray-500 mt-1">Skip the waiting room. Track your token live.</p>
             <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-medium text-gray-500">
               <button type="button" onClick={() => navigate({ path: "/about" })} className="hover:text-teal-600">About Us</button>
               <button type="button" onClick={() => navigate({ path: "/terms" })} className="hover:text-teal-600">Terms &amp; Conditions</button>
               <button type="button" onClick={() => navigate({ path: "/privacy" })} className="hover:text-teal-600">Privacy Policy</button>
             </div>
-            <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-gray-400">
+            <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-gray-500">
               <button type="button" onClick={() => navigate({ path: "/hospital-admin/login" })} className="hover:text-teal-600">Hospital Admin Login</button>
               <button type="button" onClick={() => navigate({ path: "/pharmacy-owner/login" })} className="hover:text-teal-600">Pharmacy Owner Login</button>
               <button type="button" onClick={() => navigate({ path: "/lab-admin/login" })} className="hover:text-teal-600">Lab Staff Login</button>
             </div>
-            <p className="mt-4 text-[11px] text-gray-400">Copyright &copy; 2026, DoctorBooked. All rights reserved.</p>
+            <p className="mt-4 text-[11px] text-gray-500">Copyright &copy; 2026, DoctorBooked. All rights reserved.</p>
           </div>
         </div>
       </div>
@@ -582,7 +582,7 @@ useEffect(() => {
             )}
             <div className={`absolute top-3 left-3 z-10 flex gap-2 ${mapExpanded ? "w-[440px] max-w-[calc(100%-4rem)]" : "right-14"}`}>
               <div className="relative flex-1 min-w-0">
-                <Search className="absolute left-3 top-2.5 w-4 h-4 text-gray-400" />
+                <Search className="absolute left-3 top-2.5 w-4 h-4 text-gray-500" />
                 <input value={search} onChange={e => setSearch(e.target.value)}
                   placeholder="Search hospitals, doctors or areas"
                   className="w-full pl-9 pr-3 py-2 rounded-lg border border-gray-200 bg-white text-sm shadow-md focus:outline-none focus:ring-2 focus:ring-teal-400" />
@@ -674,7 +674,7 @@ useEffect(() => {
                 </button>
               </div>
               <div className={`flex-1 min-h-0 overflow-y-auto ${big ? "grid grid-cols-2 gap-x-3 gap-y-1.5 content-start" : "space-y-1.5"}`}>
-                {nearbyHospitals.length === 0 && <p className="text-xs text-gray-400 py-2">No hospitals available yet</p>}
+                {nearbyHospitals.length === 0 && <p className="text-xs text-gray-500 py-2">No hospitals available yet</p>}
                 {nearbyHospitals.map((hospital) => {
                   const photoUrl = resolvePhotoUrl(hospital.photoUrl);
                   return (

@@ -357,7 +357,7 @@ export default function GstInvoice() {
                     <td className={td}>{money(r.cgAmt)}</td><td className={td}>{money(r.sgAmt)}</td><td className={td + " font-semibold"}>{money(r.total)}</td>
                   </tr>
                 ))}
-                {calc.rows.length === 0 && <tr><td colSpan={12} className="px-3 py-8 text-center text-sm text-gray-400">No sales in this period</td></tr>}
+                {calc.rows.length === 0 && <tr><td colSpan={12} className="px-3 py-8 text-center text-sm text-gray-500">No sales in this period</td></tr>}
               </tbody>
             </table>
           </div>

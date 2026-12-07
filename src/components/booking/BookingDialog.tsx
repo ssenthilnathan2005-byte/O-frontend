@@ -584,7 +584,7 @@ export default function BookingDialog({ doctor, hospital, open, onClose, maxDate
           <div className="space-y-3">
             <div className="bg-gray-50 rounded-xl p-4">
               <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">2. Select Session</p>
-              <p className="text-xs text-gray-400 mb-3">{formatDate(selectedDate)}</p>
+              <p className="text-xs text-gray-500 mb-3">{formatDate(selectedDate)}</p>
               <div className="space-y-2">
                 {(doctor.sessions as SessionType[]).map((session) => {
                   const available    = isSessionAvailableForDate(selectedDate, session, (doctor as any).scheduleConfig, doctor.sessionTimings);
@@ -619,7 +619,7 @@ export default function BookingDialog({ doctor, hospital, open, onClose, maxDate
                       data-ocid="booking.button">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <Clock className="w-4 h-4 text-gray-400" />
+                          <Clock className="w-4 h-4 text-gray-500" />
                           <span className="font-medium text-sm">{getSessionLabelForDate(selectedDate, session, (doctor as any).scheduleConfig, doctor.sessionTimings)}</span>
                         </div>
                         <span className={`text-xs px-2 py-0.5 rounded-full ${
@@ -648,7 +648,7 @@ export default function BookingDialog({ doctor, hospital, open, onClose, maxDate
                 <div>
                   <p className="text-xs text-teal-600 font-semibold uppercase tracking-wide">Your Token</p>
                   <p className="text-sm text-gray-600 mt-1">{doctor.name}</p>
-                  <p className="text-xs text-gray-400">{formatDate(selectedDate)} · {getSessionLabelForDate(selectedDate, selectedSession as SessionType, (doctor as any).scheduleConfig, doctor.sessionTimings)}</p>
+                  <p className="text-xs text-gray-500">{formatDate(selectedDate)} · {getSessionLabelForDate(selectedDate, selectedSession as SessionType, (doctor as any).scheduleConfig, doctor.sessionTimings)}</p>
                 </div>
                 <button type="button" onClick={() => goToStep("for-whom")}
                   className="bg-teal-500 hover:bg-teal-600 text-white px-4 py-2 rounded-full text-sm font-semibold transition-colors"
@@ -670,7 +670,7 @@ export default function BookingDialog({ doctor, hospital, open, onClose, maxDate
           <div className="space-y-4">
             <div className="text-center pb-1">
               <h3 className="font-semibold text-gray-900 text-base">Who is this booking for?</h3>
-              <p className="text-sm text-gray-400 mt-1">This helps us fill in the right details.</p>
+              <p className="text-sm text-gray-500 mt-1">This helps us fill in the right details.</p>
             </div>
             <div className="space-y-3">
               <button
@@ -694,7 +694,7 @@ export default function BookingDialog({ doctor, hospital, open, onClose, maxDate
                 className="w-full p-4 rounded-xl border-2 border-gray-200 hover:border-teal-500 hover:bg-teal-50 transition-all text-left disabled:opacity-50"
               >
                 <p className="font-medium text-gray-900 text-sm">Booking for Myself</p>
-                <p className="text-xs text-gray-400 mt-0.5">
+                <p className="text-xs text-gray-500 mt-0.5">
                   {existingFor(profile?.name)
                     ? `You already have a booking in this session (Token #${existingFor(profile?.name)!.tokenNumber})`
                     : profileLoading
@@ -710,13 +710,13 @@ export default function BookingDialog({ doctor, hospital, open, onClose, maxDate
                 className="w-full p-4 rounded-xl border-2 border-gray-200 hover:border-teal-500 hover:bg-teal-50 transition-all text-left"
               >
                 <p className="font-medium text-gray-900 text-sm">Book for Others</p>
-                <p className="text-xs text-gray-400 mt-0.5">Choose from family members saved in your profile</p>
+                <p className="text-xs text-gray-500 mt-0.5">Choose from family members saved in your profile</p>
               </button>
               {showOthers && (
                 <div className="rounded-xl border border-gray-200 p-3 space-y-3">
                   <p className="text-xs font-medium text-gray-500">Whom do you want to book for?</p>
                   {family.filter(m => m.relation !== "Self").length === 0 ? (
-                    <p className="text-sm text-gray-400">No family members saved yet.</p>
+                    <p className="text-sm text-gray-500">No family members saved yet.</p>
                   ) : (
                     <div className="flex flex-wrap gap-2">
                       {family.filter(m => m.relation !== "Self").map(m => (
@@ -764,7 +764,7 @@ export default function BookingDialog({ doctor, hospital, open, onClose, maxDate
                 <FileText className="w-6 h-6 text-teal-500" />
               </div>
               <h3 className="font-semibold text-gray-900 text-base">Patient Details</h3>
-              <p className="text-sm text-gray-400 mt-1">
+              <p className="text-sm text-gray-500 mt-1">
                 {bookingFor === "self" ? "Just tell us what's wrong — we've filled in the rest." : "Please fill in all details before continuing."}
               </p>
             </div>
@@ -847,9 +847,9 @@ export default function BookingDialog({ doctor, hospital, open, onClose, maxDate
                   );
                   return (
                     <div className="space-y-2">
-                      <p className="text-xs text-gray-400">{matched.label}</p>
+                      <p className="text-xs text-gray-500">{matched.label}</p>
                       <div className="border border-gray-200 rounded-lg overflow-hidden">
-                        <p className="text-xs text-gray-400 px-3 pt-2 pb-1">Select all that apply</p>
+                        <p className="text-xs text-gray-500 px-3 pt-2 pb-1">Select all that apply</p>
                         <div className="max-h-40 overflow-y-auto px-2 pb-2 space-y-1">
                           {matched.symptoms.map((s) => {
                             const active = selectedSymptoms.includes(s);
@@ -978,7 +978,7 @@ export default function BookingDialog({ doctor, hospital, open, onClose, maxDate
                 <div className="py-4 text-center">
                   <Loader2 className="w-8 h-8 animate-spin text-teal-500 mx-auto mb-3" />
                   <p className="text-sm font-medium text-gray-700">Confirming your booking…</p>
-                  <p className="text-xs text-gray-400 mt-1">Please wait</p>
+                  <p className="text-xs text-gray-500 mt-1">Please wait</p>
                 </div>
               ) : (
                 <Button
@@ -993,7 +993,7 @@ export default function BookingDialog({ doctor, hospital, open, onClose, maxDate
             ) : (
               <>
                 {/* Security note */}
-                <div className="flex items-center gap-2 text-xs text-gray-400 justify-center">
+                <div className="flex items-center gap-2 text-xs text-gray-500 justify-center">
                   <ShieldCheck className="w-3.5 h-3.5 text-green-500" />
                   Secured by Razorpay — 100% safe payment
                 </div>
@@ -1002,7 +1002,7 @@ export default function BookingDialog({ doctor, hospital, open, onClose, maxDate
                   <div className="py-4 text-center">
                     <Loader2 className="w-8 h-8 animate-spin text-teal-500 mx-auto mb-3" />
                     <p className="text-sm font-medium text-gray-700">Opening payment gateway…</p>
-                    <p className="text-xs text-gray-400 mt-1">Please wait</p>
+                    <p className="text-xs text-gray-500 mt-1">Please wait</p>
                   </div>
                 ) : (
                   <div className="space-y-2">
@@ -1058,7 +1058,7 @@ export default function BookingDialog({ doctor, hospital, open, onClose, maxDate
                   onClick={goToTracker}
                   data-ocid="booking.secondary_button">Go to Live Tracker</Button>
               </div>
-              <p className="text-[11px] text-gray-400">Auto-opening tracker in a moment...</p>
+              <p className="text-[11px] text-gray-500">Auto-opening tracker in a moment...</p>
             </div>
           </div>
         )}

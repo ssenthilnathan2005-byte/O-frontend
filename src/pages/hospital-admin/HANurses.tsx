@@ -38,7 +38,7 @@ function PasswordInput({ value, onChange, placeholder, autoFocus }: { value: str
       <button
         type="button"
         onClick={() => setShow((s) => !s)}
-        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-teal-600"
+        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-teal-600"
         aria-label={show ? "Hide password" : "Show password"}
       >
         {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -133,9 +133,9 @@ export default function HANurses() {
 
       <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
         {loading ? (
-          <p className="p-6 text-sm text-gray-400">Loading...</p>
+          <p className="p-6 text-sm text-gray-500">Loading...</p>
         ) : nurses.length === 0 ? (
-          <p className="p-6 text-sm text-gray-400">No nurses added yet. Click Add Nurse to create the first login.</p>
+          <p className="p-6 text-sm text-gray-500">No nurses added yet. Click Add Nurse to create the first login.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -155,7 +155,7 @@ export default function HANurses() {
                     <td className="px-4 py-3 text-gray-600">{n.phone}</td>
                     <td className="px-4 py-3">
                       <span className="font-mono tracking-wider text-gray-900">{n.nurse_code}</span>
-                      <button type="button" onClick={() => copy(n.nurse_code, n.id)} className="ml-2 text-gray-400 hover:text-teal-600 align-middle">
+                      <button type="button" onClick={() => copy(n.nurse_code, n.id)} className="ml-2 text-gray-500 hover:text-teal-600 align-middle">
                         {copied === n.id ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                       </button>
                     </td>
@@ -169,7 +169,7 @@ export default function HANurses() {
                         <button type="button" onClick={() => openChangePw(n)} className="flex items-center gap-1 text-xs text-teal-700 hover:underline">
                           <KeyRound className="w-3.5 h-3.5" /> Change password
                         </button>
-                        <button type="button" onClick={() => remove(n)} className="text-gray-400 hover:text-red-600">
+                        <button type="button" onClick={() => remove(n)} className="text-gray-500 hover:text-red-600">
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
@@ -187,7 +187,7 @@ export default function HANurses() {
           <div className="w-full max-w-sm bg-white rounded-2xl p-5 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold text-gray-900">Add Nurse</h2>
-              <button type="button" onClick={() => setShowForm(false)}><X className="w-4 h-4 text-gray-400" /></button>
+              <button type="button" onClick={() => setShowForm(false)}><X className="w-4 h-4 text-gray-500" /></button>
             </div>
             <div className="space-y-1.5">
               <label className="text-sm text-gray-700">Name</label>
@@ -201,7 +201,7 @@ export default function HANurses() {
               <label className="text-sm text-gray-700">Password</label>
               <PasswordInput value={password} onChange={setPassword} placeholder={`Set a password (min ${MIN_PW} characters)`} />
             </div>
-            <p className="text-xs text-gray-400">A Nurse ID is generated automatically. The nurse signs in with this password.</p>
+            <p className="text-xs text-gray-500">A Nurse ID is generated automatically. The nurse signs in with this password.</p>
             <button
               type="button"
               onClick={addNurse}
@@ -219,7 +219,7 @@ export default function HANurses() {
           <div className="w-full max-w-sm bg-white rounded-2xl p-5 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold text-gray-900">Set new password</h2>
-              <button type="button" onClick={() => setPwNurse(null)}><X className="w-4 h-4 text-gray-400" /></button>
+              <button type="button" onClick={() => setPwNurse(null)}><X className="w-4 h-4 text-gray-500" /></button>
             </div>
             <p className="text-sm text-gray-600">
               Nurse: <span className="font-medium text-gray-900">{pwNurse.name}</span>{" "}
@@ -254,7 +254,7 @@ export default function HANurses() {
           <div className="w-full max-w-sm bg-white rounded-2xl p-5 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold text-gray-900">Nurse login created</h2>
-              <button type="button" onClick={() => setCreds(null)}><X className="w-4 h-4 text-gray-400" /></button>
+              <button type="button" onClick={() => setCreds(null)}><X className="w-4 h-4 text-gray-500" /></button>
             </div>
             <p className="text-sm text-gray-600">Share the Nurse ID with {creds.name}. They sign in with the password you set, as it is. You can read or change it later in Password Management.</p>
             <div className="rounded-xl bg-gray-50 p-3">
@@ -263,7 +263,7 @@ export default function HANurses() {
                   <p className="text-xs text-gray-500">Nurse ID</p>
                   <p className="font-mono font-semibold tracking-wider">{creds.nurse_code}</p>
                 </div>
-                <button type="button" onClick={() => copy(creds.nurse_code, "c1")} className="text-gray-400 hover:text-teal-600">
+                <button type="button" onClick={() => copy(creds.nurse_code, "c1")} className="text-gray-500 hover:text-teal-600">
                   {copied === "c1" ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 </button>
               </div>

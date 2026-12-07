@@ -568,10 +568,10 @@ export default function PrescriptionDialog({
                   <div className="flex items-center gap-2 text-sm">
                     <Check className="w-4 h-4 text-green-600 flex-shrink-0" />
                     <span className="font-medium">{med.name}</span>
-                    <span className="text-gray-400">·</span>
+                    <span className="text-gray-500">·</span>
                     <span className="text-gray-500">{dosageText(med)} · {med.duration}</span>
                   </div>
-                  <Pencil className="w-3.5 h-3.5 text-gray-400" />
+                  <Pencil className="w-3.5 h-3.5 text-gray-500" />
                 </div>
               );
             }
@@ -582,7 +582,7 @@ export default function PrescriptionDialog({
                   <Badge variant="outline" className="text-xs">Medicine {idx + 1}</Badge>
                   <div className="flex items-center gap-2">
                     {isMedFilled(med) && (
-                      <button onClick={() => toggleCollapsed(idx)} className="text-gray-400 hover:text-gray-600">
+                      <button onClick={() => toggleCollapsed(idx)} className="text-gray-500 hover:text-gray-600">
                         <Check className="w-4 h-4" />
                       </button>
                     )}
@@ -616,7 +616,7 @@ export default function PrescriptionDialog({
                     </div>
                   )}
                   {med.name.trim().length >= 3 && !isNlem(med.name) && (
-                    <p className="text-[11px] text-gray-400 mt-1">Not on NLEM list (government dispensing)</p>
+                    <p className="text-[11px] text-gray-500 mt-1">Not on NLEM list (government dispensing)</p>
                   )}
                 </div>
 

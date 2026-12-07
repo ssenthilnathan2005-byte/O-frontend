@@ -86,7 +86,7 @@ export default function PatientHistoryModal({
         </div>
 
         <div className="px-5 py-4 space-y-4">
-          {!visits && !error && <p className="text-sm text-gray-400">Loading history...</p>}
+          {!visits && !error && <p className="text-sm text-gray-500">Loading history...</p>}
           {error && <p className="text-sm text-red-600">{error}</p>}
           {visits && visits.length === 0 && (
             <p className="text-sm text-gray-500">No previous visit history available.</p>
@@ -94,7 +94,7 @@ export default function PatientHistoryModal({
           {visits?.map((v) => (
             <div key={v.bookingId} className="rounded-xl border border-gray-100 bg-gray-50 p-4">
               <p className="font-semibold text-gray-900 text-sm">{fmtDate(v.date)}</p>
-              <p className="text-xs text-gray-400 mt-0.5">
+              <p className="text-xs text-gray-500 mt-0.5">
                 {v.session} &middot; Token #{v.tokenNumber}
               </p>
               <div className="mt-2 space-y-1 text-sm text-gray-700">

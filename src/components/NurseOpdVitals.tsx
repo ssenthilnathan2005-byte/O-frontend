@@ -59,7 +59,7 @@ export default function NurseOpdVitals() {
           <Button size="sm" variant="outline" onClick={load}><RefreshCw className="w-4 h-4" /></Button>
         </div>
       </div>
-      {rows.length === 0 && <p className="text-sm text-gray-400">No appointments for this date.</p>}
+      {rows.length === 0 && <p className="text-sm text-gray-500">No appointments for this date.</p>}
       <div className="space-y-2">
         {rows.map((b) => (
           <div key={b.id} className="bg-white rounded-xl border border-gray-100 p-3">

@@ -59,7 +59,7 @@ export default function PresetSuggestions({ complaint, age, onApply, onRemove, a
   if (!loaded) return null;
   if (!presets.length) {
     return (
-      <p className="text-[11px] text-gray-400">
+      <p className="text-[11px] text-gray-500">
         {inpatient ? (doctorId ? "This doctor has no presets yet." : "Select the prescribing doctor to see their presets.") : "No presets yet. Add them in the Presets tab of your dashboard to get one-tap suggestions here."}
       </p>
     );

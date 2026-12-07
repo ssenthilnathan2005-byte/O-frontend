@@ -217,7 +217,7 @@ export default function AboutUsPage() {
           </div>
         </section>
 
-        <p className="text-center text-xs text-gray-400">&copy; 2026 Doctor Booked. All rights reserved.</p>
+        <p className="text-center text-xs text-gray-500">&copy; 2026 Doctor Booked. All rights reserved.</p>
       </main>
     </div>
   );

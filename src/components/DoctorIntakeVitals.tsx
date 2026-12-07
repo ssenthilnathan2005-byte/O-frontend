@@ -31,7 +31,7 @@ export default function DoctorIntakeVitals() {
     catch (e: any) { toast.error(e.message); }
     finally { setSaving(false); }
   }
-  if (!cfg) return <p className="text-sm text-gray-400 p-4">Loading...</p>;
+  if (!cfg) return <p className="text-sm text-gray-500 p-4">Loading...</p>;
   return (
     <Card>
       <CardHeader><CardTitle className="text-base">Intake Vitals <span className="ml-2 text-[10px] font-semibold text-teal-700 bg-teal-50 border border-teal-100 rounded px-1.5 py-0.5">{SRC[cfg.source] || cfg.source}</span></CardTitle></CardHeader>
@@ -49,7 +49,7 @@ export default function DoctorIntakeVitals() {
           {(cfg.allFields || []).map((f: any) => (
             <label key={f.key} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
               <input type="checkbox" checked={on.includes(f.key)} onChange={() => toggle(f.key)} />
-              {f.label}{f.unit ? <span className="text-gray-400 text-xs">({f.unit})</span> : null}
+              {f.label}{f.unit ? <span className="text-gray-500 text-xs">({f.unit})</span> : null}
             </label>
           ))}
         </div>

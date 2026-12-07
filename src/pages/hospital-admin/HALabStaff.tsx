@@ -58,9 +58,9 @@ export default function HALabStaff({ hospitalId }: { hospitalId: string }) {
       <button onClick={() => setOpen((v) => !v)} className="w-full flex items-center justify-between px-4 py-3 text-left">
         <div>
           <p className="font-medium text-sm">Lab staff logins ({list.length})</p>
-          <p className="text-xs text-gray-400">Staff who update sample status and results</p>
+          <p className="text-xs text-gray-500">Staff who update sample status and results</p>
         </div>
-        <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${open ? "rotate-180" : ""}`} />
+        <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
         <div className="px-4 pb-4 space-y-3 border-t pt-3">
@@ -83,7 +83,7 @@ export default function HALabStaff({ hospitalId }: { hospitalId: string }) {
                 <div key={s.id} className="flex items-center justify-between px-3 py-2 gap-2">
                   <div className="min-w-0">
                     <p className="text-sm font-medium truncate">{s.name}</p>
-                    <p className="text-xs text-gray-400">{s.phone || "no phone"}</p>
+                    <p className="text-xs text-gray-500">{s.phone || "no phone"}</p>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <button onClick={() => copy(s.code)} className="flex items-center gap-1 font-mono text-xs bg-gray-100 px-2 py-1 rounded">

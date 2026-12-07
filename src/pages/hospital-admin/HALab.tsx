@@ -26,7 +26,7 @@ const STATUS_COLORS: Record<string,string> = {
   sample_collected:"bg-blue-50 text-blue-700",
   processing:"bg-blue-50 text-blue-700",
   report_ready:"bg-green-50 text-green-700",
-  cancelled:"bg-gray-100 text-gray-400",
+  cancelled:"bg-gray-100 text-gray-500",
 };
 const STATUS_LABELS: Record<string,string> = {
   ordered:"ordered", sample_collected:"ordered", processing:"ordered",
@@ -185,7 +185,7 @@ export default function HALab() {
       <div className="flex items-center justify-between bg-white border rounded-xl px-4 py-3">
         <div className="min-w-0">
           <p className="font-medium text-sm">Lab facility for patients</p>
-          <p className="text-xs text-gray-400 leading-snug">
+          <p className="text-xs text-gray-500 leading-snug">
             {hasLab
               ? `Patients can see and book your ${tests.filter(t => t.is_active).length} active tests`
               : "Turn on to show your tests to patients on the hospital page"}
@@ -232,7 +232,7 @@ export default function HALab() {
             onChange={e => setSearch(e.target.value)} className="max-w-sm" />
 
           {filteredOrders.length === 0 ? (
-            <div className="text-center py-16 text-gray-400">No orders found.</div>
+            <div className="text-center py-16 text-gray-500">No orders found.</div>
           ) : (
             <div className="space-y-2">
               {filteredOrders.map(order => (
@@ -253,11 +253,11 @@ export default function HALab() {
                           {order.phone ? ` · ${shortPhone(order.phone)}` : ""}
                         </p>
                       )}
-                      {order.doctor_name && <p className="text-xs text-gray-400">Dr. {order.doctor_name}</p>}
+                      {order.doctor_name && <p className="text-xs text-gray-500">Dr. {order.doctor_name}</p>}
                       {order.result_value && (
                         <p className="text-xs text-green-700 mt-1 font-medium">Result: {order.result_value}</p>
                       )}
-                      <p className="text-xs text-gray-400 mt-1">{new Date(order.ordered_at).toLocaleString()}</p>
+                      <p className="text-xs text-gray-500 mt-1">{new Date(order.ordered_at).toLocaleString()}</p>
                     </div>
                     <div className="flex flex-col items-end gap-2">
                       <span className={`px-2 py-0.5 rounded-full text-xs font-medium capitalize ${STATUS_COLORS[order.status]||""}`}>
@@ -300,7 +300,7 @@ export default function HALab() {
             </thead>
             <tbody>
               {tests.length === 0 && (
-                <tr><td colSpan={6} className="text-center py-10 text-gray-400">No tests added yet.</td></tr>
+                <tr><td colSpan={6} className="text-center py-10 text-gray-500">No tests added yet.</td></tr>
               )}
               {tests.map(t => (
                 <tr key={t.id} className="border-t hover:bg-muted/20 transition-colors">

@@ -166,7 +166,7 @@ export default function HAPasswordManagement() {
         ))}
         <button type="button" onClick={() => load()} title="Refresh" className="ml-auto rounded-lg border border-gray-200 p-2 hover:bg-gray-50"><RefreshCw className="h-4 w-4" /></button>
         <div className="relative w-full sm:w-64">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
           <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search name or login ID"
             className="w-full rounded-lg border border-gray-200 py-2 pl-8 pr-3 text-sm outline-none focus:border-teal-400" />
         </div>
@@ -181,8 +181,8 @@ export default function HAPasswordManagement() {
             </tr>
           </thead>
           <tbody>
-            {loading && <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-400"><Loader2 className="mx-auto h-5 w-5 animate-spin" /></td></tr>}
-            {!loading && shown.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-400">No users found</td></tr>}
+            {loading && <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-500"><Loader2 className="mx-auto h-5 w-5 animate-spin" /></td></tr>}
+            {!loading && shown.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-500">No users found</td></tr>}
             {shown.map(r => (
               <tr key={r.type + r.id} className="border-b border-gray-50 last:border-0">
                 <td className="px-4 py-3 font-medium text-gray-900">{r.name}</td>
@@ -191,7 +191,7 @@ export default function HAPasswordManagement() {
                 <td className="px-4 py-3"><span className={"rounded-full px-2 py-0.5 text-xs font-medium " + statusClass(r.status)}>{r.status}</span></td>
                 <td className="px-4 py-3">
                   <div className="text-xs text-gray-700">{fmtWhen(r.lastUpdatedAt)}</div>
-                  {r.lastUpdatedNote && <div className="text-[11px] text-gray-400">{r.lastUpdatedNote}</div>}
+                  {r.lastUpdatedNote && <div className="text-[11px] text-gray-500">{r.lastUpdatedNote}</div>}
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex justify-end gap-1.5">
@@ -206,8 +206,8 @@ export default function HAPasswordManagement() {
       </div>
 
       <div className="space-y-2 md:hidden">
-        {loading && <div className="rounded-xl border border-gray-200 bg-white py-8 text-center text-gray-400"><Loader2 className="mx-auto h-5 w-5 animate-spin" /></div>}
-        {!loading && shown.length === 0 && <div className="rounded-xl border border-gray-200 bg-white py-8 text-center text-sm text-gray-400">No users found</div>}
+        {loading && <div className="rounded-xl border border-gray-200 bg-white py-8 text-center text-gray-500"><Loader2 className="mx-auto h-5 w-5 animate-spin" /></div>}
+        {!loading && shown.length === 0 && <div className="rounded-xl border border-gray-200 bg-white py-8 text-center text-sm text-gray-500">No users found</div>}
         {shown.map(r => (
           <div key={r.type + r.id} className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
             <div className="flex items-start justify-between gap-2">
@@ -220,7 +220,7 @@ export default function HAPasswordManagement() {
             <div className="mt-2 flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <span className="text-xs text-gray-500">{r.role}</span>
-                <p className="text-[11px] text-gray-400">Updated: {fmtWhen(r.lastUpdatedAt)}{r.lastUpdatedNote ? " · " + r.lastUpdatedNote : ""}</p>
+                <p className="text-[11px] text-gray-500">Updated: {fmtWhen(r.lastUpdatedAt)}{r.lastUpdatedNote ? " · " + r.lastUpdatedNote : ""}</p>
               </div>
               <div className="flex gap-1.5">
                 <button type="button" onClick={() => open("show", r)} className="flex items-center gap-1 rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs hover:bg-gray-50"><Eye className="h-3.5 w-3.5" />Show</button>

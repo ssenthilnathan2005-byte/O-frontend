@@ -63,7 +63,7 @@ function RevenuePanel() {
     <div className="bg-white rounded-2xl border border-gray-100 p-4">
       <p className="text-xs text-gray-500">{label}</p>
       <p className="text-xl font-bold text-gray-900 mt-1">{value}</p>
-      {sub && <p className="text-xs text-gray-400 mt-0.5">{sub}</p>}
+      {sub && <p className="text-xs text-gray-500 mt-0.5">{sub}</p>}
     </div>
   );
 

@@ -55,7 +55,7 @@ export default function FollowUpMark({ bookingId, patientId, label, corner }: { 
               {ok ? `Day ${data.daysSince} of ${data.followUpDays}` : `Overdue, was asked to return by ${fmt(data.followUpDate)}`}
             </p>
           </div>
-          <button type="button" aria-label="Close" onClick={(e) => { e.stopPropagation(); setOpen(false); }} className="shrink-0 rounded-full p-1 text-gray-400 hover:text-gray-600 hover:bg-gray-100"><X className="w-5 h-5" /></button>
+          <button type="button" aria-label="Close" onClick={(e) => { e.stopPropagation(); setOpen(false); }} className="shrink-0 rounded-full p-1 text-gray-500 hover:text-gray-600 hover:bg-gray-100"><X className="w-5 h-5" /></button>
         </div>
         <div className="px-6 py-5 space-y-4 text-sm text-gray-800">
           <p className="text-xs text-gray-500">Previous visit: {fmt(prev.date)} · {prev.session}</p>

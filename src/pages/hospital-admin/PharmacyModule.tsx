@@ -91,7 +91,7 @@ function useRange() {
       {preset === "custom" && (
         <>
           <DateInput value={cf} max={ct || undefined} onChange={e => setCf(e.target.value)} className="border border-gray-200 rounded-md text-sm px-2 py-1.5 bg-white" />
-          <span className="text-gray-400 text-sm">to</span>
+          <span className="text-gray-500 text-sm">to</span>
           <DateInput value={ct} min={cf || undefined} onChange={e => setCt(e.target.value)} className="border border-gray-200 rounded-md text-sm px-2 py-1.5 bg-white" />
         </>
       )}
@@ -117,7 +117,7 @@ function Stat({ label, value, sub, color, onClick, hint }: { label: string; valu
     <div {...click} className={"bg-white rounded-xl border border-gray-100 p-4" + (onClick ? " cursor-pointer hover:border-teal-300 hover:shadow-sm transition focus:outline-none focus:ring-2 focus:ring-teal-200" : "")}>
       <p className="text-xs text-gray-500">{label}</p>
       <p className={"text-2xl font-bold mt-1 " + (color || "text-gray-900")}>{value}</p>
-      {sub && <p className="text-xs text-gray-400 mt-1">{sub}</p>}
+      {sub && <p className="text-xs text-gray-500 mt-1">{sub}</p>}
       {hint && <p className="text-xs text-teal-700 mt-1">{hint}</p>}
     </div>
   );
@@ -176,7 +176,7 @@ function GstByHsn({ hsn, gst, reason, original, itemId, onChange }: {
       <Fld label="GST %" type="number" value={gst} onChange={v => onChange({ gst: v })} />
       <Fld label="HSN code (4-8 digits)" type="text" value={hsn} onChange={v => onChange({ hsn: v })} />
       <div className="col-span-2 space-y-1.5 -mt-1">
-        {!digits && <p className="text-xs text-gray-400">Enter the HSN code and the GST % is filled in automatically.</p>}
+        {!digits && <p className="text-xs text-gray-500">Enter the HSN code and the GST % is filled in automatically.</p>}
         {ok && !differs && <p className="text-xs text-emerald-700">Standard GST for HSN {info!.hsn} is {info!.rate}% (from {info!.effectiveFrom}). {info!.source}</p>}
         {ok && differs && (
           <p className="text-xs text-amber-700">Standard GST for HSN {info!.hsn} is {info!.rate}%, but {g}% is entered.{" "}
@@ -274,13 +274,13 @@ function GstReviewModal({ onClose }: { onClose: () => void }) {
                     {list.map(x => (
                       <tr key={x.id} className="border-t border-gray-100">
                         <td className={TD}>{x.status === "ok" ? <input type="checkbox" checked={!!sel[x.id]} onChange={e => setSel(s => ({ ...s, [x.id]: e.target.checked }))} /> : null}</td>
-                        <td className={TD + " font-medium min-w-[160px]"}>{x.name}{x.brandName ? <span className="block text-xs font-normal text-gray-400">{x.brandName}</span> : null}</td>
-                        <td className={TD}>{x.hsn || <span className="text-gray-400">-</span>}</td>
+                        <td className={TD + " font-medium min-w-[160px]"}>{x.name}{x.brandName ? <span className="block text-xs font-normal text-gray-500">{x.brandName}</span> : null}</td>
+                        <td className={TD}>{x.hsn || <span className="text-gray-500">-</span>}</td>
                         <td className={TD}>{tab === "different" ? (x.currentRate ?? "-") + "%" : <span className="text-red-600 text-xs">missing</span>}</td>
                         <td className={TD + " text-xs " + (x.status === "ok" ? "text-emerald-700" : "text-amber-700") + " min-w-[220px]"}>{statusText(x)}</td>
                       </tr>
                     ))}
-                    {list.length === 0 && <tr><td colSpan={5} className="px-3 py-8 text-center text-sm text-gray-400">{tab === "missing" ? "No medicines are missing a GST %" : "Every saved GST % matches its HSN rule"}</td></tr>}
+                    {list.length === 0 && <tr><td colSpan={5} className="px-3 py-8 text-center text-sm text-gray-500">{tab === "missing" ? "No medicines are missing a GST %" : "Every saved GST % matches its HSN rule"}</td></tr>}
                   </tbody>
                 </table>
               </div>
@@ -391,8 +391,8 @@ function MarginDetailsModal({ from, to, onClose }: { from: string; to: string; o
                           {d.gstRegistered && <td className={TD}>{m.gstMissing ? <span className="text-amber-700" title="GST % missing">?</span> : inr(m.gst)}</td>}
                           <td className={TD}>{inr(m.revenue)}</td>
                           <td className={TD}>{inr(m.cost)}</td>
-                          <td className={TD}>{m.kind === "net" ? inr(m.otherCost) : <span className="text-gray-400" title="Not entered">-</span>}</td>
-                          <td className={TD + " font-semibold " + (m.margin < 0 ? "text-red-600" : "text-emerald-700")}>{inr(m.margin)}{m.kind === "gross" && <span className="block text-[10px] font-normal text-gray-400">gross</span>}</td>
+                          <td className={TD}>{m.kind === "net" ? inr(m.otherCost) : <span className="text-gray-500" title="Not entered">-</span>}</td>
+                          <td className={TD + " font-semibold " + (m.margin < 0 ? "text-red-600" : "text-emerald-700")}>{inr(m.margin)}{m.kind === "gross" && <span className="block text-[10px] font-normal text-gray-500">gross</span>}</td>
                           <td className={TD}>{pct(m.marginPct)}</td>
                           <td className={TD}>{pct(m.markupPct)}</td>
                           <td className={TD + " " + note + (m.issue === "below_cost" ? "text-red-600" : "text-amber-700")}>
@@ -401,7 +401,7 @@ function MarginDetailsModal({ from, to, onClose }: { from: string; to: string; o
                           </td>
                         </tr>
                       ))}
-                      {d.medicines.length === 0 && <tr><td colSpan={12} className="px-3 py-8 text-center text-sm text-gray-400">No medicines were handed over in this period</td></tr>}
+                      {d.medicines.length === 0 && <tr><td colSpan={12} className="px-3 py-8 text-center text-sm text-gray-500">No medicines were handed over in this period</td></tr>}
                     </tbody>
                   </table>
                 </div>
@@ -425,7 +425,7 @@ function MarginDetailsModal({ from, to, onClose }: { from: string; to: string; o
                           <td className={TD + " font-semibold " + (r.margin < 0 ? "text-red-600" : "text-emerald-700")}>{inr(r.margin)}</td>
                         </tr>
                       ))}
-                      {d.prescriptions.length === 0 && <tr><td colSpan={9} className="px-3 py-8 text-center text-sm text-gray-400">No prescriptions in this period</td></tr>}
+                      {d.prescriptions.length === 0 && <tr><td colSpan={9} className="px-3 py-8 text-center text-sm text-gray-500">No prescriptions in this period</td></tr>}
                     </tbody>
                   </table>
                   {sm.prescriptions > d.prescriptions.length && <p className="text-xs text-gray-500 px-3 py-2">Showing the latest {d.prescriptions.length} of {sm.prescriptions} prescriptions.</p>}
@@ -581,7 +581,7 @@ function packLabels(cat?: string | null) {
 function PackPreview({ cat, tps, spb, mrp, pbox, boxes = "", strips = "", tablets = "" }: { cat?: string; tps: string; spb: string; mrp: string; pbox: string; boxes?: string; strips?: string; tablets?: string }) {
   const t = nOrNaN(tps), s = nOrNaN(spb), m = nOrNaN(mrp), p = nOrNaN(pbox);
   const L = packLabels(cat);
-  if (!(t >= 1) || !(s >= 1)) return <p className="text-xs text-gray-400">Enter {L.perStrip.toLowerCase()} and {L.perBox.toLowerCase()} to see the calculation.</p>;
+  if (!(t >= 1) || !(s >= 1)) return <p className="text-xs text-gray-500">Enter {L.perStrip.toLowerCase()} and {L.perBox.toLowerCase()} to see the calculation.</p>;
   const perBox = t * s;
   const mrpTab = m >= 0 ? m / t : NaN;
   const costTab = p >= 0 ? p / s / t : NaN;
@@ -853,20 +853,20 @@ export function PharmInventory({ readOnly = false, iconActions = false }: { read
             {shown.map(r => (
               <tr key={r.id} className="border-t border-gray-100">
                 <td className={TD + " font-medium"}>{r.name}{r.schedule && r.schedule !== "none" && <span className="ml-2 px-1.5 py-0.5 rounded bg-red-50 text-red-700 text-xs">{r.schedule}</span>}<span className="block text-[11px] font-normal text-gray-500">{r.hsnCode ? "HSN " + r.hsnCode : <span className="text-red-600">HSN missing</span>}{r.gstPercent != null ? ", GST " + r.gstPercent + "%" : <span className="text-red-600">, GST % missing</span>}</span></td>
-                <td className={TD + " min-w-[7rem]"}>{r.brandName ? r.brandName : <span className="text-gray-400">-</span>}</td>
+                <td className={TD + " min-w-[7rem]"}>{r.brandName ? r.brandName : <span className="text-gray-500">-</span>}</td>
                 <td className={TD}>{r.medCategory || "-"}</td>
-                <td className={TD}>{fmtQty(r.quantity)} {unitWord(r, r.quantity)}{availText(r) && <span className="text-xs text-gray-400"> ({availText(r)})</span>}</td>
+                <td className={TD}>{fmtQty(r.quantity)} {unitWord(r, r.quantity)}{availText(r) && <span className="text-xs text-gray-500"> ({availText(r)})</span>}</td>
                 <td className={TD}>{r.batches && r.batches.length > 0 ? (<div className="space-y-0.5">{r.batches.map((b, i) => (<div key={i} className="text-xs whitespace-nowrap">{b.batchNo ? "Batch " + b.batchNo : "No batch recorded"} - {b.expiryDate || "no expiry"} - {fmtQty(b.tablets / (r.packSize || 1))} {unitWord(r, b.tablets / (r.packSize || 1))}</div>))}</div>) : (r.expiryDate || "-")}</td>
                 <td className={TD}>{r.supplier || "-"}</td>
                 <td className={TD}>{r.location || "-"}</td>
-                <td className={TD}>{r.reorderLevel}{r.packSize > 1 && <span className="text-xs text-gray-400"> ({Math.round(r.reorderLevel * r.packSize)} {packLabels(r.medCategory).us})</span>}</td>
-                <td className={TD}>{inr(r.sellingPrice)}{r.sellingPrice != null && r.packSize > 1 && <span className="text-xs text-gray-400"> ({rs(r.sellingPrice / r.packSize)}/{packLabels(r.medCategory).us})</span>}</td>
+                <td className={TD}>{r.reorderLevel}{r.packSize > 1 && <span className="text-xs text-gray-500"> ({Math.round(r.reorderLevel * r.packSize)} {packLabels(r.medCategory).us})</span>}</td>
+                <td className={TD}>{inr(r.sellingPrice)}{r.sellingPrice != null && r.packSize > 1 && <span className="text-xs text-gray-500"> ({rs(r.sellingPrice / r.packSize)}/{packLabels(r.medCategory).us})</span>}</td>
                 <td className={TD + " min-w-[120px]"}>
-                  {!r.margin ? <span className="text-xs text-gray-400" title="Save a purchase price to see the margin">-</span> : (
+                  {!r.margin ? <span className="text-xs text-gray-500" title="Save a purchase price to see the margin">-</span> : (
                     <>
                       <span className={"font-medium " + (r.margin.amount < 0 ? "text-red-600" : "text-emerald-700")}>{inr(r.margin.amount)}</span>
                       <span className="text-xs text-gray-500"> ({r.margin.pct == null ? "N/A" : (Math.round(r.margin.pct * 10) / 10) + "%"})</span>
-                      <span className="block text-[11px] text-gray-400" title={r.margin.kind === "gross" ? "Other direct cost not entered, so this is a gross margin" : "After other direct costs"}>{r.margin.kind === "gross" ? "gross margin" : "net margin"}{r.margin.gstMissing ? " \u00B7 GST % missing" : ""}</span>
+                      <span className="block text-[11px] text-gray-500" title={r.margin.kind === "gross" ? "Other direct cost not entered, so this is a gross margin" : "After other direct costs"}>{r.margin.kind === "gross" ? "gross margin" : "net margin"}{r.margin.gstMissing ? " \u00B7 GST % missing" : ""}</span>
                     </>
                   )}
                 </td>
@@ -890,7 +890,7 @@ export function PharmInventory({ readOnly = false, iconActions = false }: { read
                 ))}</td>
               </tr>
             ))}
-            {shown.length === 0 && <tr><td colSpan={12} className="px-3 py-8 text-center text-sm text-gray-400">No medicines found</td></tr>}
+            {shown.length === 0 && <tr><td colSpan={12} className="px-3 py-8 text-center text-sm text-gray-500">No medicines found</td></tr>}
           </tbody>
         </table>
       </div>
@@ -949,7 +949,7 @@ export function PharmInventory({ readOnly = false, iconActions = false }: { read
               <Fld label={"Other direct cost per " + packLabels(nf.medCategory).s + " (\u20B9, optional)"} type="number" value={nf.otherDirectCost} onChange={v => setNf(p => ({ ...p, otherDirectCost: v }))} />
               <label className="col-span-2 flex items-start gap-2 text-sm text-gray-600">
                 <input type="checkbox" className="mt-0.5" checked={nf.purchaseIncludesGst} onChange={e => setNf(p => ({ ...p, purchaseIncludesGst: e.target.checked }))} />
-                <span>Purchase price includes GST <span className="block text-xs text-gray-400">Tick when the invoice rate already has GST in it (most do). Used only to work out margin.</span></span>
+                <span>Purchase price includes GST <span className="block text-xs text-gray-500">Tick when the invoice rate already has GST in it (most do). Used only to work out margin.</span></span>
               </label>
             </div>
             <PackPreview cat={nf.medCategory} tps={nf.tabletsPerStrip} spb={nf.stripsPerBox} mrp={nf.mrpStrip} pbox={nf.purchaseBox} boxes={nf.boxes} strips={nf.strips} tablets={nf.tablets} />
@@ -994,7 +994,7 @@ export function PharmInventory({ readOnly = false, iconActions = false }: { read
               <Fld label={"Other direct cost per " + packLabels(f.medCategory).s + " (\u20B9, optional)"} type="number" value={pf.otherDirectCost} onChange={v => setPf(p => ({ ...p, otherDirectCost: v }))} />
               <label className="col-span-2 flex items-start gap-2 text-sm text-gray-600">
                 <input type="checkbox" className="mt-0.5" checked={pf.purchaseIncludesGst} onChange={e => setPf(p => ({ ...p, purchaseIncludesGst: e.target.checked }))} />
-                <span>Purchase price includes GST <span className="block text-xs text-gray-400">Tick when the invoice rate already has GST in it (most do). Used only to work out margin.</span></span>
+                <span>Purchase price includes GST <span className="block text-xs text-gray-500">Tick when the invoice rate already has GST in it (most do). Used only to work out margin.</span></span>
               </label>
               <Fld label={"Reorder level (" + packLabels(f.medCategory).ss + ")"} type="number" value={pf.reorderLevel} onChange={v => setPf(p => ({ ...p, reorderLevel: v }))} />
             </div>
@@ -1051,7 +1051,7 @@ export function PharmInventory({ readOnly = false, iconActions = false }: { read
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={() => setHist(null)}>
           <div className="bg-white rounded-xl p-5 w-full max-w-lg space-y-3" onClick={e => e.stopPropagation()}>
             <p className="font-semibold text-gray-900">Stock History: {hist.name}</p>
-            {histLoading ? <p className="text-sm text-gray-400">Loading...</p> : histRows.length === 0 ? <p className="text-sm text-gray-400">No transactions yet</p> : (
+            {histLoading ? <p className="text-sm text-gray-500">Loading...</p> : histRows.length === 0 ? <p className="text-sm text-gray-500">No transactions yet</p> : (
               <div className="max-h-80 overflow-y-auto">
                 <table className="w-full"><thead className="bg-gray-50"><tr>{["Date", "Type", "Qty", "Reason"].map(x => <th key={x} className={TH}>{x}</th>)}</tr></thead>
                   <tbody>{histRows.map(t => (
@@ -1179,7 +1179,7 @@ export function PharmPatients() {
                 <td className={TD}>{r.doctorName}</td>
                 <td className={TD}>
                   {r.medicines.map((m, i) => (
-                    <div key={i}>{m.name}{m.tablets != null ? " x " + pbQty(m.name, m.tablets) : ""}{m.dosage ? <span className="text-xs text-gray-400"> ({m.dosage})</span> : null}</div>
+                    <div key={i}>{m.name}{m.tablets != null ? " x " + pbQty(m.name, m.tablets) : ""}{m.dosage ? <span className="text-xs text-gray-500"> ({m.dosage})</span> : null}</div>
                   ))}
                 </td>
                 <td className={TD}>
@@ -1191,7 +1191,7 @@ export function PharmPatients() {
                 <td className={TD}><button type="button" onClick={() => { setBuyerG(""); openInvoice(r.prescriptionId); }} className="text-teal-700 text-sm hover:underline">Invoice</button></td>
               </tr>
             ))}
-            {rows.length === 0 && <tr><td colSpan={8} className="px-3 py-8 text-center text-sm text-gray-400">No dispensing records in this period</td></tr>}
+            {rows.length === 0 && <tr><td colSpan={8} className="px-3 py-8 text-center text-sm text-gray-500">No dispensing records in this period</td></tr>}
           </tbody>
         </table>
       </div>
@@ -1222,7 +1222,7 @@ export function PharmPatients() {
                 {inv.supplyType === "inter" && <p className="text-xs text-teal-700">Inter-state sale: the printed tax invoice shows IGST instead of CGST + SGST.</p>}
               </div>
             )}
-            <p className="text-xs text-gray-400">{fmtTime(inv.issuedAt)}</p>
+            <p className="text-xs text-gray-500">{fmtTime(inv.issuedAt)}</p>
             <div className="flex justify-end gap-2"><button type="button" onClick={() => { if (!printInvoice(inv)) alert("Allow pop-ups to print the invoice"); }} className="px-3 py-1.5 text-sm rounded-md bg-teal-600 text-white">Print</button><button type="button" onClick={() => setInv(null)} className="px-3 py-1.5 text-sm rounded-md border border-gray-200">Close</button></div>
           </div>
         </div>
@@ -1284,7 +1284,7 @@ export function PharmSold() {
                 <td className={TD}>{inr(rev(r))}</td>
               </tr>
             ))}
-            {shown.length === 0 && <tr><td colSpan={4} className="px-3 py-8 text-center text-sm text-gray-400">Nothing sold in this period yet</td></tr>}
+            {shown.length === 0 && <tr><td colSpan={4} className="px-3 py-8 text-center text-sm text-gray-500">Nothing sold in this period yet</td></tr>}
           </tbody>
           {shown.length > 0 && (
             <tfoot><tr className="border-t border-gray-200 bg-gray-50 font-semibold">

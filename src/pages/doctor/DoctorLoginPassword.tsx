@@ -18,7 +18,7 @@ function PasswordInput({ id, label, value, onChange, autoComplete }: {
         <Input id={id} type={show ? "text" : "password"} value={value} autoComplete={autoComplete}
           onChange={(e) => onChange(e.target.value)} className="pr-10" />
         <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? "Hide password" : "Show password"}
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-gray-400 hover:text-gray-700">
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-gray-500 hover:text-gray-700">
           {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </button>
       </div>
@@ -84,7 +84,7 @@ export default function DoctorLoginPassword() {
   return (
     <div className="space-y-1.5">
       <Label className="flex items-center gap-1.5 text-sm font-medium">
-        <KeyRound className="h-3.5 w-3.5 text-gray-400" /> Login Password
+        <KeyRound className="h-3.5 w-3.5 text-gray-500" /> Login Password
       </Label>
       <div className="relative">
         <Input value={shown ?? "••••••••••"} readOnly aria-label="Login password"

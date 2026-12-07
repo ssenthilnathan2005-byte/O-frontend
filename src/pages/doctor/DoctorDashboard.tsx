@@ -1382,7 +1382,7 @@ export default function DoctorDashboard() {
             {/* ── Current Position shown to patients ── */}
             <Card className="border border-gray-100 shadow-sm">
               <CardContent className="p-5">
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">
+                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
                   Current Position Shown to Patients
                 </p>
                 <p className="text-sm text-gray-500 mb-3">
@@ -1685,7 +1685,7 @@ export default function DoctorDashboard() {
                               onChange={(e) => setCloseReason(e.target.value)}
                               rows={3}
                             />
-                            <p className="text-xs text-gray-400">
+                            <p className="text-xs text-gray-500">
                               This will be shown to patients who weren't seen today.
                             </p>
                           </div>
@@ -1783,7 +1783,7 @@ export default function DoctorDashboard() {
                         <p className="text-gray-700 font-semibold text-sm">
                           Session Not Yet Started
                         </p>
-                        <p className="text-gray-400 text-xs mt-1">
+                        <p className="text-gray-500 text-xs mt-1">
                           Scheduled for{" "}
                           {new Date(`${regDate}T00:00:00`).toLocaleDateString("en-IN",
                             { weekday: "long", day: "numeric", month: "long" }
@@ -1817,7 +1817,7 @@ export default function DoctorDashboard() {
                         <p className="text-gray-700 font-semibold text-sm">
                           Session Starts at {getSessionStartTime(regSession)}
                         </p>
-                        <p className="text-gray-400 text-xs mt-1">
+                        <p className="text-gray-500 text-xs mt-1">
                           Unlocks 30 min before start. You can see booked tokens above.
                         </p>
                         <Button
@@ -1873,27 +1873,27 @@ export default function DoctorDashboard() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
                 <div>
                   <p className="font-semibold text-gray-900">All patients in one view</p>
-                  <p className="text-xs text-gray-400 mt-0.5">Switch between patients who are waiting and patients who already visited.</p>
+                  <p className="text-xs text-gray-500 mt-0.5">Switch between patients who are waiting and patients who already visited.</p>
                 </div>
                 <div className="flex gap-2 flex-wrap">
                   <button
                     type="button"
                     onClick={() => setLiveTokensView("tovisit")}
-                    className={`px-4 py-1.5 rounded-full text-sm font-medium border transition ${liveTokensView === "tovisit" ? "bg-white border-gray-300 text-gray-800 shadow-sm" : "border-transparent text-gray-400 hover:text-gray-600"}`}
+                    className={`px-4 py-1.5 rounded-full text-sm font-medium border transition ${liveTokensView === "tovisit" ? "bg-white border-gray-300 text-gray-800 shadow-sm" : "border-transparent text-gray-500 hover:text-gray-600"}`}
                   >
                     To Visit ({liveToVisit.length})
                   </button>
                   <button
                     type="button"
                     onClick={() => setLiveTokensView("visited")}
-                    className={`px-4 py-1.5 rounded-full text-sm font-medium border transition ${liveTokensView === "visited" ? "bg-white border-gray-300 text-gray-800 shadow-sm" : "border-transparent text-gray-400 hover:text-gray-600"}`}
+                    className={`px-4 py-1.5 rounded-full text-sm font-medium border transition ${liveTokensView === "visited" ? "bg-white border-gray-300 text-gray-800 shadow-sm" : "border-transparent text-gray-500 hover:text-gray-600"}`}
                   >
                     Visited ({liveVisited.length})
                   </button>
                   <button
                     type="button"
                     onClick={() => setLiveTokensView("archived")}
-                    className={`px-4 py-1.5 rounded-full text-sm font-medium border transition ${liveTokensView === "archived" ? "bg-white border-gray-300 text-gray-800 shadow-sm" : "border-transparent text-gray-400 hover:text-gray-600"}`}
+                    className={`px-4 py-1.5 rounded-full text-sm font-medium border transition ${liveTokensView === "archived" ? "bg-white border-gray-300 text-gray-800 shadow-sm" : "border-transparent text-gray-500 hover:text-gray-600"}`}
                   >
                     Archived ({liveArchived.length})
                   </button>
@@ -1951,7 +1951,7 @@ export default function DoctorDashboard() {
               </div>
 
               {(liveTokensView === "tovisit" ? liveToVisit : liveTokensView === "visited" ? liveVisited : liveArchived).length === 0 ? (
-                <div className="py-16 flex flex-col items-center gap-3 text-gray-400">
+                <div className="py-16 flex flex-col items-center gap-3 text-gray-500">
                   <Clock className="w-12 h-12" />
                   <p className="font-medium text-gray-500">No patients in this view</p>
                   <p className="text-xs">{liveTokensView === "visited" ? "Today's visited patients will appear here." : liveTokensView === "archived" ? "Past days' records will appear here." : "Switch to the other view or wait for bookings to appear."}</p>
@@ -1964,7 +1964,7 @@ export default function DoctorDashboard() {
                         <p className="font-semibold text-gray-900 text-sm flex items-center gap-1.5 flex-wrap">
                           {getBookingPatientName(b.patientName)}
                           {b.patientAge != null && (
-                            <span className="font-normal text-gray-400"> · {b.patientAge} yrs</span>
+                            <span className="font-normal text-gray-500"> · {b.patientAge} yrs</span>
                           )}
                           {b.status === "unvisited" && (
                             <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-red-600 bg-red-50 border border-red-200 rounded-full px-2 py-0.5">
@@ -1978,7 +1978,7 @@ export default function DoctorDashboard() {
                           )}
                         </p>
                         <p className="text-xs text-gray-500 mt-0.5 flex items-center gap-1.5">
-                          <Phone className="w-3 h-3 text-gray-400" />
+                          <Phone className="w-3 h-3 text-gray-500" />
                           {getBookingPhone(b.phone)}
                         </p>
                         {foInfo[b.id]?.checked_in_at && (
@@ -1992,7 +1992,7 @@ export default function DoctorDashboard() {
                         {foInfo[b.id]?.checked_in_at && !foInfo[b.id]?.vitals && (
                           <p className="mt-1"><span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-300 rounded-full px-2 py-0.5">&#9888; Vitals pending</span></p>
                         )}
-                        <p className="text-xs text-gray-400 mt-0.5">{b.session} · {b.date}</p>
+                        <p className="text-xs text-gray-500 mt-0.5">{b.session} · {b.date}</p>
                         {b.complaint && <p className="text-xs text-gray-500 mt-0.5 italic line-clamp-2">📋 {b.complaint}</p>}
                         {b.patientId && (
                           <button
@@ -2035,7 +2035,7 @@ export default function DoctorDashboard() {
           <div className="space-y-4">
             {/* PHOTO IDENTITY */}
             <div className="border border-gray-200 rounded-2xl p-5 bg-white shadow-sm">
-              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">
                 Photo Identity
               </p>
               <div className="flex items-center gap-5">
@@ -2090,7 +2090,7 @@ export default function DoctorDashboard() {
 
             {/* PERSONAL DETAILS */}
             <div className="border border-gray-200 rounded-2xl p-5 bg-white shadow-sm">
-              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">
                 Personal Details
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -2099,7 +2099,7 @@ export default function DoctorDashboard() {
                     htmlFor="doc-name"
                     className="flex items-center gap-1.5 text-sm font-medium"
                   >
-                    <User className="w-3.5 h-3.5 text-gray-400" /> Full Name
+                    <User className="w-3.5 h-3.5 text-gray-500" /> Full Name
                   </Label>
                   <Input
                     id="doc-name"
@@ -2115,7 +2115,7 @@ export default function DoctorDashboard() {
                     htmlFor="doc-specialty"
                     className="flex items-center gap-1.5 text-sm font-medium"
                   >
-                    <Activity className="w-3.5 h-3.5 text-gray-400" /> Specialty
+                    <Activity className="w-3.5 h-3.5 text-gray-500" /> Specialty
                   </Label>
                   <Input
                     id="doc-specialty"
@@ -2138,7 +2138,7 @@ export default function DoctorDashboard() {
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="doc-phone" className="flex items-center gap-1.5 text-sm font-medium">
-                    <Phone className="w-3.5 h-3.5 text-gray-400" /> Phone Number
+                    <Phone className="w-3.5 h-3.5 text-gray-500" /> Phone Number
                   </Label>
                   <Input
                     id="doc-phone"
@@ -2157,7 +2157,7 @@ export default function DoctorDashboard() {
 
             {/* SESSION SETTINGS */}
             <div className="border border-gray-200 rounded-2xl p-5 bg-white shadow-sm">
-              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">
                 Session Settings
               </p>
               <div className="grid grid-cols-1 gap-4 mb-5">
@@ -2179,7 +2179,7 @@ export default function DoctorDashboard() {
                     }
                     data-ocid="profile.input"
                   />
-                  <p className="text-xs text-gray-400">
+                  <p className="text-xs text-gray-500">
                     Used to show patients their estimated wait time. Default is 5 min per patient.
                   </p>
                 </div>
@@ -2190,7 +2190,7 @@ export default function DoctorDashboard() {
                 <Label className="text-sm font-medium">
                   Sessions & Timings
                 </Label>
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-gray-500">
                   Set independent schedules for weekdays and weekends. Each
                   enabled session gets its own start time, end time, and token
                   count. Patients will see the correct times for their chosen
@@ -2338,7 +2338,7 @@ export default function DoctorDashboard() {
                             return (
                               <div className="mt-3 space-y-2">
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <span className="text-xs text-gray-400">Quick set:</span>
+                                  <span className="text-xs text-gray-500">Quick set:</span>
                                   {(SESSION_PRESETS[s] ?? []).map((pr) => (
                                     <button
                                       key={pr.label}
@@ -2376,7 +2376,7 @@ export default function DoctorDashboard() {
                     </div>
                   );
                 })}
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-gray-500">
                   Token count of 0 means the session is deliberately closed for that day type. Maximum 200 tokens per session.
                 </p>
               </div>
@@ -2472,7 +2472,7 @@ export default function DoctorDashboard() {
               )}
             </p>
             <p className="text-sm text-gray-700 flex items-center gap-1.5">
-              <Phone className="w-3.5 h-3.5 text-gray-400" />
+              <Phone className="w-3.5 h-3.5 text-gray-500" />
               <span className="font-medium">Phone:</span>
               <span>{getBookingPhone(dialogTokenBooking?.phone, "Phone not provided")}</span>
             </p>
@@ -2480,8 +2480,8 @@ export default function DoctorDashboard() {
             {/* Complaint box */}
             <div className="bg-gray-50 border border-gray-200 rounded-xl p-3">
               <div className="flex items-center gap-1.5 mb-1.5">
-                <FileText className="w-3.5 h-3.5 text-gray-400" />
-                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                <FileText className="w-3.5 h-3.5 text-gray-500" />
+                <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">
                   Patient Complaint
                 </span>
               </div>
@@ -2490,7 +2490,7 @@ export default function DoctorDashboard() {
                   {dialogTokenBooking.complaint}
                 </p>
               ) : (
-                <p className="text-sm text-gray-400 italic">
+                <p className="text-sm text-gray-500 italic">
                   No complaint submitted
                 </p>
               )}
@@ -2600,7 +2600,7 @@ export default function DoctorDashboard() {
                   <CheckCircle2 className="w-4 h-4 mr-2" />
                   Consultation Done (Mark Completed)
                 </Button>
-                <p className="text-xs text-gray-400 text-center">
+                <p className="text-xs text-gray-500 text-center">
                   This marks the consultation as finished. No refund will be issued.
                 </p>
               </div>

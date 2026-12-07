@@ -591,7 +591,7 @@ export default function LoginPage({
             <input type="password" className="w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" placeholder="At least 6 characters" value={setupPw} onChange={e => setSetupPw(e.target.value)} />
           </div>
           <button type="button" disabled={setupBusy} onClick={doSetup} className="w-full rounded-full bg-teal-500 py-2.5 text-sm font-semibold text-white hover:bg-teal-600 disabled:opacity-50">{setupBusy ? "Saving…" : "Set password & continue"}</button>
-          <button type="button" className="w-full text-xs text-gray-400 hover:text-gray-600 text-center" onClick={() => setScreen("patient-form")}>← Back to Login</button>
+          <button type="button" className="w-full text-xs text-gray-500 hover:text-gray-600 text-center" onClick={() => setScreen("patient-form")}>← Back to Login</button>
         </div>
       </div>
     );
@@ -627,7 +627,7 @@ export default function LoginPage({
             <input className="w-full rounded-lg border px-3 py-2 text-sm uppercase tracking-widest focus:outline-none focus:ring-2 focus:ring-teal-400" placeholder="e.g. DB21" maxLength={12} value={claimUhid} onChange={e => setClaimUhid(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} />
           </div>
           <button type="button" disabled={claimBusy} onClick={continueUhid} className="w-full rounded-full bg-teal-500 py-2.5 text-sm font-semibold text-white hover:bg-teal-600 disabled:opacity-50">{claimBusy ? "Checking…" : "Continue"}</button>
-          <button type="button" className="w-full text-xs text-gray-400 hover:text-gray-600 text-center" onClick={() => setScreen("patient-form")}>← Back to Login</button>
+          <button type="button" className="w-full text-xs text-gray-500 hover:text-gray-600 text-center" onClick={() => setScreen("patient-form")}>← Back to Login</button>
         </div>
       </div>
     );
@@ -661,7 +661,7 @@ export default function LoginPage({
             <input className="w-full rounded-lg border px-3 py-2 text-sm uppercase tracking-widest focus:outline-none focus:ring-2 focus:ring-teal-400" placeholder="XXXX-XXXX" maxLength={9} value={claimCode} onChange={e => setClaimCode(e.target.value.toUpperCase())} />
           </div>
           <button type="button" disabled={claimBusy} onClick={startClaim} className="w-full rounded-full bg-teal-500 py-2.5 text-sm font-semibold text-white hover:bg-teal-600 disabled:opacity-50">{claimBusy ? "Checking…" : "Continue"}</button>
-          <button type="button" className="w-full text-xs text-gray-400 hover:text-gray-600 text-center" onClick={() => setScreen("patient-form")}>← Back to Login</button>
+          <button type="button" className="w-full text-xs text-gray-500 hover:text-gray-600 text-center" onClick={() => setScreen("patient-form")}>← Back to Login</button>
         </div>
       </div>
     );
@@ -697,7 +697,7 @@ export default function LoginPage({
             <input type="password" className="w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" placeholder="At least 6 characters" value={claimPw} onChange={e => setClaimPw(e.target.value)} />
           </div>
           <button type="button" disabled={claimBusy} onClick={finishClaim} className="w-full rounded-full bg-teal-500 py-2.5 text-sm font-semibold text-white hover:bg-teal-600 disabled:opacity-50">{claimBusy ? "Claiming…" : "Claim account"}</button>
-          <button type="button" className="w-full text-xs text-gray-400 hover:text-gray-600 text-center" onClick={() => setScreen("claim-start")}>← Back</button>
+          <button type="button" className="w-full text-xs text-gray-500 hover:text-gray-600 text-center" onClick={() => setScreen("claim-start")}>← Back</button>
         </div>
       </div>
     );
@@ -719,7 +719,7 @@ export default function LoginPage({
             <div className="space-y-1.5">
               <Label>Email Address</Label>
               <div className="relative">
-                <Mail className="absolute left-3 top-2.5 w-4 h-4 text-gray-400" />
+                <Mail className="absolute left-3 top-2.5 w-4 h-4 text-gray-500" />
                 <Input
                   type="email"
                   className="pl-9"
@@ -734,7 +734,7 @@ export default function LoginPage({
               {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Sending email…</> : "Send Reset Link"}
             </Button>
             <button type="button" className="w-full text-xs text-teal-600 hover:underline text-center" onClick={() => setScreen("recover-code")}>Have a code from support?</button>
-            <button type="button" className="w-full text-xs text-gray-400 hover:text-gray-600 text-center" onClick={() => setScreen("patient-form")}>← Back to Login</button>
+            <button type="button" className="w-full text-xs text-gray-500 hover:text-gray-600 text-center" onClick={() => setScreen("patient-form")}>← Back to Login</button>
           </form>
         </div>
       </div>
@@ -804,7 +804,7 @@ export default function LoginPage({
                 <Button type="submit" className="w-full bg-teal-500 hover:bg-teal-600 rounded-full h-11" disabled={loading}>
                   {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Sending...</> : "Send Request"}
                 </Button>
-                <button type="button" className="w-full text-xs text-gray-400 hover:text-gray-600 text-center" onClick={() => setScreen("recover-code")}>Back</button>
+                <button type="button" className="w-full text-xs text-gray-500 hover:text-gray-600 text-center" onClick={() => setScreen("recover-code")}>Back</button>
               </form>
             </>
           )}
@@ -860,7 +860,7 @@ export default function LoginPage({
               {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Updating...</> : "Update Password"}
             </Button>
             <button type="button" className="w-full text-xs text-teal-600 hover:underline text-center" onClick={() => setScreen("access-request")}>Cannot get a code? Ask support for help</button>
-            <button type="button" className="w-full text-xs text-gray-400 hover:text-gray-600 text-center" onClick={() => setScreen("forgot-email")}>Back</button>
+            <button type="button" className="w-full text-xs text-gray-500 hover:text-gray-600 text-center" onClick={() => setScreen("forgot-email")}>Back</button>
           </form>
         </div>
       </div>
@@ -881,7 +881,7 @@ export default function LoginPage({
           </div>
           <div className="space-y-3">
             <Button type="button" className="w-full bg-teal-500 hover:bg-teal-600 rounded-full h-11" onClick={() => setScreen("patient-form")}>Back to Login</Button>
-            <button type="button" className="w-full text-xs text-gray-400 hover:text-gray-600 text-center" onClick={() => setScreen("forgot-email")}>Use another email</button>
+            <button type="button" className="w-full text-xs text-gray-500 hover:text-gray-600 text-center" onClick={() => setScreen("forgot-email")}>Use another email</button>
           </div>
         </div>
       </div>
@@ -904,7 +904,7 @@ export default function LoginPage({
             <div className="space-y-1.5">
               <Label>New Password</Label>
               <div className="relative">
-                <Lock className="absolute left-3 top-2.5 w-4 h-4 text-gray-400" />
+                <Lock className="absolute left-3 top-2.5 w-4 h-4 text-gray-500" />
                 <Input
                   type="password"
                   className="pl-9"
@@ -918,7 +918,7 @@ export default function LoginPage({
             <div className="space-y-1.5">
               <Label>Confirm New Password</Label>
               <div className="relative">
-                <Lock className="absolute left-3 top-2.5 w-4 h-4 text-gray-400" />
+                <Lock className="absolute left-3 top-2.5 w-4 h-4 text-gray-500" />
                 <Input
                   type="password"
                   className="pl-9"
@@ -933,7 +933,7 @@ export default function LoginPage({
             </Button>
             <button
               type="button"
-              className="w-full text-xs text-gray-400 hover:text-gray-600 text-center"
+              className="w-full text-xs text-gray-500 hover:text-gray-600 text-center"
               onClick={() => { setScreen("forgot-email"); setNewPassword(""); setConfirmPassword(""); }}
             >
               ← Back
@@ -983,12 +983,12 @@ export default function LoginPage({
               <form onSubmit={handleDoctorLogin} className="space-y-4">
                 <div className="space-y-1.5">
                   <Label>Doctor Login Code</Label>
-                  <div className="relative"><KeyRound className="absolute left-3 top-2.5 w-4 h-4 text-gray-400" />
+                  <div className="relative"><KeyRound className="absolute left-3 top-2.5 w-4 h-4 text-gray-500" />
                     <Input className="pl-9 font-mono tracking-widest" placeholder="Enter your doctor code" value={doctorCode} onChange={e => setDoctorCode(e.target.value)} /></div>
                 </div>
                 <div className="space-y-1.5">
                   <Label>Password</Label>
-                  <div className="relative"><Lock className="absolute left-3 top-2.5 w-4 h-4 text-gray-400" />
+                  <div className="relative"><Lock className="absolute left-3 top-2.5 w-4 h-4 text-gray-500" />
                     <Input type="password" className="pl-9" placeholder="Enter your password" value={doctorPass} onChange={e => setDoctorPass(e.target.value)} /></div>
                 </div>
                 <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 rounded-full h-11" disabled={loading}>
@@ -1001,7 +1001,7 @@ export default function LoginPage({
                     setShowStaffOptions(false);
                     setPatientMode("login");
                   }}
-                  className="w-full text-center text-xs text-gray-400 hover:text-teal-600 transition-colors"
+                  className="w-full text-center text-xs text-gray-500 hover:text-teal-600 transition-colors"
                 >
                   ← Back to patient login
                 </button>
@@ -1053,14 +1053,14 @@ export default function LoginPage({
                     </div>
                     <div className="space-y-1.5">
                       <Label>Full Name</Label>
-                      <div className="relative"><User className="absolute left-3 top-2.5 w-4 h-4 text-gray-400" />
+                      <div className="relative"><User className="absolute left-3 top-2.5 w-4 h-4 text-gray-500" />
                         <Input className="pl-9" placeholder="Your full name" value={name} onChange={e => setName(e.target.value)} /></div>
                     </div>
                     {signupMethod === "phone" ? (
                       <div className="space-y-1.5">
                         <Label>Phone Number</Label>
                         <div className="relative">
-                          <Phone className="absolute left-3 top-2.5 w-4 h-4 text-gray-400" />
+                          <Phone className="absolute left-3 top-2.5 w-4 h-4 text-gray-500" />
                           <Input
                             type="tel"
                             inputMode="numeric"
@@ -1075,14 +1075,14 @@ export default function LoginPage({
                         {phone.length === 10 && !isValidPhone(phone) ? (
                           <p className="text-xs text-red-500">Indian mobile numbers start with 6, 7, 8 or 9</p>
                         ) : (
-                          <p className="text-xs text-gray-400">Digits only, 10-digit mobile number</p>
+                          <p className="text-xs text-gray-500">Digits only, 10-digit mobile number</p>
                         )}
                       </div>
                     ) : (
                       <div className="space-y-1.5">
                         <Label>Email Address</Label>
                         <div className="relative">
-                          <Mail className="absolute left-3 top-2.5 w-4 h-4 text-gray-400" />
+                          <Mail className="absolute left-3 top-2.5 w-4 h-4 text-gray-500" />
                           <Input
                             type="email"
                             inputMode="email"
@@ -1101,7 +1101,7 @@ export default function LoginPage({
                     )}
                     <div className="space-y-1.5">
                       <Label>Password</Label>
-                      <div className="relative"><Lock className="absolute left-3 top-2.5 w-4 h-4 text-gray-400" />
+                      <div className="relative"><Lock className="absolute left-3 top-2.5 w-4 h-4 text-gray-500" />
                         <Input type="password" className="pl-9" placeholder="Min 6 characters" value={password} onChange={e => setPassword(e.target.value)} /></div>
                     </div>
                     <div className="flex items-start gap-2 mt-1">
@@ -1164,7 +1164,7 @@ export default function LoginPage({
                       <div className="space-y-1.5">
                         <Label>UHID</Label>
                         <div className="relative">
-                          <KeyRound className="absolute left-3 top-2.5 w-4 h-4 text-gray-400" />
+                          <KeyRound className="absolute left-3 top-2.5 w-4 h-4 text-gray-500" />
                           <Input
                             className="pl-9 uppercase"
                             placeholder="e.g. DB01"
@@ -1175,13 +1175,13 @@ export default function LoginPage({
                           />
                           <button type="button" className="text-xs text-teal-600 underline mt-1" onClick={() => { setClaimUhid(uhidInput); setScreen("uhid-start"); }}>New patient? Admitted at a hospital? Set up your account →</button>
                         </div>
-                        <p className="text-xs text-gray-400">Your Unique Health ID, for example DB01</p>
+                        <p className="text-xs text-gray-500">Your Unique Health ID, for example DB01</p>
                       </div>
                     ) : loginMethod === "phone" ? (
                       <div className="space-y-1.5">
                         <Label>Phone Number</Label>
                         <div className="relative">
-                          <Phone className="absolute left-3 top-2.5 w-4 h-4 text-gray-400" />
+                          <Phone className="absolute left-3 top-2.5 w-4 h-4 text-gray-500" />
                           <Input
                             type="tel"
                             inputMode="numeric"
@@ -1196,14 +1196,14 @@ export default function LoginPage({
                         {phone.length === 10 && !isValidPhone(phone) ? (
                           <p className="text-xs text-red-500">Indian mobile numbers start with 6, 7, 8 or 9</p>
                         ) : (
-                          <p className="text-xs text-gray-400">Digits only, 10-digit mobile number</p>
+                          <p className="text-xs text-gray-500">Digits only, 10-digit mobile number</p>
                         )}
                       </div>
                     ) : (
                       <div className="space-y-1.5">
                         <Label>Email Address</Label>
                         <div className="relative">
-                          <Mail className="absolute left-3 top-2.5 w-4 h-4 text-gray-400" />
+                          <Mail className="absolute left-3 top-2.5 w-4 h-4 text-gray-500" />
                           <Input
                             type="email"
                             inputMode="email"
@@ -1222,7 +1222,7 @@ export default function LoginPage({
                     )}
                     <div className="space-y-1.5">
                       <Label>Password</Label>
-                      <div className="relative"><Lock className="absolute left-3 top-2.5 w-4 h-4 text-gray-400" />
+                      <div className="relative"><Lock className="absolute left-3 top-2.5 w-4 h-4 text-gray-500" />
                         <Input type="password" className="pl-9" placeholder="Your password" value={password} onChange={e => setPassword(e.target.value)} /></div>
                     </div>
                     <Button type="submit" className="w-full bg-teal-500 hover:bg-teal-600 rounded-full h-11" disabled={loading}>
@@ -1231,9 +1231,9 @@ export default function LoginPage({
                     <p className="text-xs text-center text-gray-500">Don't have an account?{" "}
                       <button type="button" className="text-teal-600 hover:underline font-medium" onClick={() => switchMode("signup")}>Sign up</button></p>
                     <p className="text-xs text-center text-gray-500 mt-1">
-                      <button type="button" className="text-gray-400 hover:text-teal-600 hover:underline" onClick={() => setScreen("forgot-email")}>Forgot password?</button>
+                      <button type="button" className="text-gray-500 hover:text-teal-600 hover:underline" onClick={() => setScreen("forgot-email")}>Forgot password?</button>
                       <span className="mx-1 text-gray-300">|</span>
-                      <button type="button" className="text-gray-400 hover:text-teal-600 hover:underline" onClick={() => setScreen("recover-code")}>Have a code from support?</button>
+                      <button type="button" className="text-gray-500 hover:text-teal-600 hover:underline" onClick={() => setScreen("recover-code")}>Have a code from support?</button>
                     </p>
                   </form>
                 )}
@@ -1244,7 +1244,7 @@ export default function LoginPage({
           {!showStaffOptions ? (<button
               type="button"
               onClick={() => { setStaffGroup(false); setShowStaffOptions(true); }}
-              className="block mx-auto mt-6 text-xs text-gray-400 hover:text-gray-600 transition-colors"
+              className="block mx-auto mt-6 text-xs text-gray-500 hover:text-gray-600 transition-colors"
             >
               Hospital login</button>) : (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/10 backdrop-blur-[1px] px-4">

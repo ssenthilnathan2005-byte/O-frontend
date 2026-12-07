@@ -132,14 +132,14 @@ export default function FloatingAdmissionButton() {
       style={{ left: pos?.x ?? -999, top: pos?.y ?? -999, width: SIZE, height: SIZE, touchAction: "none" }}
       className={
         "fixed z-30 flex items-center justify-center rounded-2xl shadow-lg active:scale-95 select-none transition-colors " +
-        (active ? "bg-teal-600 text-white" : "bg-gray-200 text-gray-400")
+        (active ? "bg-teal-600 text-white" : "bg-gray-200 text-gray-500")
       }
     >
       <BedDouble className="w-6 h-6" strokeWidth={2} />
 
       {/* receipts marker */}
       <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white shadow flex items-center justify-center">
-        <Receipt className={"w-3 h-3 " + (active ? "text-teal-600" : "text-gray-400")} strokeWidth={2.5} />
+        <Receipt className={"w-3 h-3 " + (active ? "text-teal-600" : "text-gray-500")} strokeWidth={2.5} />
       </span>
 
       {/* status circle on top: green = admitted, amber = bed requested */}

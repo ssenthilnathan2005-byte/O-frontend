@@ -57,7 +57,7 @@ export default function FirstLoginPasswordForm({ minLength = 6, tempPassword, lo
             type="button"
             onClick={() => setShowNew((v) => !v)}
             aria-label={showNew ? "Hide password" : "Show password"}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-600"
           >
             {showNew ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
@@ -86,7 +86,7 @@ export default function FirstLoginPasswordForm({ minLength = 6, tempPassword, lo
             type="button"
             onClick={() => setShowConfirm((v) => !v)}
             aria-label={showConfirm ? "Hide password" : "Show password"}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-600"
           >
             {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>

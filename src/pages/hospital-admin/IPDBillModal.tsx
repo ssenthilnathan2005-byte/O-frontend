@@ -131,7 +131,7 @@ export default function IPDBillModal({ inwardId, onClose }: { inwardId: string; 
         </div>
 
         {err && <p className="p-4 text-sm text-red-600">{err}</p>}
-        {!bill && !err && <p className="p-6 text-sm text-gray-400 text-center">Loading...</p>}
+        {!bill && !err && <p className="p-6 text-sm text-gray-500 text-center">Loading...</p>}
 
         {bill && (
           <div className="p-4 space-y-4">
@@ -151,7 +151,7 @@ export default function IPDBillModal({ inwardId, onClose }: { inwardId: string; 
                     <span className="font-medium shrink-0">{inr(t.amount)}</span>
                   </div>
                 ))}
-                <p className="text-[11px] text-gray-400">These amounts are already included in the charges below.</p>
+                <p className="text-[11px] text-gray-500">These amounts are already included in the charges below.</p>
               </div>
             )}
 
@@ -189,7 +189,7 @@ export default function IPDBillModal({ inwardId, onClose }: { inwardId: string; 
                 </div>
               )}
 
-              {bill.items.length === 0 && <p className="text-xs text-gray-400 border-t pt-2">No extra charges yet.</p>}
+              {bill.items.length === 0 && <p className="text-xs text-gray-500 border-t pt-2">No extra charges yet.</p>}
               {bill.items.map((i: any) => (
                 <div key={i.id} className="flex items-center justify-between gap-2 text-sm border-t pt-1.5">
                   <div className="min-w-0">
@@ -273,7 +273,7 @@ export default function IPDBillModal({ inwardId, onClose }: { inwardId: string; 
                 <p className="font-medium text-sm">3. Payments</p>
                 <p className="text-xs text-gray-500">Paid {inr(bill.paid)} of {inr(liveTotal)}</p>
               </div>
-              {bill.payments.length === 0 && <p className="text-xs text-gray-400">No payments yet.</p>}
+              {bill.payments.length === 0 && <p className="text-xs text-gray-500">No payments yet.</p>}
               {bill.payments.map((p: any) => (
                 <div key={p.id} className="flex items-center justify-between gap-2 text-sm border-t pt-1.5 first:border-0 first:pt-0">
                   <div className="min-w-0">

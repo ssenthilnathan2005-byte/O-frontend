@@ -436,7 +436,7 @@ export default function ProfilePage() {
           <UserCog className="w-7 h-7 text-teal-500" />
         </div>
         <h1 className="font-bold text-gray-900 text-xl">My Profile</h1>
-        <p className="text-sm text-gray-400 mt-1">
+        <p className="text-sm text-gray-500 mt-1">
           {wasComplete
             ? "These details are used to auto-fill your bookings."
             : "Fill this in once — we'll auto-fill it for future bookings."}
@@ -453,7 +453,7 @@ export default function ProfilePage() {
             onChange={e => setName(e.target.value.replace(new RegExp("[^\\p{L}\\p{M}\\s.'-]", "gu"), ""))}
             className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300"
           />
-          <p className="text-[11px] text-gray-400 mt-1">Enter your name as on your Aadhaar / ABHA card.</p>
+          <p className="text-[11px] text-gray-500 mt-1">Enter your name as on your Aadhaar / ABHA card.</p>
         </div>
         {uhid && (
           <div>
@@ -672,7 +672,7 @@ export default function ProfilePage() {
             </div>
             <div className="min-w-0">
               <p className="text-sm font-medium text-gray-900">Location</p>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-gray-500">
                 {locStatus === "granted" ? "Enabled" : locStatus === "denied" ? "Blocked" : locStatus === "gps-off" ? "GPS is off" : "Not enabled"}
               </p>
             </div>
@@ -691,7 +691,7 @@ export default function ProfilePage() {
             </div>
             <div className="min-w-0">
               <p className="text-sm font-medium text-gray-900">Notifications</p>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-gray-500">
                 {notifStatus === "granted" ? "Enabled" : notifStatus === "denied" ? "Blocked" : "Not enabled"}
               </p>
             </div>
@@ -712,7 +712,7 @@ export default function ProfilePage() {
           </div>
           <div>
             <p className="text-sm font-medium text-gray-900">ABHA Health ID</p>
-            <p className="text-xs text-gray-400">Link your Ayushman Bharat Health Account</p>
+            <p className="text-xs text-gray-500">Link your Ayushman Bharat Health Account</p>
           </div>
         </div>
         {abhaId ? (

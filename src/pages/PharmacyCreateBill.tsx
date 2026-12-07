@@ -361,7 +361,7 @@ export default function PharmacyCreateBill() {
                     />
                   )}
                 </div>
-                <button type="button" aria-label="Remove line" onClick={() => setLines(ls => (ls.length > 1 ? ls.filter(x => x.key !== l.key) : [newLine(false)]))} className="p-2 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50"><Trash2 className="w-4 h-4" /></button>
+                <button type="button" aria-label="Remove line" onClick={() => setLines(ls => (ls.length > 1 ? ls.filter(x => x.key !== l.key) : [newLine(false)]))} className="p-2 rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50"><Trash2 className="w-4 h-4" /></button>
               </div>
               <div className="grid grid-cols-3 gap-2 items-end">
                 <div>
@@ -385,7 +385,7 @@ export default function PharmacyCreateBill() {
               })()}
               {gstOn && l.manual && <p className="text-xs text-amber-600">Other item: no GST % known. Add the medicine in Inventory Management (with HSN and GST %) to get it on the tax invoice.</p>}
               {over && <p className="text-xs text-red-600">Not enough stock: only {availText(st!)} available.</p>}
-              {l.manual && idx >= 0 && <p className="text-xs text-gray-400">Not linked to inventory: stock is not reduced for this line.</p>}
+              {l.manual && idx >= 0 && <p className="text-xs text-gray-500">Not linked to inventory: stock is not reduced for this line.</p>}
             </div>
           );
         })}
@@ -424,7 +424,7 @@ export default function PharmacyCreateBill() {
                     <div className="flex justify-between text-gray-600"><span>CGST{rateTag(2)}</span><span>{inr(cgstTotal)}</span></div>
                     <div className="flex justify-between text-gray-600"><span>SGST{rateTag(2)}</span><span>{inr(sgstTotal)}</span></div>
                   </>}
-              <p className="text-xs text-gray-400">GST is added on top of the price.</p>
+              <p className="text-xs text-gray-500">GST is added on top of the price.</p>
             </>
           )}
           {roundOn && (
@@ -441,7 +441,7 @@ export default function PharmacyCreateBill() {
       <div className="bg-white border border-gray-200 rounded-xl p-4">
         <p className="text-sm font-semibold text-gray-800 mb-2">Recent walk-in bills</p>
         {recent.length === 0 ? (
-          <p className="text-sm text-gray-400 py-4 text-center">No walk-in bills yet</p>
+          <p className="text-sm text-gray-500 py-4 text-center">No walk-in bills yet</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

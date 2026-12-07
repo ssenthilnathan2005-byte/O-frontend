@@ -53,7 +53,7 @@ function RequestCard({ r, onChange, onReset }: { r: Req; onChange: () => void; o
         </div>
         <div className="text-right">
           <span className={"rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize " + BADGE[r.status]}>{r.status}</span>
-          <div className="mt-1 text-xs text-gray-400">{new Date(r.createdAt).toLocaleString()}</div>
+          <div className="mt-1 text-xs text-gray-500">{new Date(r.createdAt).toLocaleString()}</div>
         </div>
       </div>
 

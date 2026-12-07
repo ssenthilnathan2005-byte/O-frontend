@@ -156,7 +156,7 @@ export default function InsurancePreauth({ onClaims }: { onClaims?: () => void }
         ))}
       </div>
       {dialog}
-      {rows.length === 0 ? <div className="text-center py-16 text-gray-400">No requests here.</div> : (
+      {rows.length === 0 ? <div className="text-center py-16 text-gray-500">No requests here.</div> : (
         <div className="space-y-2">
           {rows.map((r) => (
             <div key={r.id} className="bg-white rounded-2xl border border-gray-100 p-4 space-y-2">

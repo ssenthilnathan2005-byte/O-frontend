@@ -79,7 +79,7 @@ export default function PharmacyLogin() {
           <button
             type="button"
             onClick={() => navigate({ path: "/login", tab: "patient", patientMode: "login" })}
-            className="w-full text-center text-sm text-gray-400 hover:text-emerald-600 transition-colors"
+            className="w-full text-center text-sm text-gray-500 hover:text-emerald-600 transition-colors"
           >
             &larr; Back
           </button>

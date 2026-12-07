@@ -55,7 +55,7 @@ export default function InsuranceHistory() {
     <div className="space-y-4">
       <div><h1 className="text-xl font-bold text-gray-900">Approved</h1><p className="text-sm text-gray-500">Patients who have availed insurance. Click a patient to see the full history.</p></div>
       <Input placeholder="Search patient, UHID, insurer or policy..." value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-sm" />
-      {loading ? <div className="text-center py-16 text-gray-400">Loading...</div> : shown.length === 0 ? <div className="text-center py-16 text-gray-400">No approved patients yet.</div> : (
+      {loading ? <div className="text-center py-16 text-gray-500">Loading...</div> : shown.length === 0 ? <div className="text-center py-16 text-gray-500">No approved patients yet.</div> : (
         <div className="space-y-2">
           {shown.map((r) => (
             <div key={r.inward_id} onClick={() => show(r.inward_id)} className="cursor-pointer bg-white rounded-2xl border border-gray-100 p-4 hover:border-teal-300 space-y-3">
@@ -79,7 +79,7 @@ export default function InsuranceHistory() {
       {openId && (
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4" onClick={() => setOpenId("")}>
           <div className="w-full max-w-3xl rounded-2xl bg-white p-5 space-y-5 my-8" onClick={(e) => e.stopPropagation()}>
-            {err ? <p className="text-sm text-red-600">{err}</p> : !detail ? <p className="text-sm text-gray-400">Loading...</p> : (
+            {err ? <p className="text-sm text-red-600">{err}</p> : !detail ? <p className="text-sm text-gray-500">Loading...</p> : (
               <>
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -135,7 +135,7 @@ export default function InsuranceHistory() {
                         {p.decision_note ? <p className="text-gray-500">Note: {p.decision_note}</p> : null}
                       </div>
                     ))}
-                    {detail.preauths.length === 0 ? <p className="text-xs text-gray-400">None</p> : null}
+                    {detail.preauths.length === 0 ? <p className="text-xs text-gray-500">None</p> : null}
                   </div>
                 </div>
 
@@ -159,13 +159,13 @@ export default function InsuranceHistory() {
                               {docs.map((d: any, i: number) => (
                                 <p key={i} className={d.done ? "text-green-700" : "text-gray-500"}>{d.done ? "[x] " : "[ ] "}{d.label}{d.done && d.done_at ? " (" + when(d.done_at) + ")" : ""}</p>
                               ))}
-                              {docs.length === 0 ? <p className="text-gray-400">No documents listed</p> : null}
+                              {docs.length === 0 ? <p className="text-gray-500">No documents listed</p> : null}
                             </div>
                           </div>
                         </div>
                       );
                     })}
-                    {detail.claims.length === 0 ? <p className="text-xs text-gray-400">None</p> : null}
+                    {detail.claims.length === 0 ? <p className="text-xs text-gray-500">None</p> : null}
                   </div>
                 </div>
 
@@ -174,11 +174,11 @@ export default function InsuranceHistory() {
                   <div className="space-y-1.5 border-l-2 border-gray-100 pl-3">
                     {detail.timeline.map((e: any, i: number) => (
                       <div key={i} className="text-xs">
-                        <p className="text-gray-900"><span className="font-medium capitalize">{label(e.kind)}</span> <span className="text-gray-400">({e.source})</span>{e.amount != null ? " / " + money(e.amount) : ""}</p>
+                        <p className="text-gray-900"><span className="font-medium capitalize">{label(e.kind)}</span> <span className="text-gray-500">({e.source})</span>{e.amount != null ? " / " + money(e.amount) : ""}</p>
                         <p className="text-gray-500">{when(e.at)}{e.by ? " / " + e.by : ""}{e.note ? " / " + e.note : ""}</p>
                       </div>
                     ))}
-                    {detail.timeline.length === 0 ? <p className="text-xs text-gray-400">No activity yet</p> : null}
+                    {detail.timeline.length === 0 ? <p className="text-xs text-gray-500">No activity yet</p> : null}
                   </div>
                 </div>
               </>

@@ -469,8 +469,8 @@ export default function PharmacyDashboard() {
           )}
         </div>
         <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
-          <div><span className="text-gray-400">Dosage </span><span className="text-gray-700">{item.dosage || "-"}</span></div>
-          <div><span className="text-gray-400">Duration </span><span className="text-gray-700">{item.duration || "-"}</span></div>
+          <div><span className="text-gray-500">Dosage </span><span className="text-gray-700">{item.dosage || "-"}</span></div>
+          <div><span className="text-gray-500">Duration </span><span className="text-gray-700">{item.duration || "-"}</span></div>
         </div>
         {(times.length > 0 || food.length > 0) && (
           <div className="flex flex-wrap gap-1.5">
@@ -493,7 +493,7 @@ export default function PharmacyDashboard() {
                   }
                 }} />
               Deduct from stock
-              {st && qty > 0 && <span className="text-gray-400">({qty} from {st.name})</span>}
+              {st && qty > 0 && <span className="text-gray-500">({qty} from {st.name})</span>}
             </label>
             {deduct && (
               <div className="space-y-2 pl-6">
@@ -778,7 +778,7 @@ export default function PharmacyDashboard() {
                   </p>
                 </div>
                 <button type="button" onClick={() => setDetailId(null)}
-                  className="text-gray-400 hover:text-gray-700 text-lg leading-none px-1">{"\u2715"}</button>
+                  className="text-gray-500 hover:text-gray-700 text-lg leading-none px-1">{"\u2715"}</button>
               </div>
               <div className="px-4 py-3 space-y-3">
                 <div className="rounded-xl border border-gray-100 bg-gray-50/70 divide-y divide-gray-100">
@@ -823,7 +823,7 @@ export default function PharmacyDashboard() {
           </div>
           <div className="min-w-0">
             <p className="font-semibold text-sm truncate">{first.patient_name}</p>
-            <p className="text-xs text-gray-400">{multi ? `${list.length} prescriptions` : "1 prescription"}</p>
+            <p className="text-xs text-gray-500">{multi ? `${list.length} prescriptions` : "1 prescription"}</p>
           </div>
         </div>
         <div className="divide-y divide-gray-100">
@@ -930,14 +930,14 @@ export default function PharmacyDashboard() {
           <Pill className="w-5 h-5 text-teal-600" />
           <div>
             <p className="font-bold text-sm">Pharmacy Dashboard</p>
-            <p className="text-xs text-gray-400">{(user as any)?.hospitalName ?? ""}</p>
+            <p className="text-xs text-gray-500">{(user as any)?.hospitalName ?? ""}</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <button onClick={() => { fetchPrescriptions(); fetchStock(); }} className="text-gray-400 hover:text-gray-600">
+          <button onClick={() => { fetchPrescriptions(); fetchStock(); }} className="text-gray-500 hover:text-gray-600">
             <RefreshCw className="w-4 h-4" />
           </button>
-          <button onClick={logout} className="text-gray-400 hover:text-red-500">
+          <button onClick={logout} className="text-gray-500 hover:text-red-500">
             <LogOut className="w-4 h-4" />
           </button>
         </div>
@@ -988,7 +988,7 @@ export default function PharmacyDashboard() {
         </div>
 
         <div className="relative">
-          <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2" />
           <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search patient name"
             className="w-full border border-gray-200 rounded-full text-sm pl-9 pr-3 py-2 bg-white" />
         </div>
@@ -996,9 +996,9 @@ export default function PharmacyDashboard() {
 
       <div className="px-4 pt-4 space-y-5 pb-28">
         {loading ? (
-          <p className="text-center text-gray-400 py-12">Loading...</p>
+          <p className="text-center text-gray-500 py-12">Loading...</p>
         ) : shown.length === 0 ? (
-          <div className="text-center text-gray-400 py-12 space-y-2">
+          <div className="text-center text-gray-500 py-12 space-y-2">
             <Inbox className="w-8 h-8 mx-auto" />
             <p className="text-sm">
               {q ? `No patients match "${query.trim()}".`
@@ -1008,7 +1008,7 @@ export default function PharmacyDashboard() {
           </div>
         ) : sections.map(g => (
           <div key={g.label || "all"} className="space-y-3">
-            {g.label && <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">{g.label}</p>}
+            {g.label && <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{g.label}</p>}
             {byPatient(g.items).map(renderPatient)}
           </div>
         ))}

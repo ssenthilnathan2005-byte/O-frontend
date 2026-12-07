@@ -49,7 +49,7 @@ function PasswordField({ value, onChange, placeholder, autoFocus }: {
         type="button"
         onClick={() => setShow(v => !v)}
         aria-label={show ? "Hide password" : "Show password"}
-        className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-gray-400 hover:text-gray-700"
+        className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-gray-500 hover:text-gray-700"
       >
         {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
       </button>
@@ -199,7 +199,7 @@ export default function StaffManagementPanel() {
         <p className="mt-3 text-xs text-gray-500">The Login ID is generated automatically and shown here after the account is created.</p>
       </div>
 
-      {loading && <div className="py-6 text-center text-gray-400"><Loader2 className="mx-auto h-5 w-5 animate-spin" /></div>}
+      {loading && <div className="py-6 text-center text-gray-500"><Loader2 className="mx-auto h-5 w-5 animate-spin" /></div>}
 
       {!loading && list.length > 0 && (
         <div className="rounded-2xl border border-gray-200 bg-white shadow-sm">
@@ -208,16 +208,16 @@ export default function StaffManagementPanel() {
             {list.map(a => (
               <li key={a.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
                 <div className="min-w-[140px] flex-1">
-                  <p className="text-xs text-gray-400">Name</p>
+                  <p className="text-xs text-gray-500">Name</p>
                   <p className="text-sm font-medium text-gray-900">{a.name}</p>
                   {a.specialty && <p className="text-xs text-gray-500">{a.specialty}</p>}
                 </div>
                 <div className="min-w-[140px] flex-1">
-                  <p className="text-xs text-gray-400">Login ID</p>
+                  <p className="text-xs text-gray-500">Login ID</p>
                   <p className="font-mono text-sm font-medium text-gray-900">{a.loginId}</p>
                 </div>
                 <div className="min-w-[160px] flex-1">
-                  <p className="text-xs text-gray-400">Password</p>
+                  <p className="text-xs text-gray-500">Password</p>
                   <p className="font-mono text-sm text-gray-900">{revealed[a.id] !== undefined ? revealed[a.id] : "••••••••••"}</p>
                 </div>
                 <div className="flex gap-1.5">

@@ -39,7 +39,7 @@ export default function MyAdmissionPage() {
   return (
     <div className="min-h-screen bg-gray-50 pt-0">
       <div className="bg-white border-b shadow-sm px-4 py-4 flex items-center gap-3">
-        <button onClick={() => navigate({ path: "/patient/hospitals" })} className="text-gray-400 hover:text-gray-600"><ArrowLeft className="w-5 h-5" /></button>
+        <button onClick={() => navigate({ path: "/patient/hospitals" })} className="text-gray-500 hover:text-gray-600"><ArrowLeft className="w-5 h-5" /></button>
         <div className="flex items-center gap-2">
           <BedDouble className="w-5 h-5 text-teal-600" />
           <h1 className="font-bold text-lg">Bed Bookings &amp; Receipts</h1>
@@ -75,9 +75,9 @@ export default function MyAdmissionPage() {
               <p className="text-sm text-gray-700">{s.ward || "-"}</p>
             </div>
             <div className="space-y-1.5 text-sm text-gray-700">
-              <p className="flex items-center gap-2"><Building2 className="w-4 h-4 text-gray-400" />{s.hospital_name || "Hospital"}</p>
-              <p className="flex items-center gap-2"><Stethoscope className="w-4 h-4 text-gray-400" />{s.admitting_doctor_name ? "Dr. " + String(s.admitting_doctor_name).replace(/^Dr\.?\s*/i, "") : "Doctor not assigned yet"}</p>
-              <p className="flex items-center gap-2"><Calendar className="w-4 h-4 text-gray-400" />Admitted {fmt(s.admitted_at)}</p>
+              <p className="flex items-center gap-2"><Building2 className="w-4 h-4 text-gray-500" />{s.hospital_name || "Hospital"}</p>
+              <p className="flex items-center gap-2"><Stethoscope className="w-4 h-4 text-gray-500" />{s.admitting_doctor_name ? "Dr. " + String(s.admitting_doctor_name).replace(/^Dr\.?\s*/i, "") : "Doctor not assigned yet"}</p>
+              <p className="flex items-center gap-2"><Calendar className="w-4 h-4 text-gray-500" />Admitted {fmt(s.admitted_at)}</p>
             </div>
             {s.diagnosis && <p className="text-xs text-gray-600 border-t pt-2">Reason: {s.diagnosis}</p>}
             {s.daily_rate > 0 && <p className="text-xs text-gray-500 border-t pt-2">Bed charge: {rupee(s.daily_rate)} per day</p>}

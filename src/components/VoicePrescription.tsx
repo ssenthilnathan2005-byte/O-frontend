@@ -765,7 +765,7 @@ export default function VoicePrescription({ autoStart, saving, notes, onNotesCha
                   <input type="checkbox" checked={voiceOut} disabled={!convo} onChange={e => setVoiceOut(e.target.checked)} /> Speak the questions aloud
                 </label>
               </div>
-              <p className="text-xs text-gray-400 max-w-xs">
+              <p className="text-xs text-gray-500 max-w-xs">
                 Say the medicine, dose, how often and for how long. e.g. “Paracetamol 650 mg, one tablet three times a day for five days.”
               </p>
             </>
@@ -782,7 +782,7 @@ export default function VoicePrescription({ autoStart, saving, notes, onNotesCha
               </div>
               <p className="text-sm text-gray-500">Speak your prescription</p>
               <div className="w-full min-h-[64px] rounded-xl border bg-gray-50 p-3 text-sm text-gray-700 text-left">
-                {live || <span className="text-gray-400">…</span>}
+                {live || <span className="text-gray-500">…</span>}
               </div>
               {askDone && (
                 <div className="w-full rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 space-y-2">
@@ -906,7 +906,7 @@ function MedCard({ med: m, index, onPatch, onRemove }: {
     <div className={`rounded-xl border p-3 space-y-2 ${issues.length ? "border-red-300 bg-red-50/40" : "bg-white"}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="text-[11px] text-gray-400">Medicine {index + 1}</div>
+          <div className="text-[11px] text-gray-500">Medicine {index + 1}</div>
           <div className="font-semibold text-gray-900 break-words">{needsName ? `“${m.spoken}”` : displayName(m)}</div>
           {!needsName && <div className="text-sm text-gray-600">{summaryLine(m) || "—"}</div>}
           {!needsName && (m.food || m.extra) && (

@@ -170,7 +170,7 @@ function Shell({ title, subtitle, onClose, children }: { title: string; subtitle
 function SearchBox({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
   return (
     <div className="relative flex-1 min-w-[200px]">
-      <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+      <Search className="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2" />
       <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
         className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg outline-none focus:border-teal-400" />
     </div>
@@ -178,7 +178,7 @@ function SearchBox({ value, onChange, placeholder }: { value: string; onChange: 
 }
 
 function Tbl({ head, rows, empty }: { head: string[]; rows: ReactNode[][]; empty: string }) {
-  if (rows.length === 0) return <p className="text-sm text-gray-400 py-10 text-center">{empty}</p>;
+  if (rows.length === 0) return <p className="text-sm text-gray-500 py-10 text-center">{empty}</p>;
   return (
     <div className="overflow-x-auto border border-gray-100 rounded-lg">
       <table className="w-full text-sm">
@@ -234,7 +234,7 @@ export function PharmacyBillingDrawer({ hospitalId, from, to, onClose }: { hospi
         head={["Bill No", "Patient", "Prescribed By", "Medications", "Payment", "Amount (\u20B9)", "Date & Time"]}
         rows={shown.map((r) => [
           <span className="font-medium">{r.bill}</span>,
-          <div><p>{r.patient}</p><p className="text-[11px] text-gray-400">{r.patientId}</p></div>,
+          <div><p>{r.patient}</p><p className="text-[11px] text-gray-500">{r.patientId}</p></div>,
           r.doctor,
           <div className="flex flex-wrap gap-1">{r.meds.map((m, i) => (
             <span key={i} className="text-[11px] bg-orange-50 text-orange-700 border border-orange-100 rounded px-1.5 py-0.5">{m.name}{m.qty ? ` x${m.qty}` : ""}</span>
@@ -367,10 +367,10 @@ export default function PharmacyAnalytics({ hospitalId, from, to, isToday, stats
         <div className="md:col-span-2 bg-white rounded-xl border border-gray-100 shadow-sm p-3 flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <span className="text-sm text-gray-500">Revenue distribution</span>
-            <span className="text-xs text-gray-400">Consultations vs Laboratory vs IPD vs Pharmacy</span>
+            <span className="text-xs text-gray-500">Consultations vs Laboratory vs IPD vs Pharmacy</span>
           </div>
           {total === 0 ? (
-            <p className="text-sm text-gray-400 py-10 text-center">No revenue in this period</p>
+            <p className="text-sm text-gray-500 py-10 text-center">No revenue in this period</p>
           ) : (
             <div className="flex flex-col sm:flex-row items-center gap-4 py-0">
               <div className="relative shrink-0" style={{ width: 160, height: 160 }}>
@@ -395,7 +395,7 @@ export default function PharmacyAnalytics({ hospitalId, from, to, isToday, stats
                   </PieChart>
                 </ResponsiveContainer>
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                  <span className="text-[11px] text-gray-400">Total</span>
+                  <span className="text-[11px] text-gray-500">Total</span>
                   <span className="text-lg font-bold text-gray-900">{rupee(total)}</span>
                 </div>
               </div>
@@ -407,7 +407,7 @@ export default function PharmacyAnalytics({ hospitalId, from, to, isToday, stats
                     <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: s.color }} />
                     <span className="flex-1 text-gray-600">{s.name}</span>
                     <span className="font-medium">{rupee(s.value)}</span>
-                    <span className="text-xs text-gray-400 w-10 text-right">{total ? Math.round((s.value / total) * 100) : 0}%</span>
+                    <span className="text-xs text-gray-500 w-10 text-right">{total ? Math.round((s.value / total) * 100) : 0}%</span>
                   </li>
                 ))}
               </ul>

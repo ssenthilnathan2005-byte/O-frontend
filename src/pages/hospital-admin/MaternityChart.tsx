@@ -151,7 +151,7 @@ export default function MaternityChart({ inwardId }: { inwardId: string }) {
                 <tbody>
                   {data.observations.map((o: any) => (
                     <tr key={o.id} className="border-t align-top">
-                      <td className="px-2 py-1.5 whitespace-nowrap">{fmt(o.recorded_at)}<div className="text-[10px] text-gray-400">{o.recorded_by}</div></td>
+                      <td className="px-2 py-1.5 whitespace-nowrap">{fmt(o.recorded_at)}<div className="text-[10px] text-gray-500">{o.recorded_by}</div></td>
                       <td className="px-2 py-1.5">{o.fhr ?? "-"}</td>
                       <td className="px-2 py-1.5">{o.contractions != null ? `${o.contractions}/10` : "-"}{o.contraction_secs ? ` x${o.contraction_secs}s` : ""}</td>
                       <td className="px-2 py-1.5">{o.dilation != null ? `${o.dilation}cm` : "-"}{o.effacement != null ? ` / ${o.effacement}%` : ""}{o.station != null ? ` / St ${o.station}` : ""}</td>

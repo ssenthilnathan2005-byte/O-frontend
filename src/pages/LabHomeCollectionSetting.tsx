@@ -40,7 +40,7 @@ export default function LabHomeCollectionSetting() {
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="font-semibold text-gray-900 text-sm">Home sample collection</p>
-          <p className="text-xs text-gray-400">Patients only see the Home Collection option when this is on.</p>
+          <p className="text-xs text-gray-500">Patients only see the Home Collection option when this is on.</p>
         </div>
         <label className="flex items-center gap-2 text-sm text-gray-700 shrink-0">
           <input
@@ -58,7 +58,7 @@ export default function LabHomeCollectionSetting() {
             <label className="text-xs font-medium text-gray-600 mb-1 block">Extra fee (₹)</label>
             <Input type="number" min="0" value={fee} onChange={(e) => setFee(e.target.value)} />
           </div>
-          <p className="text-xs text-gray-400 pb-2">Added to the test price for home bookings. Use 0 for free.</p>
+          <p className="text-xs text-gray-500 pb-2">Added to the test price for home bookings. Use 0 for free.</p>
         </div>
       )}
       <Button size="sm" onClick={save} disabled={saving} className="mt-3 bg-teal-500 hover:bg-teal-600 text-white">

@@ -160,7 +160,7 @@ export default function InsuranceVerification({ mode = "todo", referrals = [], o
         ) : null}
         <Input placeholder="Search patient, UHID, phone or policy..." value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-xs ml-auto" />
       </div>
-      {loadState === "loading" && rows.length === 0 ? <div className="text-center py-16 text-gray-400">Loading...</div> : loadState === "error" && rows.length === 0 ? <div className="text-center py-16 text-gray-500">Could not load patients. <button type="button" onClick={() => { setLoadState("loading"); load(); }} className="underline text-teal-600">Retry</button></div> : shown.length === 0 ? <div className="text-center py-16 text-gray-400">{empty}</div> : (
+      {loadState === "loading" && rows.length === 0 ? <div className="text-center py-16 text-gray-500">Loading...</div> : loadState === "error" && rows.length === 0 ? <div className="text-center py-16 text-gray-500">Could not load patients. <button type="button" onClick={() => { setLoadState("loading"); load(); }} className="underline text-teal-600">Retry</button></div> : shown.length === 0 ? <div className="text-center py-16 text-gray-500">{empty}</div> : (
         <div className="space-y-2">
           {shown.map((r) => {
             const s = stage(r);

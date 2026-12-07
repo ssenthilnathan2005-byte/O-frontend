@@ -42,7 +42,7 @@ export default function PharmacyDetailPage({ id }: { id: string }) {
     </div>
   );
   if (!pharmacy) return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center text-gray-400">Pharmacy not found</div>
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center text-gray-500">Pharmacy not found</div>
   );
 
   const hasCoords = pharmacy.latitude && pharmacy.longitude;

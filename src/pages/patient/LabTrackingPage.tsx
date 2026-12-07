@@ -71,7 +71,7 @@ export default function LabTrackingPage({ bookingId }: Props) {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center py-24 text-gray-400">
+      <div className="flex flex-col items-center justify-center py-24 text-gray-500">
         <Loader2 className="w-8 h-8 animate-spin mb-3" />
         <p className="text-sm">Loading booking status...</p>
       </div>
@@ -141,7 +141,7 @@ export default function LabTrackingPage({ bookingId }: Props) {
                     )}
                   </div>
                   <div className={`pb-8 ${active ? "" : ""}`}>
-                    <p className={`text-sm font-medium ${done ? "text-gray-900" : "text-gray-400"}`}>{step.label}</p>
+                    <p className={`text-sm font-medium ${done ? "text-gray-900" : "text-gray-500"}`}>{step.label}</p>
                     {active && <p className="text-xs text-teal-600 mt-0.5">Current status</p>}
                   </div>
                 </div>

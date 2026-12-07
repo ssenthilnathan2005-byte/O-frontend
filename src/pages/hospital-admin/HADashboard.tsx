@@ -136,7 +136,7 @@ function Section({ title, subtitle, children }: { title: string; subtitle?: stri
     <section className="space-y-3">
       <div>
         <h2 className="text-base font-semibold text-gray-800">{title}</h2>
-        {subtitle && <p className="text-xs text-gray-400 mt-0.5">{subtitle}</p>}
+        {subtitle && <p className="text-xs text-gray-500 mt-0.5">{subtitle}</p>}
       </div>
       {children}
     </section>
@@ -525,12 +525,12 @@ export default function HADashboard() {
           {period === "custom" && (
             <>
               <DateInput value={customFrom} max={customTo || undefined} onChange={(e) => setCustomFrom(e.target.value)} />
-              <span className="text-sm text-gray-400">to</span>
+              <span className="text-sm text-gray-500">to</span>
               <DateInput value={customTo} min={customFrom || undefined} onChange={(e) => setCustomTo(e.target.value)} />
             </>
           )}
         </div>
-        <p className="text-xs text-gray-400">
+        <p className="text-xs text-gray-500">
           {rangeValid
             ? isToday ? "Showing today" : `Showing ${range.from} to ${range.to}`
             : "Pick a valid from and to date"}
@@ -576,7 +576,7 @@ export default function HADashboard() {
                     </div>
                   </div>
                 ) : (
-                  <p className="text-xs text-gray-400 mt-2">Cash / UPI / TPA split: {DASH}</p>
+                  <p className="text-xs text-gray-500 mt-2">Cash / UPI / TPA split: {DASH}</p>
                 )}
               </div>
             </MetricCard>
@@ -584,7 +584,7 @@ export default function HADashboard() {
             <div className="md:col-span-2 bg-white rounded-xl border border-gray-100 shadow-sm p-3 flex flex-col gap-2">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-gray-500">Revenue trend</span>
-                <span className="text-xs text-gray-400">{money(revenueChartTotal)} OPD visits + IPD collections</span>
+                <span className="text-xs text-gray-500">{money(revenueChartTotal)} OPD visits + IPD collections</span>
               </div>
               {revenueSeries.some((r) => r.amount > 0 || r.ipd > 0) ? (
                 <div style={{ width: "100%", height: 130 }}>
@@ -601,7 +601,7 @@ export default function HADashboard() {
                   </ResponsiveContainer>
                 </div>
               ) : (
-                <p className="text-sm text-gray-400 py-10 text-center">No revenue in this period</p>
+                <p className="text-sm text-gray-500 py-10 text-center">No revenue in this period</p>
               )}
             </div>
           </div>
@@ -630,7 +630,7 @@ export default function HADashboard() {
                 </div>
                 <div>
                   <span className="text-3xl font-bold text-gray-900">{value}</span>
-                  <p className="text-xs text-gray-400 mt-0.5">{sub}</p>
+                  <p className="text-xs text-gray-500 mt-0.5">{sub}</p>
                 </div>
               </div>
             ))}
@@ -649,7 +649,7 @@ export default function HADashboard() {
           </div>
           <div className="divide-y divide-gray-50">
             {myDoctors.length === 0 ? (
-              <p className="text-sm text-gray-400 px-5 py-6 text-center">No doctors added yet.</p>
+              <p className="text-sm text-gray-500 px-5 py-6 text-center">No doctors added yet.</p>
             ) : (
               myDoctors.map((doc) => {
                 const docBookings = todayBookings.filter((b) => b.doctorId === doc.id);
@@ -659,12 +659,12 @@ export default function HADashboard() {
                   <div key={doc.id} className="px-5 py-3 flex items-center justify-between">
                     <div>
                       <p className="text-sm font-medium text-gray-800">{doc.name}</p>
-                      <p className="text-xs text-gray-400">{doc.specialty}</p>
+                      <p className="text-xs text-gray-500">{doc.specialty}</p>
                     </div>
                     <div className="flex items-center gap-3 text-xs">
                       <span className="text-green-600 font-medium">{completed} done</span>
                       <span className="text-blue-500">{confirmed} waiting</span>
-                      <span className={`px-2 py-0.5 rounded-full font-semibold ${doc.isAvailable ? "bg-teal-50 text-teal-600" : "bg-gray-100 text-gray-400"}`}>
+                      <span className={`px-2 py-0.5 rounded-full font-semibold ${doc.isAvailable ? "bg-teal-50 text-teal-600" : "bg-gray-100 text-gray-500"}`}>
                         {doc.isAvailable ? "Available" : "Unavailable"}
                       </span>
                     </div>

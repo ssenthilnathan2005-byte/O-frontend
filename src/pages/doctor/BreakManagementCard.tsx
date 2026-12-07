@@ -314,7 +314,7 @@ export default function BreakManagementCard({
       <CardContent className="p-5">
         <div className="flex items-start justify-between gap-3 mb-1">
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-1.5">
               <Coffee className="w-3.5 h-3.5 text-teal-500" /> Break Management
             </p>
             <p className="text-sm text-gray-500 mt-1">
@@ -424,17 +424,17 @@ export default function BreakManagementCard({
 
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
               <div className="rounded-xl border border-gray-100 bg-gray-50 p-3">
-                <p className="text-[11px] uppercase tracking-wider text-gray-400">Reason</p>
+                <p className="text-[11px] uppercase tracking-wider text-gray-500">Reason</p>
                 <p className="text-sm font-semibold text-gray-800 mt-0.5 break-words">
                   {shownReason}
                 </p>
               </div>
               <div className="rounded-xl border border-gray-100 bg-gray-50 p-3">
-                <p className="text-[11px] uppercase tracking-wider text-gray-400">Started</p>
+                <p className="text-[11px] uppercase tracking-wider text-gray-500">Started</p>
                 <p className="text-sm font-semibold text-gray-800 mt-0.5">{startedMs ? fmtTime(startedMs) : "—"}</p>
               </div>
               <div className="rounded-xl border border-gray-100 bg-gray-50 p-3">
-                <p className="text-[11px] uppercase tracking-wider text-gray-400">Expected return</p>
+                <p className="text-[11px] uppercase tracking-wider text-gray-500">Expected return</p>
                 <p className="text-sm font-semibold text-gray-800 mt-0.5">
                   {expectedMs ? fmtTime(expectedMs) : "Not fixed"}
                 </p>
@@ -456,7 +456,7 @@ export default function BreakManagementCard({
                 </p>
               </div>
               <div className="rounded-xl border border-gray-100 bg-gray-50 p-3 col-span-2 lg:col-span-1">
-                <p className="text-[11px] uppercase tracking-wider text-gray-400 flex items-center gap-1">
+                <p className="text-[11px] uppercase tracking-wider text-gray-500 flex items-center gap-1">
                   <Clock className="w-3 h-3" /> Time on break
                 </p>
                 <p className="text-lg font-bold text-gray-800 mt-0.5 tabular-nums">{fmtClock(elapsedSec)}</p>
@@ -508,7 +508,7 @@ export default function BreakManagementCard({
 
         {error && <p className="text-sm text-red-600 mt-3">{error}</p>}
 
-        <p className="text-[11px] text-gray-400 mt-4">
+        <p className="text-[11px] text-gray-500 mt-4">
           Patients waiting in today&apos;s queue are notified when you start, extend or resume.
         </p>
       </CardContent>
