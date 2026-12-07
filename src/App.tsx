@@ -16,6 +16,7 @@ import TermsPage from "./pages/TermsPage";
 import PrivacyPage from "./pages/PrivacyPage";
 import AboutUsPage from "./pages/AboutUsPage";
 import DeleteAccountPage from "./pages/DeleteAccountPage";
+import CookiePolicyPage from "./pages/CookiePolicyPage";
 import LoginPage from "./pages/LoginPage";
 import HospitalAdminLogin from "./pages/HospitalAdminLogin";
 import PharmacyDashboard from "./pages/PharmacyDashboard";
@@ -454,6 +455,8 @@ function LandingPage() {
               <h5 className="text-xs font-semibold text-gray-900 uppercase mb-3">Company</h5>
               <div className="flex flex-col gap-2 text-sm text-gray-500">
                 <button onClick={() => navigate({ path: "/terms" })} className="text-left hover:text-teal-600 transition-colors">Terms &amp; Conditions</button>
+                <button onClick={() => navigate({ path: "/privacy" })} className="text-left hover:text-teal-600 transition-colors">Privacy Policy</button>
+                <button onClick={() => navigate({ path: "/cookies" })} className="text-left hover:text-teal-600 transition-colors">Cookie Policy</button>
                 <button onClick={() => navigate({ path: "/hospital-admin/login" })} className="text-left hover:text-teal-600 transition-colors">Hospital Admin Login</button>
                 <button onClick={() => navigate({ path: "/pharmacy-owner/login" })} className="text-left hover:text-teal-600 transition-colors">Pharmacy Owner Login</button>
                 <button onClick={() => navigate({ path: "/lab-admin/login" })} className="text-left hover:text-teal-600 transition-colors">Lab Staff Login</button>
@@ -496,6 +499,7 @@ function AppRoutes() {
     if (p === "/terms") return <TermsPage />;
     if (p === "/privacy") return <PrivacyPage />;
     if (p === "/delete-account") return <DeleteAccountPage />;
+    if (p === "/cookies") return <CookiePolicyPage />;
 
     // Signed out: landing, login screens and public browsing
     if (!user) {
@@ -572,7 +576,7 @@ function AppRoutes() {
     isAdmin ||
     user?.role === "doctor" ||
     route.path === "/about" ||
-    (!user && (route.path === "/login" || route.path === "/terms" || route.path === "/privacy" || route.path === "/delete-account" || route.path === "/hospital-admin/login" || route.path === "/pharmacy/login" || route.path === "/nurse/login" || route.path === "/front-office/login" || route.path === "/pharmacy-owner/login" || route.path === "/pharmacy-owner/register" || route.path === "/lab-admin/login")) ||
+    (!user && (route.path === "/login" || route.path === "/terms" || route.path === "/privacy" || route.path === "/delete-account" || route.path === "/cookies" || route.path === "/hospital-admin/login" || route.path === "/pharmacy/login" || route.path === "/nurse/login" || route.path === "/front-office/login" || route.path === "/pharmacy-owner/login" || route.path === "/pharmacy-owner/register" || route.path === "/lab-admin/login")) ||
     (!!user && route.path === "/terms");
 
   if (!access.ok) return null; // the layout effect above is redirecting
@@ -614,7 +618,7 @@ export default function App() {
   const [splashDone, setSplashDone] = useState(false);
   const [aboutDone, setAboutDone] = useState(() => {
     try {
-      const publicPaths = ["/terms", "/privacy", "/delete-account", "/about"];
+      const publicPaths = ["/terms", "/privacy", "/delete-account", "/cookies", "/about"];
       if (publicPaths.includes(window.location.pathname)) return true;
       return !!localStorage.getItem("db_user") || !!localStorage.getItem("db_about_seen");
     } catch { return false; }

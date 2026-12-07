@@ -152,7 +152,7 @@ type SuperAdminPath = (typeof SUPER_ADMIN_PATHS)[number];
 export type Route =
   | { path: "/" }
   | { path: "/login"; tab?: "patient" | "doctor"; patientMode?: "login" | "signup" }
-  | { path: "/terms" | "/privacy" | "/about" | "/delete-account" | "/mobile-preview" }
+  | { path: "/terms" | "/privacy" | "/about" | "/delete-account" | "/cookies" | "/mobile-preview" }
   | {
       path:
         | "/hospital-admin/login"
@@ -189,7 +189,7 @@ export type Route =
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 const SIMPLE = new Set<string>([
-  "/terms", "/privacy", "/about", "/delete-account", "/mobile-preview",
+  "/terms", "/privacy", "/about", "/delete-account", "/cookies", "/mobile-preview",
   "/ambulance", "/pharmacies", "/labs",
   "/patient/dashboard", "/patient/tokens", "/patient/admission",
   "/patient/prescriptions", "/patient/profile",
@@ -374,6 +374,7 @@ export function ownerOf(r: Route): Owner {
     case "/terms":
     case "/privacy":
     case "/about":
+    case "/cookies":
     case "/delete-account":
     case "/mobile-preview":
       return "any";
