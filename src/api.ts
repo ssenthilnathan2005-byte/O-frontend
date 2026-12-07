@@ -242,9 +242,9 @@ const del   = <T>(path: string)              => req<T>("DELETE", path);
 // ── Auth ──────────────────────────────────────────────────────────────────────
 export const auth = {
   // Step 1 signup: send form data → backend sends JWT
-  patientSignup: (name: string, password: string, email?: string, phone?: string) =>
+  patientSignup: (name: string, password: string, email?: string, phone?: string, privacyConsentVersion?: string) =>
     post<{ success?: boolean; message?: string; token?: string; user?: AppUser }>(
-      "/auth/patient/signup", { name, password, ...(email ? { email } : {}), ...(phone ? { phone } : {}) }
+      "/auth/patient/signup", { name, password, ...(email ? { email } : {}), ...(phone ? { phone } : {}), ...(privacyConsentVersion ? { privacyConsent: true, privacyConsentVersion } : {}) }
     ),
   // Step 1 login: verify credentials → backend returns JWT
   patientLogin: (identifier: string, password: string) =>

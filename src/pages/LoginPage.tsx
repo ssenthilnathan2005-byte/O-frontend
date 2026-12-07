@@ -86,6 +86,8 @@ export default function LoginPage({
   const [activeTab, setActiveTab] = useState<"patient" | "doctor">(initialTab);
   const [patientMode, setPatientMode] = useState<"login" | "signup">(initialPatientMode);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [agreedToPrivacy, setAgreedToPrivacy] = useState(false);
+  const PRIVACY_POLICY_VERSION = "2026-12-07";
   const [name, setName]             = useState("");
   const [email, setEmail]           = useState("");
   const [phone, setPhone]           = useState("");
@@ -301,6 +303,7 @@ export default function LoginPage({
         password,
         em ? em.toLowerCase() : undefined,
         ph ? ph : undefined,
+        PRIVACY_POLICY_VERSION,
       );
       if (res.token && res.user) {
         login(res.user, res.token);
@@ -1120,7 +1123,15 @@ export default function LoginPage({
                         {" "}of Doctor Booked
                       </label>
                     </div>
-                    <Button type="submit" className="w-full bg-teal-500 hover:bg-teal-600 rounded-full h-11 mt-1" disabled={loading || !agreedToTerms}>
+                    <div className="flex items-start gap-2 mt-1">
+                      <input type="checkbox" id="privacy" checked={agreedToPrivacy} onChange={e => setAgreedToPrivacy(e.target.checked)} className="mt-0.5 accent-teal-500" />
+                      <label htmlFor="privacy" className="text-xs text-gray-500 leading-relaxed">
+                        I have read the{" "}
+                        <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-teal-700 hover:underline font-medium">Privacy Policy</a>
+                        {" "}and consent to Doctor Booked processing my personal and health information as described in it
+                      </label>
+                    </div>
+                    <Button type="submit" className="w-full bg-teal-500 hover:bg-teal-600 rounded-full h-11 mt-1" disabled={loading || !agreedToTerms || !agreedToPrivacy}>
                       {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Creating account…</> : "Sign Up"}
                     </Button>
                     <p className="text-xs text-center text-gray-500">Already have an account?{" "}
