@@ -25,6 +25,7 @@ import AdminBookings from "./AdminBookings";
 import AdminAmbulance from "./AdminAmbulance";
 import AdminDashboard from "./AdminDashboard";
 import AdminEnquiries from "./AdminEnquiries";
+import AdminDeletionRequests from "./AdminDeletionRequests";
 import AdminAccessRequests from "./AdminAccessRequests";
 import AdminDoctors from "./AdminDoctors";
 import AdminHospitals from "./AdminHospitals";
@@ -46,6 +47,7 @@ const NAV_ITEMS = [
   { path: "/super-admin/ambulance", label: "Ambulance", icon: Ambulance },
   { path: "/super-admin/labs", label: "Labs", icon: FlaskConical },
   { path: "/super-admin/enquiries", label: "Enquiries", icon: Inbox },
+    { path: "/super-admin/deletion-requests", label: "Deletion Requests", icon: Inbox },
   { path: "/super-admin/access-requests", label: "Access Requests", icon: KeyRound },
 ] as const;
 
@@ -102,6 +104,8 @@ export default function AdminPanel() {
         return <AdminLabs />;
       case "/super-admin/enquiries":
         return <AdminEnquiries />;
+      case "/super-admin/deletion-requests":
+        return <AdminDeletionRequests />;
       case "/super-admin/access-requests":
         return <AdminAccessRequests />;
       default:

@@ -142,7 +142,7 @@ export const SUPER_ADMIN_PATHS = [
   "/super-admin/labs",
   "/super-admin/lab-bookings",
   "/super-admin/billing",
-  "/super-admin/enquiries",
+  "/super-admin/enquiries", "/super-admin/deletion-requests",
   "/super-admin/access-requests",
 ] as const;
 

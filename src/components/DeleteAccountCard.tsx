@@ -1,31 +1,27 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Loader2, Trash2 } from "lucide-react";
-import { patients } from "@/api";
-import { useStore } from "@/context/StoreContext";
-import { useRouter } from "@/router/RouterContext";
+import { deletionRequests } from "@/api";
 
 export default function DeleteAccountCard() {
-  const { logout } = useStore();
-  const { navigate } = useRouter();
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmText, setConfirmText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
 
-  async function handleDelete() {
+  async function handleRequest() {
     if (confirmText.trim() !== "DELETE") {
       toast.error("Type DELETE to confirm");
       return;
     }
     setBusy(true);
     try {
-      await patients.deleteMyAccount(password, confirmText.trim());
-      toast.success("Your account has been deleted");
-      await logout();
-      navigate({ path: "/login", tab: "patient", patientMode: "login" });
+      await deletionRequests.create(password, confirmText.trim());
+      setSent(true);
+      toast.success("Request sent");
     } catch (e: any) {
-      toast.error(e?.message || "Could not delete the account");
+      toast.error(e?.message || "Could not send the request");
     } finally {
       setBusy(false);
     }
@@ -38,12 +34,14 @@ export default function DeleteAccountCard() {
         <p className="text-sm font-medium text-gray-900">Delete my account</p>
       </div>
       <p className="text-xs text-gray-500 mb-3">
-        This removes your name, phone, email and health profile and cannot be undone. Prescriptions and hospital records are kept without your name.{" "}
+        Send a request to delete your account. Our team will process it and remove your name, phone, email and health profile. Prescriptions and hospital records are kept without your name.{" "}
         <a href="/delete-account" target="_blank" rel="noopener noreferrer" className="text-teal-700 hover:underline font-medium">See details</a>
       </p>
-      {!open ? (
+      {sent ? (
+        <p className="text-sm text-teal-700 font-medium">Your request has been sent. We will delete your account within 7 business days.</p>
+      ) : !open ? (
         <button type="button" onClick={() => setOpen(true)} className="w-full rounded-lg border border-red-700 text-red-700 text-sm font-medium py-2 hover:bg-red-50">
-          Delete my account...
+          Request account deletion
         </button>
       ) : (
         <div className="space-y-2">
@@ -65,8 +63,8 @@ export default function DeleteAccountCard() {
             <button type="button" onClick={() => { setOpen(false); setPassword(""); setConfirmText(""); }} disabled={busy} className="flex-1 rounded-lg border text-gray-700 text-sm font-medium py-2 hover:bg-gray-50 disabled:opacity-50">
               Cancel
             </button>
-            <button type="button" onClick={handleDelete} disabled={busy || confirmText.trim() !== "DELETE"} className="flex-1 rounded-lg bg-red-700 text-white text-sm font-medium py-2 hover:bg-red-800 disabled:opacity-50">
-              {busy ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Delete forever"}
+            <button type="button" onClick={handleRequest} disabled={busy || confirmText.trim() !== "DELETE"} className="flex-1 rounded-lg bg-red-700 text-white text-sm font-medium py-2 hover:bg-red-800 disabled:opacity-50">
+              {busy ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Send request"}
             </button>
           </div>
         </div>

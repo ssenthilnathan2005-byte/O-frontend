@@ -751,6 +751,12 @@ export const enquiries = {
 };
 
 // -- Patient access requests (public help form -> admin Access Requests inbox)
+export const deletionRequests = {
+  create: (password: string, confirm: string) => post<{ ok: boolean }>("/deletion-requests", { password, confirm }),
+  list: (status?: string) => get<any>("/deletion-requests" + (status ? `?status=${encodeURIComponent(status)}` : "")),
+  act: (id: string, b: { action: "approve" | "reject"; notes?: string }) => patch<{ ok: boolean }>(`/deletion-requests/${encodeURIComponent(id)}`, b),
+};
+
 export const accessRequests = {
   submit: (b: { name: string; contact: string; uhid?: string; message?: string; website?: string }) =>
     post<{ ok: boolean }>("/access-requests", b),
