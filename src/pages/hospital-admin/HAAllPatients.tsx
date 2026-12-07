@@ -1,4 +1,5 @@
 import { shortPhone } from "../../lib/utils";
+import RangeExcelButton from "@/components/RangeExcelButton";
 import { useEffect, useMemo, useState } from "react";
 import { Search, X, Printer } from "lucide-react";
 import { toast } from "sonner";
@@ -274,6 +275,7 @@ export default function HAAllPatients() {
     <div className="p-4 md:p-8 space-y-5">
       <div>
         <h1 className="text-2xl font-bold">All Patients</h1>
+<RangeExcelButton kind="patients" hospitalId={hospitalId} />
         <p className="text-sm text-muted-foreground">
           {filtered.length} of {people.length} patient{people.length === 1 ? "" : "s"} ({visibleRaw.length} total visits)
         </p>

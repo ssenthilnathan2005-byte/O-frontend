@@ -1,4 +1,5 @@
 import { shortPhone } from "../../lib/utils";
+import RangeExcelButton from "@/components/RangeExcelButton";
 import { useEffect, useState } from "react";
 import { useStore } from "../../context/StoreContext";
 import { FlaskConical, Plus, X, Trash2, CheckCircle, XCircle } from "lucide-react";
@@ -167,6 +168,7 @@ export default function HALab() {
           )}
         </div>
         <div className="flex gap-2">
+          <RangeExcelButton kind="lab" hospitalId={hospitalId} />
           {tab === "orders" && (
             <button onClick={() => setShowOrderForm(true)}
               className="flex items-center gap-2 bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">

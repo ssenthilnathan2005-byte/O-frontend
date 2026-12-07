@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useMemo, useState } from "react";
+import RangeExcelButton from "@/components/RangeExcelButton";
 import DateInput from "@/components/DateInput";
 import { toast } from "sonner";
 import { Download, FlaskConical, IndianRupee, TrendingUp, Users } from "lucide-react";
@@ -440,6 +441,7 @@ export default function HABilling() {
         <div>
           <h1 className="text-2xl font-bold">Billing</h1>
           <p className="text-muted-foreground mt-1">Consultations, laboratory, pharmacy and inward (IPD) collections</p>
+<RangeExcelButton kind="revenue" hospitalId={hospitalId} />
         </div>
         <button
           type="button"

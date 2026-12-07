@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import RangeExcelButton from "@/components/RangeExcelButton";
 import DateInput from "@/components/DateInput";
 import { CalendarCheck, CheckCheck, Loader2, RefreshCw, Save } from "lucide-react";
 import { toast } from "sonner";
@@ -133,6 +134,7 @@ export default function HAAttendance() {
         <div>
           <h1 className="text-2xl font-bold">Attendance</h1>
           <p className="text-sm text-muted-foreground">Mark attendance for the staff listed in HR / Staff</p>
+<RangeExcelButton kind="attendance" />
         </div>
       </div>
 
