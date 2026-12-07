@@ -155,7 +155,7 @@ export default function InsuranceClaims() {
     <div className="space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div><h1 className="text-xl font-bold text-gray-900">Claims</h1><p className="text-sm text-gray-500">Final claims and insurer settlements.</p></div>
-        <button type="button" onClick={openNew} className="px-4 py-2 rounded-lg bg-teal-500 text-white text-sm font-medium">New claim</button>
+        <button type="button" onClick={openNew} className="px-4 py-2 rounded-lg bg-teal-700 text-white text-sm font-medium">New claim</button>
       </div>
       {form && (
         <div className="bg-white rounded-2xl border border-teal-200 p-4 space-y-3">
@@ -169,14 +169,14 @@ export default function InsuranceClaims() {
             <div className="md:col-span-2"><label className={lab}>Notes</label><Input value={form.notes} onChange={(e) => set("notes", e.target.value)} /></div>
           </div>
           <div className="flex gap-2">
-            <button type="button" disabled={busy} onClick={save} className="px-4 py-2 rounded-lg bg-teal-500 text-white text-sm font-medium disabled:opacity-50">{busy ? "Saving..." : "Save"}</button>
+            <button type="button" disabled={busy} onClick={save} className="px-4 py-2 rounded-lg bg-teal-700 text-white text-sm font-medium disabled:opacity-50">{busy ? "Saving..." : "Save"}</button>
             <button type="button" onClick={() => { setForm(null); setEditId(""); }} className="px-4 py-2 rounded-lg bg-gray-100 text-gray-700 text-sm font-medium">Close</button>
           </div>
         </div>
       )}
       <div className="flex flex-wrap gap-2">
         {GROUPS.map(([k, l]) => (
-          <button key={l} onClick={() => setGroup(k)} className={`px-3 py-1 rounded-full text-xs font-medium ${group === k ? "bg-teal-600 text-white" : "bg-gray-100 text-gray-600"}`}>{l}</button>
+          <button key={l} onClick={() => setGroup(k)} className={`px-3 py-1 rounded-full text-xs font-medium ${group === k ? "bg-teal-700 text-white" : "bg-gray-100 text-gray-600"}`}>{l}</button>
         ))}
       </div>
       {docClaim && (
@@ -194,7 +194,7 @@ export default function InsuranceClaims() {
               </div>
             )}
             {canEditDocs ? (
-              <div className="flex gap-2"><Input placeholder="Add a document..." value={newDoc} onChange={(e) => setNewDoc(e.target.value)} /><button type="button" onClick={addDoc} className="px-4 py-2 rounded-lg bg-teal-500 text-white text-sm font-medium">Add</button></div>
+              <div className="flex gap-2"><Input placeholder="Add a document..." value={newDoc} onChange={(e) => setNewDoc(e.target.value)} /><button type="button" onClick={addDoc} className="px-4 py-2 rounded-lg bg-teal-700 text-white text-sm font-medium">Add</button></div>
             ) : <p className="text-xs text-gray-500">Documents can only be changed while the claim is a draft or has a query open.</p>}
             <button type="button" onClick={closeDocs} className="px-5 py-2 rounded-lg bg-gray-100 text-gray-700 text-sm font-medium">Close</button>
           </div>
@@ -213,7 +213,7 @@ export default function InsuranceClaims() {
               </div>
               <div className="flex items-center gap-2">
                 <span className={"px-2 py-1 rounded-full text-xs font-medium " + (x.admission_status === "discharged" ? "bg-amber-50 text-amber-700" : "bg-gray-100 text-gray-600")}>{x.admission_status === "discharged" ? "Discharged: claim due" : "Admitted"}</span>
-                <button type="button" disabled={busy} onClick={() => startReady(x)} className="px-3 py-1.5 rounded-lg bg-teal-500 text-white text-xs font-medium disabled:opacity-50">Start claim</button>
+                <button type="button" disabled={busy} onClick={() => startReady(x)} className="px-3 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-medium disabled:opacity-50">Start claim</button>
               </div>
             </div>
           ))}
@@ -238,7 +238,7 @@ export default function InsuranceClaims() {
                 {(c.status === "draft" || c.status === "query") && <button type="button" onClick={() => openEdit(c)} className="px-3 py-1.5 rounded-lg bg-gray-100 text-gray-700 text-xs font-medium">Edit</button>}
                 {(ACTS[c.status] || []).map(([k, l]) => (
                   <button key={k} type="button" disabled={busy} onClick={() => act(c, k)}
-                    className={"px-3 py-1.5 rounded-lg text-xs font-medium disabled:opacity-50 " + (k === "approve" || k === "submit" || k === "settle" ? "bg-teal-500 text-white" : k === "reject" || k === "cancel" || k === "reverse" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700")}>{l}</button>
+                    className={"px-3 py-1.5 rounded-lg text-xs font-medium disabled:opacity-50 " + (k === "approve" || k === "submit" || k === "settle" ? "bg-teal-700 text-white" : k === "reject" || k === "cancel" || k === "reverse" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700")}>{l}</button>
                 ))}
               </div>
             </div>

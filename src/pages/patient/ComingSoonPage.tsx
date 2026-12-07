@@ -12,7 +12,7 @@ export default function ComingSoonPage({ title }: { title: string }) {
       <p className="text-gray-500 max-w-sm">Available in the next update.</p>
       <button
         onClick={() => navigate({ path: "/patient/hospitals" })}
-        className="mt-2 px-5 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-600 text-white text-sm font-semibold transition-colors"
+        className="mt-2 px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition-colors"
       >
         Back to Hospitals
       </button>

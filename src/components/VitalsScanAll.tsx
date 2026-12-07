@@ -737,7 +737,7 @@ export default function VitalsScanAll({ onApply, include, label, captureAudit }:
       <button
         type="button"
         onClick={openScanner}
-        className="w-full flex items-center justify-center gap-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold py-2.5"
+        className="w-full flex items-center justify-center gap-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold py-2.5"
       >
         <Camera className="w-4 h-4" /> {label || "Scan All Vitals"}
       </button>
@@ -758,7 +758,7 @@ export default function VitalsScanAll({ onApply, include, label, captureAudit }:
             {step === "capture" && (
               <div className="space-y-3">
                 <p className="text-sm text-gray-600">Take one photo of the monitor screen. Fill the frame with the display and avoid glare. Every reading it can read clearly will be filled; you review them before anything is saved.</p>
-                <button type="button" onClick={() => setStep("live")} className="w-full rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold py-2.5">Open camera</button>
+                <button type="button" onClick={() => setStep("live")} className="w-full rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold py-2.5">Open camera</button>
                 <button type="button" onClick={() => galleryRef.current?.click()} className="w-full rounded-lg border border-gray-300 text-sm text-gray-700 py-2">Choose a photo instead</button>
                 <button type="button" onClick={startManual} className="w-full rounded-lg border border-teal-600 text-sm text-teal-700 font-semibold py-2">Enter values manually</button>
               </div>
@@ -806,7 +806,7 @@ export default function VitalsScanAll({ onApply, include, label, captureAudit }:
                 <div className="flex gap-2">
                   <button type="button" onClick={() => setStep("capture")} className="flex-1 rounded-lg border border-gray-300 text-sm text-gray-700 py-2">Retake photo</button>
                   <button type="button" onClick={() => { if (imgEl) analysePhoto(imgEl, "detect", null); }} className="flex-1 rounded-lg border border-gray-300 text-sm text-gray-700 py-2">Find screen</button>
-                  <button type="button" onClick={readScreen} className="flex-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold py-2">Read screen</button>
+                  <button type="button" onClick={readScreen} className="flex-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold py-2">Read screen</button>
                 </div>
               </div>
             )}
@@ -938,7 +938,7 @@ export default function VitalsScanAll({ onApply, include, label, captureAudit }:
 
                 <div className="flex gap-2">
                   <button type="button" onClick={() => { setOut(null); setStep(imgEl ? "crop" : "capture"); }} className="flex-1 rounded-lg border border-gray-300 text-sm text-gray-700 py-2">{imgEl ? "Rescan" : "Back"}</button>
-                  <button type="button" onClick={apply} disabled={!canApply} className="flex-1 rounded-lg bg-teal-600 hover:bg-teal-700 disabled:opacity-40 text-white text-sm font-semibold py-2">Fill the form</button>
+                  <button type="button" onClick={apply} disabled={!canApply} className="flex-1 rounded-lg bg-teal-700 hover:bg-teal-800 disabled:opacity-40 text-white text-sm font-semibold py-2">Fill the form</button>
                 </div>
               </div>
             )}

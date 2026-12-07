@@ -132,7 +132,7 @@ export default function FloatingAdmissionButton() {
       style={{ left: pos?.x ?? -999, top: pos?.y ?? -999, width: SIZE, height: SIZE, touchAction: "none" }}
       className={
         "fixed z-30 flex items-center justify-center rounded-2xl shadow-lg active:scale-95 select-none transition-colors " +
-        (active ? "bg-teal-600 text-white" : "bg-gray-200 text-gray-500")
+        (active ? "bg-teal-700 text-white" : "bg-gray-200 text-gray-500")
       }
     >
       <BedDouble className="w-6 h-6" strokeWidth={2} />

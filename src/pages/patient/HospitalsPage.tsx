@@ -317,7 +317,7 @@ export default function HospitalsPage({ city, q }: { city?: string; q?: string }
                             <span className="bg-gray-100 text-gray-600 text-[11px] font-medium px-2 py-0.5 rounded-full">{TYPE_LABELS[typeOf(hospital)] || typeOf(hospital)}</span>
                           )}
                           {isNearMeActive && (
-                            <span className={`flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full ${distKm != null ? "bg-teal-600 text-white" : "bg-gray-100 text-gray-500"}`}>
+                            <span className={`flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full ${distKm != null ? "bg-teal-700 text-white" : "bg-gray-100 text-gray-500"}`}>
                               <Navigation className="w-3 h-3" />
                               {distKm != null ? formatDistance(distKm) : "No GPS"}
                             </span>

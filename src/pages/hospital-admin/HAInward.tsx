@@ -239,7 +239,7 @@ export default function HAInward() {
       <div className="flex gap-2">
         {(["admitted", "discharged"] as const).map(t => (
           <button key={t} onClick={() => setTab(t)}
-            className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${tab === t ? "bg-teal-600 text-white" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}>
+            className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${tab === t ? "bg-teal-700 text-white" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}>
             {t.charAt(0).toUpperCase() + t.slice(1)}
           </button>
         ))}
@@ -411,7 +411,7 @@ export default function HAInward() {
             <div className="px-6 py-4 border-t flex gap-3 justify-end">
               <button onClick={() => setTrId(null)} className="px-4 py-2 rounded-lg text-sm border hover:bg-muted transition-colors">Cancel</button>
               <button onClick={doTransfer} disabled={trBusy}
-                className="px-4 py-2 rounded-lg text-sm bg-teal-600 hover:bg-teal-700 text-white font-medium transition-colors disabled:opacity-50">
+                className="px-4 py-2 rounded-lg text-sm bg-teal-700 hover:bg-teal-800 text-white font-medium transition-colors disabled:opacity-50">
                 {trBusy ? "Moving..." : "Move patient"}
               </button>
             </div>
@@ -514,7 +514,7 @@ export default function HAInward() {
               <button onClick={() => setShowForm(false)}
                 className="px-4 py-2 rounded-lg text-sm border hover:bg-muted transition-colors">Cancel</button>
               <button onClick={handleSubmit} disabled={loading || (dutyMode && !form.admittingDoctorName.trim())}
-                className="px-4 py-2 rounded-lg text-sm bg-teal-600 hover:bg-teal-700 text-white font-medium transition-colors disabled:opacity-50">
+                className="px-4 py-2 rounded-lg text-sm bg-teal-700 hover:bg-teal-800 text-white font-medium transition-colors disabled:opacity-50">
                 {loading ? "Saving..." : editId ? "Update" : "Admit"}
               </button>
             </div>

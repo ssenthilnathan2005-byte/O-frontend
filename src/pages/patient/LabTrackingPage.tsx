@@ -157,7 +157,7 @@ export default function LabTrackingPage({ bookingId }: Props) {
               href={booking.report_url}
               target="_blank"
               rel="noreferrer"
-              className="mt-2 w-full bg-teal-500 hover:bg-teal-600 text-white rounded-full py-3 text-sm font-semibold flex items-center justify-center gap-2"
+              className="mt-2 w-full bg-teal-700 hover:bg-teal-800 text-white rounded-full py-3 text-sm font-semibold flex items-center justify-center gap-2"
             >
               <FileText className="w-4 h-4" /> View Report
             </a>

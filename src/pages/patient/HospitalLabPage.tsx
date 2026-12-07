@@ -266,7 +266,7 @@ function BookDialog({ hospitalId, hospitalName, test, onClose }: { hospitalId: s
             <button type="button" onClick={() => navigate({ path: "/labs/track", bookingId: booked.id as string })}
               className="w-full mb-2 border border-teal-200 text-teal-700 rounded-full py-3 text-sm font-semibold">Track my token live</button>
           )}
-          <button type="button" onClick={onClose} className="w-full bg-teal-500 hover:bg-teal-600 text-white rounded-full py-3 text-sm font-semibold">Done</button>
+          <button type="button" onClick={onClose} className="w-full bg-teal-700 hover:bg-teal-800 text-white rounded-full py-3 text-sm font-semibold">Done</button>
         </div>
       </div>
     );
@@ -318,7 +318,7 @@ function BookDialog({ hospitalId, hospitalName, test, onClose }: { hospitalId: s
           </div>
           {error && <p className="text-xs text-red-600">{error}</p>}
           <button type="button" onClick={submit} disabled={submitting}
-            className="w-full bg-teal-500 hover:bg-teal-600 text-white rounded-full py-3 text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-60">
+            className="w-full bg-teal-700 hover:bg-teal-800 text-white rounded-full py-3 text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-60">
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
             {submitting ? "Booking..." : "Confirm Booking"}
           </button>

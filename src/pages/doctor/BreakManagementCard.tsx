@@ -130,7 +130,7 @@ function Chip({
       onClick={onClick}
       className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${
         active
-          ? "bg-teal-500 border-teal-500 text-white"
+          ? "bg-teal-700 border-teal-700 text-white"
           : "bg-white border-gray-200 text-gray-600 hover:border-teal-300"
       }`}
     >
@@ -496,7 +496,7 @@ export default function BreakManagementCard({
                 {busy === "extend" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Extend Break
               </Button>
               <Button
-                className="bg-teal-500 hover:bg-teal-600 text-white gap-1.5 w-full sm:w-auto"
+                className="bg-teal-700 hover:bg-teal-800 text-white gap-1.5 w-full sm:w-auto"
                 onClick={handleResume}
                 disabled={!!busy}
               >

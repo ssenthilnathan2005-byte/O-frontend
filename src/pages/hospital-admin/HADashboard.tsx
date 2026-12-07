@@ -483,7 +483,7 @@ export default function HADashboard() {
           type="button"
           onClick={saveWebsite}
           disabled={savingSite || website.trim() === savedWebsite}
-          className="px-4 py-1.5 rounded-lg bg-teal-600 text-white text-sm font-medium hover:bg-teal-700 disabled:opacity-50"
+          className="px-4 py-1.5 rounded-lg bg-teal-700 text-white text-sm font-medium hover:bg-teal-800 disabled:opacity-50"
         >
           {savingSite ? "Saving..." : "Save"}
         </button>
@@ -515,7 +515,7 @@ export default function HADashboard() {
               onClick={() => setPeriod(p.id)}
               className={`px-4 py-1.5 rounded-full text-sm border transition-all ${
                 period === p.id
-                  ? "bg-teal-600 border-teal-600 text-white font-medium"
+                  ? "bg-teal-700 border-teal-700 text-white font-medium"
                   : "bg-white border-gray-200 text-gray-600 hover:border-teal-300"
               }`}
             >

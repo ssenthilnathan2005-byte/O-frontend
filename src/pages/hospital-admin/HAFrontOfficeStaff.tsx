@@ -85,7 +85,7 @@ export default function HAFrontOfficeStaff({ hospitalId }: { hospitalId?: string
         <Input name="fo-staff-name" autoComplete="off" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />
         <Input name="fo-staff-phone" type="tel" inputMode="numeric" autoComplete="off" placeholder="Phone Number" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "").replace(/^[^6-9]+/, "").slice(0, 10))} />
         <Input name="fo-staff-password" type="password" autoComplete="new-password" placeholder="Set Password" value={password} onChange={(e) => setPassword(e.target.value)} />
-        <button onClick={add} disabled={saving} className="flex h-10 items-center justify-center gap-1.5 rounded-md bg-teal-500 px-5 text-sm font-medium text-white hover:bg-teal-600 disabled:opacity-60 sm:col-span-2 lg:col-span-1">
+        <button onClick={add} disabled={saving} className="flex h-10 items-center justify-center gap-1.5 rounded-md bg-teal-700 px-5 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-60 sm:col-span-2 lg:col-span-1">
           <UserPlus className="h-4 w-4" />{saving ? "Adding..." : "Add staff"}
         </button>
       </div>

@@ -252,7 +252,7 @@ export default function ChatbotWidget() {
   return (
     <>
       <button onClick={() => setOpen((o) => !o)} aria-label="Open DoctorBooked guide"
-        className="fixed bottom-24 right-4 lg:bottom-16 lg:right-6 z-40 w-12 h-12 lg:w-16 lg:h-16 rounded-full bg-teal-600 text-white flex items-center justify-center shadow-lg hover:bg-teal-700 transition-colors text-2xl lg:text-3xl">
+        className="fixed bottom-24 right-4 lg:bottom-16 lg:right-6 z-40 w-12 h-12 lg:w-16 lg:h-16 rounded-full bg-teal-700 text-white flex items-center justify-center shadow-lg hover:bg-teal-800 transition-colors text-2xl lg:text-3xl">
         {open ? "✕" : "💬"}
       </button>
 
@@ -295,7 +295,7 @@ export default function ChatbotWidget() {
           <div className="flex-1 overflow-y-auto px-3 py-3 space-y-2 bg-gray-50">
             {displayMessages.map((msg, i) => (
               <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
-                <div className={`max-w-[82%] px-3 py-2 rounded-2xl text-sm leading-relaxed whitespace-pre-line ${msg.role === "user" ? "bg-teal-600 text-white rounded-br-sm" : "bg-white text-gray-800 border border-gray-200 rounded-bl-sm"}`}>
+                <div className={`max-w-[82%] px-3 py-2 rounded-2xl text-sm leading-relaxed whitespace-pre-line ${msg.role === "user" ? "bg-teal-700 text-white rounded-br-sm" : "bg-white text-gray-800 border border-gray-200 rounded-bl-sm"}`}>
                   {msg.text}
                 </div>
               </div>
@@ -342,7 +342,7 @@ export default function ChatbotWidget() {
                   className="flex-1 text-sm border border-gray-200 rounded-full px-4 py-2 outline-none focus:border-teal-500 bg-gray-50"
                   disabled={loading} />
                 <button onClick={handleSend} disabled={loading || !input.trim()} aria-label="Send"
-                  className="w-9 h-9 rounded-full bg-teal-600 text-white flex items-center justify-center disabled:opacity-40 hover:bg-teal-700 transition-colors flex-shrink-0">
+                  className="w-9 h-9 rounded-full bg-teal-700 text-white flex items-center justify-center disabled:opacity-40 hover:bg-teal-800 transition-colors flex-shrink-0">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                     <line x1="22" y1="2" x2="11" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" />
                   </svg>
@@ -356,7 +356,7 @@ export default function ChatbotWidget() {
             <div className="flex flex-col items-center gap-2 px-4 py-4 border-t border-gray-200 bg-white">
               {bookedToken ? (
                 <button onClick={() => { setBookedToken(null); setVoiceHistory([]); setVoiceLog([{ role: "bot", text: VOICE_WELCOME[lang] }]); speak(VOICE_WELCOME[lang], lang); }}
-                  className="w-full py-2 rounded-full bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition-colors">
+                  className="w-full py-2 rounded-full bg-teal-700 text-white text-sm font-semibold hover:bg-teal-800 transition-colors">
                   Book another token
                 </button>
               ) : (

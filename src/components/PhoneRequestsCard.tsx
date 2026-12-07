@@ -43,7 +43,7 @@ export default function PhoneRequestsCard() {
           <p className="text-xs text-gray-500 mt-0.5">Relation they selected: {r.relation || "Not given"}</p>
           <div className="flex gap-2 mt-2">
             <button type="button" disabled={busyId === r.id} onClick={() => decide(r.id, true)}
-              className="flex-1 h-9 bg-teal-600 hover:bg-teal-700 text-white rounded-full text-sm font-semibold disabled:opacity-60">
+              className="flex-1 h-9 bg-teal-700 hover:bg-teal-800 text-white rounded-full text-sm font-semibold disabled:opacity-60">
               Approve
             </button>
             <button type="button" disabled={busyId === r.id} onClick={() => decide(r.id, false)}

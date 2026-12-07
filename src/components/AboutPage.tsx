@@ -111,7 +111,7 @@ export default function AboutPage({ onContinue }: Props) {
           whileTap={{ scale: 0.97 }}
           type="button"
           onClick={onContinue}
-          className="mt-10 mb-6 inline-flex items-center gap-2 rounded-full bg-teal-600 hover:bg-teal-700 text-white font-semibold px-8 py-3.5 shadow-lg shadow-teal-600/25 transition-colors"
+          className="mt-10 mb-6 inline-flex items-center gap-2 rounded-full bg-teal-700 hover:bg-teal-800 text-white font-semibold px-8 py-3.5 shadow-lg shadow-teal-600/25 transition-colors"
         >
           Get Started <ChevronRight className="w-5 h-5" />
         </motion.button>

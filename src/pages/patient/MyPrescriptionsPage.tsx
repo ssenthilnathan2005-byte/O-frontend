@@ -181,13 +181,13 @@ export default function MyPrescriptionsPage() {
           onClick={() => setShowPast(v => !v)}
           aria-label="Past prescriptions"
           className={"ml-auto flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium " +
-            (showPast ? "bg-teal-600 text-white border-teal-600" : "bg-white text-gray-600 border-gray-200")}
+            (showPast ? "bg-teal-700 text-white border-teal-700" : "bg-white text-gray-600 border-gray-200")}
         >
           <HistoryIcon className="w-4 h-4" />
           <span>{PAST_LABEL}</span>
           {pastList.length > 0 && (
             <span className={"min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-semibold flex items-center justify-center " +
-              (showPast ? "bg-white/25 text-white" : "bg-teal-600 text-white")}>
+              (showPast ? "bg-white/25 text-white" : "bg-teal-700 text-white")}>
               {pastList.length}
             </span>
           )}

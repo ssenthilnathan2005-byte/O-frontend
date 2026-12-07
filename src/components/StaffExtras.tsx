@@ -73,7 +73,7 @@ function RevenuePanel() {
       <div className="flex flex-wrap gap-2">
         {PERIODS.map(([id, label]) => (
           <button key={id} type="button" onClick={() => setPeriod(id)}
-            className={"px-3 py-1.5 rounded-full text-xs font-medium " + (period === id ? "bg-teal-600 text-white" : "bg-gray-100 text-gray-600")}>{label}</button>
+            className={"px-3 py-1.5 rounded-full text-xs font-medium " + (period === id ? "bg-teal-700 text-white" : "bg-gray-100 text-gray-600")}>{label}</button>
         ))}
       </div>
       {loading ? <div className="py-16 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-teal-600" /></div>
@@ -100,7 +100,7 @@ function PharmacyPanel() {
       <div className="flex flex-wrap gap-2 px-4 pt-4 md:px-6">
         {tabs.map(([k, l]) => (
           <button key={k} type="button" onClick={() => setT(k)}
-            className={"px-3 py-1.5 rounded-full text-xs font-medium " + (t === k ? "bg-teal-600 text-white" : "bg-gray-100 text-gray-600")}>{l}</button>
+            className={"px-3 py-1.5 rounded-full text-xs font-medium " + (t === k ? "bg-teal-700 text-white" : "bg-gray-100 text-gray-600")}>{l}</button>
         ))}
       </div>
       {t === "revenue" ? <PharmRevenue /> : t === "inventory" ? <PharmInventory /> : t === "patients" ? <PharmPatients /> : t === "sold" ? <PharmSold /> : <PharmStockUpdate />}

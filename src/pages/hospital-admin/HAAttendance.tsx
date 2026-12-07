@@ -223,7 +223,7 @@ export default function HAAttendance() {
                 Discard
               </button>
               <button type="button" onClick={save} disabled={!dirty || saving}
-                className="h-10 px-5 rounded-md bg-teal-600 text-white text-sm font-semibold flex items-center gap-2 disabled:opacity-50">
+                className="h-10 px-5 rounded-md bg-teal-700 text-white text-sm font-semibold flex items-center gap-2 disabled:opacity-50">
                 {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save attendance
               </button>
             </div>

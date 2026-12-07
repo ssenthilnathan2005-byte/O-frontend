@@ -148,7 +148,7 @@ export default function HospitalDoctorsPage({ id }: Props) {
           </div>
           <Button
             size="sm"
-            className="bg-teal-500 hover:bg-teal-600 text-white rounded-full gap-1.5 shrink-0 ml-3"
+            className="bg-teal-700 hover:bg-teal-800 text-white rounded-full gap-1.5 shrink-0 ml-3"
             onClick={() => navigate({ path: "/login", tab: "patient", patientMode: "login" })}
           >
             <LogIn className="w-3.5 h-3.5" /> Login
@@ -371,7 +371,7 @@ export default function HospitalDoctorsPage({ id }: Props) {
                   </div>
                 </div>
 
-                <div className="mt-4 w-full flex items-center justify-center gap-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium py-2.5 transition-colors">
+                <div className="mt-4 w-full flex items-center justify-center gap-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-medium py-2.5 transition-colors">
                   View schedule &amp; book <ChevronRight className="w-4 h-4" />
                 </div>
               </div>

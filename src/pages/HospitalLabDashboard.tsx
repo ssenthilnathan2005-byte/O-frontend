@@ -85,7 +85,7 @@ export default function HospitalLabDashboard() {
   });
   const pendingCount = orders.filter((o) => PENDING.includes(o.status)).length;
 
-if (!hasModule("lab")) return (<div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-gray-50 p-6 text-center"><p className="text-lg font-semibold text-gray-800">Laboratory is not enabled for this hospital.</p><p className="text-sm text-gray-500">Ask your hospital admin to turn it on in Hospital Functioning.</p><button type="button" onClick={logout} className="px-4 py-2 rounded-lg bg-teal-500 text-white text-sm font-medium">Logout</button></div>);
+if (!hasModule("lab")) return (<div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-gray-50 p-6 text-center"><p className="text-lg font-semibold text-gray-800">Laboratory is not enabled for this hospital.</p><p className="text-sm text-gray-500">Ask your hospital admin to turn it on in Hospital Functioning.</p><button type="button" onClick={logout} className="px-4 py-2 rounded-lg bg-teal-700 text-white text-sm font-medium">Logout</button></div>);
 
   const navItems = [
     { key: "board", label: "Token Board", icon: LayoutGrid },
@@ -106,7 +106,7 @@ if (!hasModule("lab")) return (<div className="min-h-screen flex flex-col items-
       <div className="flex flex-wrap gap-2">
         {FILTERS.map(([k, l]) => (
           <button key={k} onClick={() => setFilter(k)}
-            className={`px-3 py-1 rounded-full text-xs font-medium ${filter === k ? "bg-teal-600 text-white" : "bg-gray-100 text-gray-600"}`}>{l}</button>
+            className={`px-3 py-1 rounded-full text-xs font-medium ${filter === k ? "bg-teal-700 text-white" : "bg-gray-100 text-gray-600"}`}>{l}</button>
         ))}
       </div>
       <Input placeholder="Search patient or test..." value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-sm" />
@@ -366,7 +366,7 @@ function TokenBoard({ orders, busy, update, onResult, call, hospitalId, onChange
                 </div>
                 <div className="flex flex-wrap gap-2 mt-4">
                   <button type="button" disabled={qBusy || waiting === 0} onClick={() => callToken()}
-                    className="px-4 py-2 rounded-lg text-sm font-semibold bg-teal-500 hover:bg-teal-600 text-white disabled:opacity-50">Call next</button>
+                    className="px-4 py-2 rounded-lg text-sm font-semibold bg-teal-700 hover:bg-teal-800 text-white disabled:opacity-50">Call next</button>
                   <button type="button" disabled={qBusy || cur == null} onClick={completeCurrent}
                     className="px-4 py-2 rounded-lg text-sm font-medium border border-gray-200 text-gray-700 disabled:opacity-50">Complete current</button>
                 </div>
@@ -422,7 +422,7 @@ function TokenBoard({ orders, busy, update, onResult, call, hospitalId, onChange
               {sel.status !== "cancelled" && (selState === "red" || selState === "yellow") && (
                 <>
                   <button disabled={qBusy} onClick={() => callToken(sel.token_number as number)}
-                    className="px-3 py-2 rounded-lg text-xs font-semibold bg-teal-500 hover:bg-teal-600 text-white disabled:opacity-60">Call now</button>
+                    className="px-3 py-2 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white disabled:opacity-60">Call now</button>
                   <button disabled={qBusy} onClick={() => skipToken(sel.token_number as number)}
                     className="px-3 py-2 rounded-lg text-xs font-medium border border-gray-200 text-gray-700 disabled:opacity-60">Skip (not present)</button>
                 </>
@@ -437,7 +437,7 @@ function TokenBoard({ orders, busy, update, onResult, call, hospitalId, onChange
               )}
               {sel.status !== "cancelled" && selState === "purple" && (
                 <button disabled={qBusy} onClick={() => callToken(sel.token_number as number)}
-                  className="px-3 py-2 rounded-lg text-xs font-semibold bg-teal-500 hover:bg-teal-600 text-white disabled:opacity-60">Call again</button>
+                  className="px-3 py-2 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white disabled:opacity-60">Call again</button>
               )}
               {open && next && (
                 <button disabled={busy} onClick={() => update(sel, next.to)}
@@ -561,7 +561,7 @@ function InpatientsPanel({ call, onChanged }: { call: (path: string, method?: st
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 {p.test_count > 0 && <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-teal-50 text-teal-700">{p.test_count} test{p.test_count > 1 ? "s" : ""}</span>}
-                <button type="button" onClick={() => open(p)} className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-500 hover:bg-teal-600 text-white">Add tests</button>
+                <button type="button" onClick={() => open(p)} className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white">Add tests</button>
               </div>
             </div>
           ))}
@@ -623,7 +623,7 @@ function InpatientsPanel({ call, onChanged }: { call: (path: string, method?: st
               <div className="flex gap-2">
                 {["normal", "urgent"].map((k) => (
                   <button key={k} type="button" onClick={() => setPriority(k)}
-                    className={`px-3 py-1 rounded-full text-xs font-medium ${priority === k ? (k === "urgent" ? "bg-red-500 text-white" : "bg-teal-600 text-white") : "bg-gray-100 text-gray-600"}`}>
+                    className={`px-3 py-1 rounded-full text-xs font-medium ${priority === k ? (k === "urgent" ? "bg-red-500 text-white" : "bg-teal-700 text-white") : "bg-gray-100 text-gray-600"}`}>
                     {k === "urgent" ? "Urgent" : "Normal"}
                   </button>
                 ))}
@@ -636,7 +636,7 @@ function InpatientsPanel({ call, onChanged }: { call: (path: string, method?: st
               <div className="flex gap-2">
                 <button onClick={() => setSel(null)} className="px-4 py-2 rounded-lg text-sm border">Cancel</button>
                 <button disabled={busy || chosen.length === 0} onClick={send}
-                  className="px-4 py-2 rounded-lg text-sm bg-teal-500 hover:bg-teal-600 text-white font-medium disabled:opacity-50">Send to billing</button>
+                  className="px-4 py-2 rounded-lg text-sm bg-teal-700 hover:bg-teal-800 text-white font-medium disabled:opacity-50">Send to billing</button>
               </div>
             </div>
           </div>

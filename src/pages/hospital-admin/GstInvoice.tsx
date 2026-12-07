@@ -313,7 +313,7 @@ export default function GstInvoice() {
           <label className="text-xs text-gray-600 md:col-span-2">Address
             <input className={inp} value={profile.address} onChange={e => setProfile({ ...profile, address: e.target.value })} /></label>
         </div>
-        <button type="button" onClick={saveProfile} disabled={saving} className="px-3 py-1.5 text-sm rounded-md bg-teal-600 text-white disabled:opacity-60">{saving ? "Saving..." : "Save details"}</button>
+        <button type="button" onClick={saveProfile} disabled={saving} className="px-3 py-1.5 text-sm rounded-md bg-teal-700 text-white disabled:opacity-60">{saving ? "Saving..." : "Save details"}</button>
       </div>
 
       <div className="bg-white rounded-xl border border-gray-100 p-4 space-y-3">
@@ -326,7 +326,7 @@ export default function GstInvoice() {
           <label className="text-xs text-gray-600">From<DateInput className="w-full" value={from} max={to || undefined} onChange={e => setFrom(e.target.value)} /></label>
           <label className="text-xs text-gray-600">To<DateInput className="w-full" value={to} min={from || undefined} onChange={e => setTo(e.target.value)} /></label>
         </div>
-        <button type="button" onClick={generate} disabled={loading} className="px-4 py-2 text-sm rounded-md bg-teal-600 text-white font-medium disabled:opacity-60">{loading ? "Generating..." : "Generate GST Invoice"}</button>
+        <button type="button" onClick={generate} disabled={loading} className="px-4 py-2 text-sm rounded-md bg-teal-700 text-white font-medium disabled:opacity-60">{loading ? "Generating..." : "Generate GST Invoice"}</button>
       </div>
 
       {report && (
@@ -372,7 +372,7 @@ export default function GstInvoice() {
           )}
           {calc.rows.length > 0 && (
             <div className="flex flex-wrap gap-2 justify-end">
-              <button type="button" onClick={downloadPdf} disabled={busy !== ""} className="px-3 py-1.5 text-sm rounded-md bg-teal-600 text-white disabled:opacity-60">{busy === "pdf" ? "Preparing..." : "Download PDF"}</button>
+              <button type="button" onClick={downloadPdf} disabled={busy !== ""} className="px-3 py-1.5 text-sm rounded-md bg-teal-700 text-white disabled:opacity-60">{busy === "pdf" ? "Preparing..." : "Download PDF"}</button>
               <button type="button" onClick={downloadExcel} disabled={busy !== ""} className="px-3 py-1.5 text-sm rounded-md border border-teal-600 text-teal-700 disabled:opacity-60">{busy === "xlsx" ? "Preparing..." : "Download Excel"}</button>
             </div>
           )}

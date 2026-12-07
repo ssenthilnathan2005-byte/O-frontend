@@ -74,7 +74,7 @@ export default function HALabStaff({ hospitalId }: { hospitalId: string }) {
             <div><label className="text-xs font-medium text-gray-600 mb-1 block">Password (min 6 characters)</label><Input name="lab-staff-password" type="password" autoComplete="new-password" placeholder="Login password" value={password} onChange={(e) => setPassword(e.target.value)} /></div>
           </div>
           <button onClick={add} disabled={saving}
-            className="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-50">
+            className="flex items-center gap-2 bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-50">
             <UserPlus className="w-4 h-4" /> {saving ? "Adding..." : "Add staff"}
           </button>
           {list.length > 0 && (

@@ -125,7 +125,7 @@ export default function HANurses() {
         <button
           type="button"
           onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium px-4 py-2 rounded-lg"
+          className="flex items-center gap-2 bg-teal-700 hover:bg-teal-800 text-white text-sm font-medium px-4 py-2 rounded-lg"
         >
           <Plus className="w-4 h-4" /> Add Nurse
         </button>
@@ -206,7 +206,7 @@ export default function HANurses() {
               type="button"
               onClick={addNurse}
               disabled={saving}
-              className="w-full bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white text-sm font-medium py-2.5 rounded-lg"
+              className="w-full bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white text-sm font-medium py-2.5 rounded-lg"
             >
               {saving ? "Creating..." : "Create Nurse Login"}
             </button>
@@ -240,7 +240,7 @@ export default function HANurses() {
                 type="button"
                 onClick={changePw}
                 disabled={pwSaving}
-                className="flex-1 bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white text-sm font-medium py-2.5 rounded-lg"
+                className="flex-1 bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white text-sm font-medium py-2.5 rounded-lg"
               >
                 {pwSaving ? "Saving..." : "Change password"}
               </button>

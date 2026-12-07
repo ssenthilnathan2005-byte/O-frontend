@@ -272,7 +272,7 @@ export default function TopNav() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                className="bg-teal-600 hover:bg-teal-700 text-white text-sm rounded-full px-4 py-1.5"
+                className="bg-teal-700 hover:bg-teal-800 text-white text-sm rounded-full px-4 py-1.5"
                 onClick={() => void handleEnableNotifications()}
               >
                 Enable

@@ -47,7 +47,7 @@ export default function GenerateLoginButton({ staffId, onDone }: { staffId: stri
             <div className="flex gap-3 justify-end">
               <button onClick={() => { navigator.clipboard?.writeText(`Login ID: ${creds.code}${creds.tempPassword ? "\nPassword: " + creds.tempPassword : ""}`); toast.success("Copied"); }}
                 className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm border hover:bg-gray-50"><Copy className="w-4 h-4" /> Copy</button>
-              <button onClick={() => { setCreds(null); onDone(); }} className="px-4 py-2 rounded-lg text-sm bg-teal-600 hover:bg-teal-700 text-white font-medium">Done</button>
+              <button onClick={() => { setCreds(null); onDone(); }} className="px-4 py-2 rounded-lg text-sm bg-teal-700 hover:bg-teal-800 text-white font-medium">Done</button>
             </div>
           </div>
         </div>

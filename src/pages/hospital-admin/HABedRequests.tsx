@@ -85,13 +85,13 @@ export default function HABedRequests() {
             <select className={sel} value={pick.hold} onChange={(e) => setPick({ ...pick, hold: e.target.value })}>
               {["6", "12", "24", "48", "72"].map((h) => <option key={h} value={h}>Hold {h}h</option>)}
             </select>
-            <button disabled={!pick.bedId || busy === b.id} className="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-sm disabled:opacity-50"
+            <button disabled={!pick.bedId || busy === b.id} className="px-3 py-1.5 rounded-lg bg-teal-700 text-white text-sm disabled:opacity-50"
               onClick={() => run(b.id, () => bedBookings.confirm(b.id, { bedId: pick.bedId, holdHours: Number(pick.hold) }), "Bed reserved, patient notified")}>Save</button>
             <button className="px-3 py-1.5 rounded-lg border text-sm" onClick={() => setOpen(null)}>Close</button>
           </div>
         ) : (
           <div className="flex flex-wrap gap-2 pt-1">
-            <button className="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-sm" onClick={() => startConfirm(b)}>{b.status === "confirmed" ? "Change bed" : "Confirm bed"}</button>
+            <button className="px-3 py-1.5 rounded-lg bg-teal-700 text-white text-sm" onClick={() => startConfirm(b)}>{b.status === "confirmed" ? "Change bed" : "Confirm bed"}</button>
             {b.status === "confirmed" && (
               <button disabled={busy === b.id} className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-sm disabled:opacity-50"
                 onClick={() => run(b.id, () => bedBookings.admit(b.id), "Patient admitted")}>Admit now</button>

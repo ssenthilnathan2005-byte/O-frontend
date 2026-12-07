@@ -10,7 +10,7 @@ const fmt = (s?: string | null) => (s ? new Date(s).toLocaleString("en-IN", { da
 const CATS: [string, string][] = [["procedure", "Procedure"], ["test", "Test"], ["medicine", "Medicine"], ["doctor_visit", "Doctor visit"], ["room_service", "Room service"], ["other", "Other"]];
 const MODES = ["cash", "upi", "card", "bank", "insurance", "other"];
 const inp = "border border-gray-300 rounded-lg px-2 py-1.5 text-sm bg-white w-full";
-const chip = (on: boolean) => "px-2.5 py-1 rounded-full text-xs border " + (on ? "bg-teal-600 text-white border-teal-600" : "bg-white text-gray-700 hover:bg-gray-50");
+const chip = (on: boolean) => "px-2.5 py-1 rounded-full text-xs border " + (on ? "bg-teal-700 text-white border-teal-700" : "bg-white text-gray-700 hover:bg-gray-50");
 
 export default function IPDBillModal({ inwardId, onClose }: { inwardId: string; onClose: () => void }) {
   const { user } = useStore() as any;
@@ -185,7 +185,7 @@ export default function IPDBillModal({ inwardId, onClose }: { inwardId: string; 
                   <div className="flex-1"><label className="text-[11px] text-gray-500">Bed rate per day ({"\u20B9"}){bill.segments && bill.segments.length > 1 ? " - current ward" : ""}</label>
                     <input className={inp} inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} /></div>
                   <button disabled={busy} onClick={() => { const a = askReason(closed); if (a.ok) run(() => ipdBilling.settings(inwardId, { bedRate: Number(rate), reason: a.reason }), "Bed rate updated", () => setRateEdit(false)); }}
-                    className="px-3 py-1.5 rounded-lg text-sm bg-teal-600 text-white disabled:opacity-50">Save</button>
+                    className="px-3 py-1.5 rounded-lg text-sm bg-teal-700 text-white disabled:opacity-50">Save</button>
                 </div>
               )}
 
@@ -223,7 +223,7 @@ export default function IPDBillModal({ inwardId, onClose }: { inwardId: string; 
                 </div>
                 <button disabled={busy || !item.description.trim() || item.unitPrice === ""}
                   onClick={() => { const a = askReason(closed); if (a.ok) run(() => ipdBilling.addItem(inwardId, { ...item, qty: Number(item.qty || 1), unitPrice: Number(item.unitPrice), reason: a.reason }), "Charge added", () => setItem({ ...item, description: "", qty: "1", unitPrice: "" })); }}
-                  className="w-full flex items-center justify-center gap-1 rounded-lg bg-teal-600 text-white text-sm py-2 disabled:opacity-50"><Plus className="w-4 h-4" />Add charge{lineTotal > 0 ? " - " + inr(lineTotal) : ""}</button>
+                  className="w-full flex items-center justify-center gap-1 rounded-lg bg-teal-700 text-white text-sm py-2 disabled:opacity-50"><Plus className="w-4 h-4" />Add charge{lineTotal > 0 ? " - " + inr(lineTotal) : ""}</button>
               </div>
             </div>
 
@@ -235,8 +235,8 @@ export default function IPDBillModal({ inwardId, onClose }: { inwardId: string; 
                 <div className="flex items-center gap-2">
                   <input className={inp} inputMode="decimal" value={disc} onChange={(e) => setDisc(e.target.value)} />
                   <div className="flex shrink-0 rounded-lg border overflow-hidden text-sm">
-                    <button type="button" onClick={() => setDiscType("amount")} className={"px-3 py-1.5 " + (discType === "amount" ? "bg-teal-600 text-white" : "bg-white hover:bg-gray-50")}>{"\u20B9"}</button>
-                    <button type="button" onClick={() => setDiscType("percent")} className={"px-3 py-1.5 border-l " + (discType === "percent" ? "bg-teal-600 text-white" : "bg-white hover:bg-gray-50")}>%</button>
+                    <button type="button" onClick={() => setDiscType("amount")} className={"px-3 py-1.5 " + (discType === "amount" ? "bg-teal-700 text-white" : "bg-white hover:bg-gray-50")}>{"\u20B9"}</button>
+                    <button type="button" onClick={() => setDiscType("percent")} className={"px-3 py-1.5 border-l " + (discType === "percent" ? "bg-teal-700 text-white" : "bg-white hover:bg-gray-50")}>%</button>
                   </div>
                 </div>
               </div>
@@ -263,7 +263,7 @@ export default function IPDBillModal({ inwardId, onClose }: { inwardId: string; 
               )}
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[11px] text-amber-600">{dirty ? "Preview only - press Save to apply" : ""}</p>
-                <button disabled={busy || !dirty} onClick={saveAdjustments} className="px-4 py-1.5 rounded-lg text-sm bg-teal-600 text-white disabled:bg-gray-100 disabled:text-gray-400">{dirty ? "Save changes" : "Saved"}</button>
+                <button disabled={busy || !dirty} onClick={saveAdjustments} className="px-4 py-1.5 rounded-lg text-sm bg-teal-700 text-white disabled:bg-gray-100 disabled:text-gray-400">{dirty ? "Save changes" : "Saved"}</button>
               </div>
             </div>
 
@@ -305,7 +305,7 @@ export default function IPDBillModal({ inwardId, onClose }: { inwardId: string; 
                 {payAmt > 0 && <p className="text-xs text-teal-700">After this {pay.kind}, balance will be {inr(Math.abs(afterPay))}{afterPay < 0 ? " (refund due)" : ""}</p>}
                 <button disabled={busy || !(Number(pay.amount) > 0)}
                   onClick={() => { const a = askReason(closed && pay.kind === "refund"); if (a.ok) run(() => ipdBilling.addPayment(inwardId, { ...pay, amount: Number(pay.amount), reason: a.reason }), "Payment recorded", () => setPay({ ...pay, amount: "", note: "" })); }}
-                  className="w-full flex items-center justify-center gap-1 rounded-lg bg-teal-600 text-white text-sm py-2 disabled:opacity-50"><Plus className="w-4 h-4" />{pay.kind === "refund" ? "Record refund" : pay.kind === "advance" ? "Record advance" : "Record payment"}</button>
+                  className="w-full flex items-center justify-center gap-1 rounded-lg bg-teal-700 text-white text-sm py-2 disabled:opacity-50"><Plus className="w-4 h-4" />{pay.kind === "refund" ? "Record refund" : pay.kind === "advance" ? "Record advance" : "Record payment"}</button>
               </div>
             </div>
           </div>

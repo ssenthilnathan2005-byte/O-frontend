@@ -208,7 +208,7 @@ export default function HAPatients() {
               onClick={() => setDateFilter("all")}
               className={`px-4 py-2 text-sm font-medium transition-colors ${
                 dateFilter === "all"
-                  ? "bg-teal-600 text-white"
+                  ? "bg-teal-700 text-white"
                   : "bg-background text-muted-foreground hover:bg-muted"
               }`}
             >
@@ -219,7 +219,7 @@ export default function HAPatients() {
               onClick={() => setDateFilter("today")}
               className={`px-4 py-2 text-sm font-medium border-l border-border transition-colors ${
                 dateFilter === "today"
-                  ? "bg-teal-600 text-white"
+                  ? "bg-teal-700 text-white"
                   : "bg-background text-muted-foreground hover:bg-muted"
               }`}
             >
@@ -230,7 +230,7 @@ export default function HAPatients() {
               onClick={() => setDateFilter("week")}
               className={`px-4 py-2 text-sm font-medium border-l border-border transition-colors ${
                 dateFilter === "week"
-                  ? "bg-teal-600 text-white"
+                  ? "bg-teal-700 text-white"
                   : "bg-background text-muted-foreground hover:bg-muted"
               }`}
             >

@@ -160,7 +160,7 @@ export default function HAPasswordManagement() {
       <div className="flex flex-wrap items-center gap-2">
         {FILTERS.map(f => (
           <button key={f} type="button" onClick={() => setFilter(f)}
-            className={"rounded-full px-3 py-1.5 text-xs font-medium transition-colors " + (filter === f ? "bg-teal-500 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200")}>
+            className={"rounded-full px-3 py-1.5 text-xs font-medium transition-colors " + (filter === f ? "bg-teal-700 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200")}>
             {f}
           </button>
         ))}
@@ -242,7 +242,7 @@ export default function HAPasswordManagement() {
                 <span className="break-all font-mono text-sm text-gray-900">{revealed.password}</span>
                 <button type="button" onClick={() => copy(revealed.password)} className="ml-2 rounded-lg p-1.5 hover:bg-gray-200"><Copy className="h-4 w-4" /></button>
               </div>
-              <button type="button" onClick={close} className="w-full rounded-lg bg-teal-500 py-2 text-sm font-medium text-white">Done</button>
+              <button type="button" onClick={close} className="w-full rounded-lg bg-teal-700 py-2 text-sm font-medium text-white">Done</button>
             </div>
           ) : (
             <div className="space-y-3">
@@ -259,7 +259,7 @@ export default function HAPasswordManagement() {
               <div className="flex gap-2">
                 <button type="button" onClick={close} className="flex-1 rounded-lg border border-gray-200 py-2 text-sm">Cancel</button>
                 <button type="button" disabled={busy} onClick={submit}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-teal-500 py-2 text-sm font-medium text-white disabled:opacity-60">
+                  className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-teal-700 py-2 text-sm font-medium text-white disabled:opacity-60">
                   {busy && <Loader2 className="h-4 w-4 animate-spin" />}
                   {action.kind === "show" ? "Show" : "Save"}
                 </button>

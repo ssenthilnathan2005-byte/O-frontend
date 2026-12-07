@@ -209,7 +209,7 @@ export default function HAHR() {
             <Download className="w-4 h-4" /> {exporting ? "Exporting..." : "Download"}
           </button>
           <button onClick={openAdd}
-            className="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+            className="flex items-center gap-2 bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
             <Plus className="w-4 h-4" /> Add Staff
           </button>
         </div>
@@ -218,12 +218,12 @@ export default function HAHR() {
       {/* Summary chips */}
       <div className="flex flex-wrap gap-2">
         <button onClick={() => setFilter("all")}
-          className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${filter==="all" ? "bg-teal-600 text-white" : "bg-muted text-muted-foreground"}`}>
+          className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${filter==="all" ? "bg-teal-700 text-white" : "bg-muted text-muted-foreground"}`}>
           All ({staff.length})
         </button>
         {FILTER_ROLES.filter(r => roleCounts[r] > 0).map(r => (
           <button key={r} onClick={() => setFilter(r)}
-            className={`px-3 py-1 rounded-full text-xs font-medium capitalize transition-colors ${filter===r ? "bg-teal-600 text-white" : "bg-muted text-muted-foreground"}`}>
+            className={`px-3 py-1 rounded-full text-xs font-medium capitalize transition-colors ${filter===r ? "bg-teal-700 text-white" : "bg-muted text-muted-foreground"}`}>
             {r.replace("_"," ")} ({roleCounts[r]})
           </button>
         ))}

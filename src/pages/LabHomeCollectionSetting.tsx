@@ -61,7 +61,7 @@ export default function LabHomeCollectionSetting() {
           <p className="text-xs text-gray-500 pb-2">Added to the test price for home bookings. Use 0 for free.</p>
         </div>
       )}
-      <Button size="sm" onClick={save} disabled={saving} className="mt-3 bg-teal-500 hover:bg-teal-600 text-white">
+      <Button size="sm" onClick={save} disabled={saving} className="mt-3 bg-teal-700 hover:bg-teal-800 text-white">
         {saving ? "Saving..." : "Save"}
       </Button>
     </div>

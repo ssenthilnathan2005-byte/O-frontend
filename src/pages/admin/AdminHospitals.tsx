@@ -273,7 +273,7 @@ export default function AdminHospitals() {
                     Basic · ₹8/token
                   </button>
                   <button type="button" onClick={() => setForm(f => ({ ...f, plan: "premium" }))}
-                    className={`px-3 py-1.5 text-xs font-medium ${form.plan === "premium" ? "bg-teal-600 text-white" : "bg-white text-gray-500 hover:bg-gray-50"}`}>
+                    className={`px-3 py-1.5 text-xs font-medium ${form.plan === "premium" ? "bg-teal-700 text-white" : "bg-white text-gray-500 hover:bg-gray-50"}`}>
                     Premium · ₹15/token
                   </button>
                 </div>
@@ -379,7 +379,7 @@ export default function AdminHospitals() {
                     </button>
                     <button type="button"
                       onClick={() => { if (hospital.plan === "premium") return; updateHospital(hospital.id, { plan: "premium" }).then(() => toast.success("Plan changed to Premium ₹15")).catch((e: any) => toast.error(e.message || "Failed to change plan")); }}
-                      className={`px-3 py-1.5 text-xs font-medium whitespace-nowrap min-w-[96px] transition-colors ${(hospital.plan ?? "premium") === "premium" ? "bg-teal-600 text-white" : "bg-white text-gray-500 hover:bg-gray-50"}`}>
+                      className={`px-3 py-1.5 text-xs font-medium whitespace-nowrap min-w-[96px] transition-colors ${(hospital.plan ?? "premium") === "premium" ? "bg-teal-700 text-white" : "bg-white text-gray-500 hover:bg-gray-50"}`}>
                       Premium ₹15
                     </button>
                   </div>
@@ -402,7 +402,7 @@ export default function AdminHospitals() {
                       onClick={() => handleSetHospitalMode(hospital, true)}
                       className={`px-3 py-1.5 text-xs font-medium min-w-[52px] transition-colors ${
                         hospital.isFree
-                          ? "bg-teal-600 text-white"
+                          ? "bg-teal-700 text-white"
                           : "bg-white text-gray-500 hover:bg-gray-50"
                       }`}
                     >
@@ -558,7 +558,7 @@ export default function AdminHospitals() {
               Cancel
             </Button>
             <Button onClick={handleSavePhoto} disabled={uploading || !pendingFile} data-ocid="admin.save_button"
-              className="bg-teal-500 hover:bg-teal-600 text-white">
+              className="bg-teal-700 hover:bg-teal-800 text-white">
               {uploading
                 ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Saving...</>
                 : uploaded

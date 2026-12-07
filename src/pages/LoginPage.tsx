@@ -590,7 +590,7 @@ export default function LoginPage({
             <label className="text-sm font-medium text-gray-700">New password</label>
             <input type="password" className="w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" placeholder="At least 6 characters" value={setupPw} onChange={e => setSetupPw(e.target.value)} />
           </div>
-          <button type="button" disabled={setupBusy} onClick={doSetup} className="w-full rounded-full bg-teal-500 py-2.5 text-sm font-semibold text-white hover:bg-teal-600 disabled:opacity-50">{setupBusy ? "Saving…" : "Set password & continue"}</button>
+          <button type="button" disabled={setupBusy} onClick={doSetup} className="w-full rounded-full bg-teal-700 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50">{setupBusy ? "Saving…" : "Set password & continue"}</button>
           <button type="button" className="w-full text-xs text-gray-500 hover:text-gray-600 text-center" onClick={() => setScreen("patient-form")}>← Back to Login</button>
         </div>
       </div>
@@ -626,7 +626,7 @@ export default function LoginPage({
             <label className="text-sm font-medium text-gray-700">UHID</label>
             <input className="w-full rounded-lg border px-3 py-2 text-sm uppercase tracking-widest focus:outline-none focus:ring-2 focus:ring-teal-400" placeholder="e.g. DB21" maxLength={12} value={claimUhid} onChange={e => setClaimUhid(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} />
           </div>
-          <button type="button" disabled={claimBusy} onClick={continueUhid} className="w-full rounded-full bg-teal-500 py-2.5 text-sm font-semibold text-white hover:bg-teal-600 disabled:opacity-50">{claimBusy ? "Checking…" : "Continue"}</button>
+          <button type="button" disabled={claimBusy} onClick={continueUhid} className="w-full rounded-full bg-teal-700 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50">{claimBusy ? "Checking…" : "Continue"}</button>
           <button type="button" className="w-full text-xs text-gray-500 hover:text-gray-600 text-center" onClick={() => setScreen("patient-form")}>← Back to Login</button>
         </div>
       </div>
@@ -660,7 +660,7 @@ export default function LoginPage({
             <label className="text-sm font-medium text-gray-700">Claim code (from hospital slip)</label>
             <input className="w-full rounded-lg border px-3 py-2 text-sm uppercase tracking-widest focus:outline-none focus:ring-2 focus:ring-teal-400" placeholder="XXXX-XXXX" maxLength={9} value={claimCode} onChange={e => setClaimCode(e.target.value.toUpperCase())} />
           </div>
-          <button type="button" disabled={claimBusy} onClick={startClaim} className="w-full rounded-full bg-teal-500 py-2.5 text-sm font-semibold text-white hover:bg-teal-600 disabled:opacity-50">{claimBusy ? "Checking…" : "Continue"}</button>
+          <button type="button" disabled={claimBusy} onClick={startClaim} className="w-full rounded-full bg-teal-700 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50">{claimBusy ? "Checking…" : "Continue"}</button>
           <button type="button" className="w-full text-xs text-gray-500 hover:text-gray-600 text-center" onClick={() => setScreen("patient-form")}>← Back to Login</button>
         </div>
       </div>
@@ -696,7 +696,7 @@ export default function LoginPage({
             <label className="text-sm font-medium text-gray-700">New password</label>
             <input type="password" className="w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" placeholder="At least 6 characters" value={claimPw} onChange={e => setClaimPw(e.target.value)} />
           </div>
-          <button type="button" disabled={claimBusy} onClick={finishClaim} className="w-full rounded-full bg-teal-500 py-2.5 text-sm font-semibold text-white hover:bg-teal-600 disabled:opacity-50">{claimBusy ? "Claiming…" : "Claim account"}</button>
+          <button type="button" disabled={claimBusy} onClick={finishClaim} className="w-full rounded-full bg-teal-700 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50">{claimBusy ? "Claiming…" : "Claim account"}</button>
           <button type="button" className="w-full text-xs text-gray-500 hover:text-gray-600 text-center" onClick={() => setScreen("claim-start")}>← Back</button>
         </div>
       </div>

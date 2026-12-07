@@ -204,7 +204,7 @@ export default function LabTokenPanel() {
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2 mt-4">
-                  <Button size="sm" disabled={busy || waiting === 0} onClick={() => callToken()} className="bg-teal-500 hover:bg-teal-600 text-white">
+                  <Button size="sm" disabled={busy || waiting === 0} onClick={() => callToken()} className="bg-teal-700 hover:bg-teal-800 text-white">
                     Call next
                   </Button>
                   <Button size="sm" variant="outline" disabled={busy || cur == null} onClick={completeCurrent}>
@@ -299,7 +299,7 @@ export default function LabTokenPanel() {
           <DialogFooter className="flex-col sm:flex-row gap-2">
             {(dlgStatus === "red" || dlgStatus === "yellow") && dlg !== null && dlgBooking?.status !== "cancelled" && (
               <>
-                <Button disabled={busy} onClick={() => callToken(dlg)} className="bg-teal-500 hover:bg-teal-600 text-white">Call now</Button>
+                <Button disabled={busy} onClick={() => callToken(dlg)} className="bg-teal-700 hover:bg-teal-800 text-white">Call now</Button>
                 <Button variant="outline" disabled={busy} onClick={() => skipToken(dlg)}>Skip (not present)</Button>
               </>
             )}
@@ -310,7 +310,7 @@ export default function LabTokenPanel() {
               </>
             )}
             {dlgStatus === "purple" && dlg !== null && dlgBooking?.status !== "cancelled" && (
-              <Button disabled={busy} onClick={() => callToken(dlg)} className="bg-teal-500 hover:bg-teal-600 text-white">Call again</Button>
+              <Button disabled={busy} onClick={() => callToken(dlg)} className="bg-teal-700 hover:bg-teal-800 text-white">Call again</Button>
             )}
           </DialogFooter>
         </DialogContent>

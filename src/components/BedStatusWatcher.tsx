@@ -105,7 +105,7 @@ export default function BedStatusWatcher() {
         <button
           type="button"
           onClick={() => { const p = ev.path; next(); navigate({ path: p } as any); }}
-          className="w-full h-11 rounded-xl bg-teal-600 text-white text-sm font-semibold active:scale-[0.98]"
+          className="w-full h-11 rounded-xl bg-teal-700 text-white text-sm font-semibold active:scale-[0.98]"
         >
           {ev.cta}
         </button>

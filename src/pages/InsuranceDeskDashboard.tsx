@@ -49,7 +49,7 @@ export default function InsuranceDeskDashboard() {
     else { localStorage.clear(); sessionStorage.clear(); window.location.href = "/"; }
   }
 
-  if (!hasModule("insurance")) return (<div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-gray-50 p-6 text-center"><p className="text-lg font-semibold text-gray-800">Insurance desk is not enabled for this hospital.</p><p className="text-sm text-gray-500">Ask your hospital admin to turn it on in Hospital Functioning.</p><button type="button" onClick={logout} className="px-4 py-2 rounded-lg bg-teal-500 text-white text-sm font-medium">Logout</button></div>);
+  if (!hasModule("insurance")) return (<div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-gray-50 p-6 text-center"><p className="text-lg font-semibold text-gray-800">Insurance desk is not enabled for this hospital.</p><p className="text-sm text-gray-500">Ask your hospital admin to turn it on in Hospital Functioning.</p><button type="button" onClick={logout} className="px-4 py-2 rounded-lg bg-teal-700 text-white text-sm font-medium">Logout</button></div>);
 
   const openCount = refs.filter((r) => r.status === "sent" || r.status === "picked").length;
   const navItems = TABS.map((t) => ({ key: t.key, label: t.label, icon: t.icon, ...(t.key === "todo" ? { badge: openCount } : {}) }));

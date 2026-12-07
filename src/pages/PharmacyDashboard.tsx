@@ -664,7 +664,7 @@ export default function PharmacyDashboard() {
               <p className="text-xs font-semibold text-purple-800">Inpatient prescription: how is this paid?</p>
               <div className="flex gap-2">
                 <button type="button" onClick={() => setChargeIp(prev => ({ ...prev, [p.id]: false }))}
-                  className={"flex-1 rounded-md border px-2 py-1.5 text-xs font-medium " + (chargeIp[p.id] === false ? "bg-teal-600 text-white border-teal-600" : "bg-white text-gray-700 border-gray-200")}>
+                  className={"flex-1 rounded-md border px-2 py-1.5 text-xs font-medium " + (chargeIp[p.id] === false ? "bg-teal-700 text-white border-teal-700" : "bg-white text-gray-700 border-gray-200")}>
                   Paid at Pharmacy Counter
                 </button>
                 <button type="button" onClick={() => setChargeIp(prev => ({ ...prev, [p.id]: true }))}
@@ -906,7 +906,7 @@ export default function PharmacyDashboard() {
       </div>
     </>
   );
-  if (!has("pharmacy")) return (<div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-gray-50 p-6 text-center"><p className="text-lg font-semibold text-gray-800">Pharmacy is not enabled for this hospital.</p><p className="text-sm text-gray-500">Ask your hospital admin to turn it on in Hospital Functioning.</p><button type="button" onClick={logout} className="px-4 py-2 rounded-lg bg-teal-500 text-white text-sm font-medium">Logout</button></div>);
+  if (!has("pharmacy")) return (<div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-gray-50 p-6 text-center"><p className="text-lg font-semibold text-gray-800">Pharmacy is not enabled for this hospital.</p><p className="text-sm text-gray-500">Ask your hospital admin to turn it on in Hospital Functioning.</p><button type="button" onClick={logout} className="px-4 py-2 rounded-lg bg-teal-700 text-white text-sm font-medium">Logout</button></div>);
   if (tab !== "rx") {
     return (
       <div className="flex min-h-screen bg-gray-50">
@@ -971,7 +971,7 @@ export default function PharmacyDashboard() {
             {(["received", "given"] as const).map(f => (
               <button key={f} onClick={() => setFilter(f)}
                 className={`px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap border transition-colors ${
-                  filter === f ? "bg-teal-600 text-white border-teal-600" : "bg-white text-gray-600 border-gray-200"}`}>
+                  filter === f ? "bg-teal-700 text-white border-teal-700" : "bg-white text-gray-600 border-gray-200"}`}>
                 {f === "received" ? `Received (${receivedList.length})` : `Given (${givenList.length})`}
               </button>
             ))}

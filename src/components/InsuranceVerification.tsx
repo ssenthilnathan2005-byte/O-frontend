@@ -142,7 +142,7 @@ export default function InsuranceVerification({ mode = "todo", referrals = [], o
   const shown = base.filter(match).sort((a, b) => (mode === "todo" ? fresh(b.id) - fresh(a.id) : 0));
   const lab = "block text-xs font-medium text-gray-600 mb-1";
   const sel = "w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm";
-  const tabCls = (on: boolean) => "px-4 py-1.5 rounded-full text-sm font-medium " + (on ? "bg-teal-600 text-white" : "bg-gray-100 text-gray-600");
+  const tabCls = (on: boolean) => "px-4 py-1.5 rounded-full text-sm font-medium " + (on ? "bg-teal-700 text-white" : "bg-gray-100 text-gray-600");
   const empty = mode === "all" ? "No admitted patients." : view === "done" ? "Nothing verified yet." : "Nothing to do. Patients sent from the front desk will show here.";
 
   return (
@@ -177,9 +177,9 @@ export default function InsuranceVerification({ mode = "todo", referrals = [], o
                   <span className={"px-2 py-1 rounded-full text-xs font-medium " + s.cls}>{s.label}</span>
                   {mode === "all" ? (
                     rf ? <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700">In To do</span>
-                      : <button type="button" disabled={taking === r.id} onClick={() => take(r)} className="px-3 py-1.5 rounded-lg bg-teal-500 text-white text-xs font-medium disabled:opacity-50">{taking === r.id ? "Adding..." : "Take"}</button>
+                      : <button type="button" disabled={taking === r.id} onClick={() => take(r)} className="px-3 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-medium disabled:opacity-50">{taking === r.id ? "Adding..." : "Take"}</button>
                   ) : (
-                    <button type="button" onClick={() => edit(r)} className={"px-3 py-1.5 rounded-lg text-xs font-medium " + (s.done ? "bg-gray-100 text-gray-700" : "bg-teal-500 text-white")}>{s.btn}</button>
+                    <button type="button" onClick={() => edit(r)} className={"px-3 py-1.5 rounded-lg text-xs font-medium " + (s.done ? "bg-gray-100 text-gray-700" : "bg-teal-700 text-white")}>{s.btn}</button>
                   )}
                 </div>
               </div>
@@ -218,7 +218,7 @@ export default function InsuranceVerification({ mode = "todo", referrals = [], o
               <label className={lab}>Note (optional)</label><Input value={f.notes} onChange={(e) => set("notes", e.target.value)} />
             </div>
             <div className="flex gap-2 pt-1">
-              <button type="button" disabled={busy} onClick={save} className="px-5 py-2 rounded-lg bg-teal-500 text-white text-sm font-medium disabled:opacity-50">{busy ? "Saving..." : "Save"}</button>
+              <button type="button" disabled={busy} onClick={save} className="px-5 py-2 rounded-lg bg-teal-700 text-white text-sm font-medium disabled:opacity-50">{busy ? "Saving..." : "Save"}</button>
               <button type="button" onClick={() => setOpen(null)} className="px-5 py-2 rounded-lg bg-gray-100 text-gray-700 text-sm font-medium">Cancel</button>
             </div>
           </div>

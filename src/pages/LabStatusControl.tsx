@@ -110,7 +110,7 @@ export default function LabStatusControl({
               type="button"
               disabled={busy}
               onClick={() => move(next)}
-              className="w-full flex items-center justify-center gap-1.5 bg-teal-500 hover:bg-teal-600 text-white text-xs font-semibold rounded-lg px-3 py-2 disabled:opacity-60"
+              className="w-full flex items-center justify-center gap-1.5 bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold rounded-lg px-3 py-2 disabled:opacity-60"
             >
               {busy && <Loader2 className="w-3 h-3 animate-spin" />}
               {ACTION_LABEL[next]} →

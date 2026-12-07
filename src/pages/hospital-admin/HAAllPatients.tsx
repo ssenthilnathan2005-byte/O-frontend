@@ -289,7 +289,7 @@ export default function HAAllPatients() {
           {([["all", "All"], ["OPD", "Outpatient"], ["Inward", "Inward"]] as const).filter(([val]) => !isNurse || val !== "OPD").map(([val, label]) => (
             <button key={val} type="button" onClick={() => setTypeFilter(val)}
               className={`px-3 py-1.5 rounded-lg text-sm border transition-colors ${
-                typeFilter === val ? "bg-teal-600 text-white border-teal-600" : "bg-white hover:bg-gray-50"
+                typeFilter === val ? "bg-teal-700 text-white border-teal-700" : "bg-white hover:bg-gray-50"
               }`}>
               {label} ({counts[val]})
             </button>
@@ -386,7 +386,7 @@ export default function HAAllPatients() {
             {!isNurse && (
               <div className="px-6 pt-3">
                 <button type="button" onClick={() => setProfileOpen(true)}
-                  className="w-full rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold py-2 transition-colors">
+                  className="w-full rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold py-2 transition-colors">
                   View full hospital profile
                 </button>
               </div>

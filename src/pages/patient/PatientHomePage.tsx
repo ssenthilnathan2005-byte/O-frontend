@@ -277,7 +277,7 @@ useEffect(() => {
               <button
                 type="button"
                 onClick={() => enablePushNotifications().then(() => setNotifState(Notification.permission as "default"|"granted"|"denied"))}
-                className="shrink-0 bg-teal-500 text-white text-xs font-bold px-3 py-1.5 rounded-full hover:bg-teal-600 transition-colors"
+                className="shrink-0 bg-teal-700 text-white text-xs font-bold px-3 py-1.5 rounded-full hover:bg-teal-800 transition-colors"
               >
                 Enable
               </button>
@@ -375,7 +375,7 @@ useEffect(() => {
               className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-medium shadow-md placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-600" />
           </div>
           {nearState.status === "done" ? (
-            <button onClick={clear} className="flex items-center gap-1 bg-teal-500 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-md whitespace-nowrap shrink-0">
+            <button onClick={clear} className="flex items-center gap-1 bg-teal-700 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-md whitespace-nowrap shrink-0">
               <XCircle className="w-3.5 h-3.5" /> Clear
             </button>
           ) : nearState.status === "gps-off" ? (
@@ -588,7 +588,7 @@ useEffect(() => {
                   className="w-full pl-9 pr-3 py-2 rounded-lg border border-gray-200 bg-white text-sm shadow-md focus:outline-none focus:ring-2 focus:ring-teal-400" />
               </div>
               {nearState.status === "done" ? (
-                <button onClick={clear} className="flex items-center gap-1 bg-teal-500 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow-md whitespace-nowrap">
+                <button onClick={clear} className="flex items-center gap-1 bg-teal-700 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow-md whitespace-nowrap">
                   <XCircle className="w-3.5 h-3.5" /> Clear
                 </button>
               ) : (

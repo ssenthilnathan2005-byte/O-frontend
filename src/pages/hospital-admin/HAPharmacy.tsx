@@ -218,7 +218,7 @@ export default function HAPharmacy() {
               <Input placeholder="Min 6 characters" value={password} onChange={e => setPassword(e.target.value)} />
             </div>
           </div>
-          <Button onClick={handleAdd} disabled={saving} className="mt-4 w-full bg-teal-600 text-white hover:bg-teal-700">
+          <Button onClick={handleAdd} disabled={saving} className="mt-4 w-full bg-teal-700 text-white hover:bg-teal-800">
             <Plus className="mr-2 h-4 w-4" />
             {saving ? "Adding..." : "Add Staff Member"}
           </Button>

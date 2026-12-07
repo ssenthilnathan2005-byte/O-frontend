@@ -293,7 +293,7 @@ export default function PharmacyCreateBill() {
   return (
     <div className="p-4 md:p-6 max-w-5xl mx-auto space-y-5">
       <div className="flex items-start gap-3">
-        <div className="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0"><Receipt className="w-5 h-5" /></div>
+        <div className="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center shrink-0"><Receipt className="w-5 h-5" /></div>
         <div>
           <h1 className="text-xl font-bold text-gray-900">Create Bill</h1>
           <p className="text-sm text-gray-500">Bill a walk-in customer with an outside or old prescription. Medicines picked from stock reduce inventory automatically. Your entries are kept if you open another page and come back.</p>
@@ -316,7 +316,7 @@ export default function PharmacyCreateBill() {
             <div className="flex gap-2">
               {([["outside", "Outside prescription"], ["old", "Old prescription"]] as const).map(([k, label]) => (
                 <button key={k} type="button" onClick={() => setSource(k)}
-                  className={"flex-1 px-3 py-2 rounded-lg text-sm border " + (source === k ? "bg-teal-600 text-white border-teal-600" : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50")}>{label}</button>
+                  className={"flex-1 px-3 py-2 rounded-lg text-sm border " + (source === k ? "bg-teal-700 text-white border-teal-700" : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50")}>{label}</button>
               ))}
             </div>
           </div>
@@ -337,7 +337,7 @@ export default function PharmacyCreateBill() {
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <p className="text-sm font-semibold text-gray-800">Medicines</p>
           <div className="flex gap-2">
-            <button type="button" onClick={() => setLines(ls => [...ls, newLine(false)])} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm bg-teal-600 text-white hover:bg-teal-700"><Plus className="w-4 h-4" />Add from stock</button>
+            <button type="button" onClick={() => setLines(ls => [...ls, newLine(false)])} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm bg-teal-700 text-white hover:bg-teal-800"><Plus className="w-4 h-4" />Add from stock</button>
             <button type="button" onClick={() => setLines(ls => [...ls, newLine(true)])} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm border border-gray-200 text-gray-700 hover:bg-gray-50"><Plus className="w-4 h-4" />Add other item</button>
           </div>
         </div>
@@ -407,7 +407,7 @@ export default function PharmacyCreateBill() {
           <div className="flex gap-2 flex-wrap">
             {([["cash", "Cash"], ["upi", "UPI"], ["insurance", "Insurance"]] as const).map(([k, label]) => (
               <button key={k} type="button" onClick={() => setPayMode(k)}
-                className={"px-4 py-2 rounded-lg text-sm border " + (payMode === k ? "bg-teal-600 text-white border-teal-600" : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50")}>{label}</button>
+                className={"px-4 py-2 rounded-lg text-sm border " + (payMode === k ? "bg-teal-700 text-white border-teal-700" : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50")}>{label}</button>
             ))}
           </div>
         </div>
@@ -434,7 +434,7 @@ export default function PharmacyCreateBill() {
         </div>
         <div className="flex justify-end gap-2">
           <button type="button" onClick={reset} disabled={busy} className="px-4 py-2 rounded-lg text-sm border border-gray-200 text-gray-700 hover:bg-gray-50 disabled:opacity-50">Clear</button>
-          <button type="button" onClick={save} disabled={busy} className="px-5 py-2 rounded-lg text-sm font-medium bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-50">{busy ? "Saving..." : "Save & Print Bill"}</button>
+          <button type="button" onClick={save} disabled={busy} className="px-5 py-2 rounded-lg text-sm font-medium bg-teal-700 text-white hover:bg-teal-800 disabled:opacity-50">{busy ? "Saving..." : "Save & Print Bill"}</button>
         </div>
       </div>
 

@@ -170,7 +170,7 @@ export default function StaffManagementPanel() {
       <div className="inline-flex rounded-xl bg-gray-100 p-1">
         {ROLES.map(r => (
           <button key={r.key} type="button" onClick={() => setRole(r.key)}
-            className={"rounded-lg px-5 py-2 text-sm font-medium transition-colors " + (role === r.key ? "bg-teal-500 text-white shadow-sm" : "text-gray-600 hover:text-gray-900")}>
+            className={"rounded-lg px-5 py-2 text-sm font-medium transition-colors " + (role === r.key ? "bg-teal-700 text-white shadow-sm" : "text-gray-600 hover:text-gray-900")}>
             {r.label}
           </button>
         ))}
@@ -191,7 +191,7 @@ export default function StaffManagementPanel() {
           <PasswordField value={password} onChange={setPassword} placeholder="Password" />
           <div className="flex items-center justify-end">
             <button type="button" disabled={busy} onClick={create}
-              className="flex items-center justify-center gap-2 rounded-lg bg-teal-500 px-6 py-2.5 text-sm font-medium text-white hover:bg-teal-600 disabled:opacity-60">
+              className="flex items-center justify-center gap-2 rounded-lg bg-teal-700 px-6 py-2.5 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-60">
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}Create
             </button>
           </div>
@@ -231,7 +231,7 @@ export default function StaffManagementPanel() {
                     <Pencil className="h-3.5 w-3.5" />Change Login ID
                   </button>
                   <button type="button" onClick={() => { setChanging(a); setNewPassword(""); }}
-                    className="flex items-center gap-1 rounded-lg bg-teal-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-600">
+                    className="flex items-center gap-1 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-800">
                     <KeyRound className="h-3.5 w-3.5" />Change Password
                   </button>
                 </div>
@@ -249,7 +249,7 @@ export default function StaffManagementPanel() {
               className="w-full rounded-lg border border-gray-200 px-3 py-2.5 font-mono text-sm outline-none focus:border-teal-400" />
             <div className="flex gap-2">
               <button type="button" onClick={() => setEditingId(null)} className="flex-1 rounded-lg border border-gray-200 py-2 text-sm">Cancel</button>
-              <button type="button" disabled={busy} onClick={saveLoginId} className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-teal-500 py-2 text-sm font-medium text-white hover:bg-teal-600 disabled:opacity-60">{busy && <Loader2 className="h-4 w-4 animate-spin" />}Save</button>
+              <button type="button" disabled={busy} onClick={saveLoginId} className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-teal-700 py-2 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-60">{busy && <Loader2 className="h-4 w-4 animate-spin" />}Save</button>
             </div>
           </div>
         </Modal>
@@ -262,7 +262,7 @@ export default function StaffManagementPanel() {
             <PasswordField value={newPassword} onChange={setNewPassword} placeholder="New password" autoFocus />
             <div className="flex gap-2">
               <button type="button" onClick={() => setChanging(null)} className="flex-1 rounded-lg border border-gray-200 py-2 text-sm">Cancel</button>
-              <button type="button" disabled={busy} onClick={saveNewPassword} className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-teal-500 py-2 text-sm font-medium text-white hover:bg-teal-600 disabled:opacity-60">{busy && <Loader2 className="h-4 w-4 animate-spin" />}Save</button>
+              <button type="button" disabled={busy} onClick={saveNewPassword} className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-teal-700 py-2 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-60">{busy && <Loader2 className="h-4 w-4 animate-spin" />}Save</button>
             </div>
           </div>
         </Modal>

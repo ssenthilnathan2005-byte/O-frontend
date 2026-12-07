@@ -341,7 +341,7 @@ export default function VitalsScanner({ onApply }: { onApply: (v: Partial<Scanne
             <div className="grid grid-cols-2 gap-2">
               {DEVICES.map((d) => (
                 <button key={d.key} type="button" onClick={() => setDevice(d.key)}
-                  className={`${btn} border ${device === d.key ? "bg-teal-600 text-white border-teal-600" : "bg-white text-gray-700 border-gray-300"}`}>
+                  className={`${btn} border ${device === d.key ? "bg-teal-700 text-white border-teal-700" : "bg-white text-gray-700 border-gray-300"}`}>
                   {d.label}
                 </button>
               ))}

@@ -196,7 +196,7 @@ export default function AboutUsPage() {
         </section>
 
         {/* CTA */}
-        <section className="rounded-2xl bg-teal-600 text-white p-8 lg:p-12 text-center">
+        <section className="rounded-2xl bg-teal-700 text-white p-8 lg:p-12 text-center">
           <h2 className="text-xl lg:text-2xl font-bold">Skip the waiting room</h2>
           <p className="mt-2 text-teal-50 max-w-xl mx-auto">Find a hospital near you and book your token in minutes, or bring your clinic onto Doctor Booked.</p>
           <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
@@ -325,7 +325,7 @@ function EnquiryForm() {
         <button
           type="submit"
           disabled={busy}
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white font-semibold px-8 py-3 shadow-lg shadow-teal-600/25 transition-colors w-full sm:w-auto"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white font-semibold px-8 py-3 shadow-lg shadow-teal-600/25 transition-colors w-full sm:w-auto"
         >
           <Send className="w-4 h-4" /> {busy ? "Sending..." : "Send enquiry"}
         </button>

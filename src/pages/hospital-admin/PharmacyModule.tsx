@@ -86,7 +86,7 @@ function useRange() {
     <div className="flex flex-wrap items-center gap-2">
       {labels.map(([k, l]) => (
         <button key={k} type="button" onClick={() => setPreset(k)}
-          className={"px-3 py-1.5 rounded-full text-sm border " + (preset === k ? "bg-teal-600 text-white border-teal-600" : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50")}>{l}</button>
+          className={"px-3 py-1.5 rounded-full text-sm border " + (preset === k ? "bg-teal-700 text-white border-teal-700" : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50")}>{l}</button>
       ))}
       {preset === "custom" && (
         <>
@@ -259,7 +259,7 @@ function GstReviewModal({ onClose }: { onClose: () => void }) {
               <p className="text-sm text-gray-600">{d.counts.total} medicines: {d.counts.withRate} with GST %, {d.counts.missing} missing ({d.counts.missingFixable} can be filled from the HSN rule, {d.counts.missingManual} need manual entry), {d.counts.different} differ from the HSN rule.</p>
               <div className="flex gap-2">
                 {([["missing", "Missing GST (" + d.counts.missing + ")"], ["different", "Differs from rule (" + d.counts.different + ")"]] as const).map(([k, l]) => (
-                  <button key={k} type="button" onClick={() => setTab(k)} className={"px-3 py-1.5 rounded-full text-sm border " + (tab === k ? "bg-teal-600 text-white border-teal-600" : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50")}>{l}</button>
+                  <button key={k} type="button" onClick={() => setTab(k)} className={"px-3 py-1.5 rounded-full text-sm border " + (tab === k ? "bg-teal-700 text-white border-teal-700" : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50")}>{l}</button>
                 ))}
               </div>
               {tab === "different" && <p className="text-xs text-gray-500">These have a saved GST % that is not the current rule for their HSN. Some may be correct (for example a notified life-saving drug at 0%), so check before applying.</p>}
@@ -286,7 +286,7 @@ function GstReviewModal({ onClose }: { onClose: () => void }) {
               </div>
               <div className="flex items-center justify-between gap-3">
                 <p className="text-xs text-gray-500">Rows without a tick need the HSN code or GST % entered manually in Edit.</p>
-                <button type="button" disabled={busy || chosen.length === 0} onClick={apply} className="px-3 py-2 rounded-md bg-teal-600 text-white text-sm disabled:opacity-50">{busy ? "Applying..." : "Apply rule to " + chosen.length + " selected"}</button>
+                <button type="button" disabled={busy || chosen.length === 0} onClick={apply} className="px-3 py-2 rounded-md bg-teal-700 text-white text-sm disabled:opacity-50">{busy ? "Applying..." : "Apply rule to " + chosen.length + " selected"}</button>
               </div>
             </>
           )}
@@ -373,7 +373,7 @@ function MarginDetailsModal({ from, to, onClose }: { from: string; to: string; o
               )}
               <div className="flex gap-2">
                 {([["med", "By medicine"], ["rx", "By prescription"]] as const).map(([k, l]) => (
-                  <button key={k} type="button" onClick={() => setTab(k)} className={"px-3 py-1.5 rounded-full text-sm border " + (tab === k ? "bg-teal-600 text-white border-teal-600" : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50")}>{l}</button>
+                  <button key={k} type="button" onClick={() => setTab(k)} className={"px-3 py-1.5 rounded-full text-sm border " + (tab === k ? "bg-teal-700 text-white border-teal-700" : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50")}>{l}</button>
                 ))}
               </div>
               {tab === "med" ? (
@@ -819,7 +819,7 @@ export function PharmInventory({ readOnly = false, iconActions = false }: { read
       )}
       <div className="flex flex-wrap gap-2">
         {!readOnly && (
-          <button type="button" onClick={() => { setNf(BLANK); setNErr(""); setAdding(true); }} className="px-3 py-2 rounded-md bg-teal-600 text-white text-sm">+ Add medicine</button>
+          <button type="button" onClick={() => { setNf(BLANK); setNErr(""); setAdding(true); }} className="px-3 py-2 rounded-md bg-teal-700 text-white text-sm">+ Add medicine</button>
         )}
         {!readOnly && <PharmImportButton />}
         {!readOnly && (() => {
@@ -902,7 +902,7 @@ export function PharmInventory({ readOnly = false, iconActions = false }: { read
             <div className="flex gap-2">
               {(["add", "set"] as const).map(m => (
                 <button key={m} type="button" onClick={() => setSMode(m)}
-                  className={"flex-1 px-3 py-1.5 rounded-md text-sm border " + (sMode === m ? "bg-teal-600 text-white border-teal-600" : "bg-white text-gray-700 border-gray-200")}>
+                  className={"flex-1 px-3 py-1.5 rounded-md text-sm border " + (sMode === m ? "bg-teal-700 text-white border-teal-700" : "bg-white text-gray-700 border-gray-200")}>
                   {m === "add" ? "Add received stock" : "Set correct count"}
                 </button>
               ))}
@@ -921,7 +921,7 @@ export function PharmInventory({ readOnly = false, iconActions = false }: { read
             {sErr && <p className="text-sm text-red-600">{sErr}</p>}
             <div className="flex justify-end gap-2 pt-1">
               <button type="button" onClick={() => setStock(null)} className="px-3 py-1.5 text-sm rounded-md border border-gray-200">Cancel</button>
-              <button type="button" disabled={saving} onClick={saveStock} className="px-3 py-1.5 text-sm rounded-md bg-teal-600 text-white">{saving ? "Saving..." : "Save stock"}</button>
+              <button type="button" disabled={saving} onClick={saveStock} className="px-3 py-1.5 text-sm rounded-md bg-teal-700 text-white">{saving ? "Saving..." : "Save stock"}</button>
             </div>
           </div>
         </div>
@@ -970,7 +970,7 @@ export function PharmInventory({ readOnly = false, iconActions = false }: { read
             {nErr && <p className="text-sm text-red-600">{nErr}</p>}
             <div className="flex justify-end gap-2 pt-1">
               <button type="button" onClick={() => setAdding(false)} className="px-3 py-1.5 text-sm rounded-md border border-gray-200">Cancel</button>
-              <button type="button" disabled={saving} onClick={saveNew} className="px-3 py-1.5 text-sm rounded-md bg-teal-600 text-white">{saving ? "Saving..." : "Add medicine"}</button>
+              <button type="button" disabled={saving} onClick={saveNew} className="px-3 py-1.5 text-sm rounded-md bg-teal-700 text-white">{saving ? "Saving..." : "Add medicine"}</button>
             </div>
           </div>
         </div>
@@ -1010,7 +1010,7 @@ export function PharmInventory({ readOnly = false, iconActions = false }: { read
             {eErr && <p className="text-sm text-red-600">{eErr}</p>}
             <div className="flex justify-end gap-2 pt-1">
               <button type="button" onClick={() => setEdit(null)} className="px-3 py-1.5 text-sm rounded-md border border-gray-200">Cancel</button>
-              <button type="button" disabled={saving} onClick={save} className="px-3 py-1.5 text-sm rounded-md bg-teal-600 text-white">{saving ? "Saving..." : "Save"}</button>
+              <button type="button" disabled={saving} onClick={save} className="px-3 py-1.5 text-sm rounded-md bg-teal-700 text-white">{saving ? "Saving..." : "Save"}</button>
             </div>
           </div>
         </div>
@@ -1096,7 +1096,7 @@ export function PharmInventory({ readOnly = false, iconActions = false }: { read
                 {rErr && <p className="text-sm text-red-600">{rErr}</p>}
                 <div className="flex justify-end gap-2 pt-1">
                   <button type="button" onClick={() => setRc(null)} className="px-3 py-1.5 text-sm rounded-md border border-gray-200">Cancel</button>
-                  <button type="button" disabled={saving} onClick={saveReceive} className="px-3 py-1.5 text-sm rounded-md bg-teal-600 text-white">{saving ? "Saving..." : "Receive stock"}</button>
+                  <button type="button" disabled={saving} onClick={saveReceive} className="px-3 py-1.5 text-sm rounded-md bg-teal-700 text-white">{saving ? "Saving..." : "Receive stock"}</button>
                 </div>
               </>
             )}
@@ -1223,7 +1223,7 @@ export function PharmPatients() {
               </div>
             )}
             <p className="text-xs text-gray-500">{fmtTime(inv.issuedAt)}</p>
-            <div className="flex justify-end gap-2"><button type="button" onClick={() => { if (!printInvoice(inv)) alert("Allow pop-ups to print the invoice"); }} className="px-3 py-1.5 text-sm rounded-md bg-teal-600 text-white">Print</button><button type="button" onClick={() => setInv(null)} className="px-3 py-1.5 text-sm rounded-md border border-gray-200">Close</button></div>
+            <div className="flex justify-end gap-2"><button type="button" onClick={() => { if (!printInvoice(inv)) alert("Allow pop-ups to print the invoice"); }} className="px-3 py-1.5 text-sm rounded-md bg-teal-700 text-white">Print</button><button type="button" onClick={() => setInv(null)} className="px-3 py-1.5 text-sm rounded-md border border-gray-200">Close</button></div>
           </div>
         </div>
       )}
@@ -1266,7 +1266,7 @@ export function PharmSold() {
       <div className="flex gap-2">
         {(["Today", "Week", "Month"] as const).map(k => (
           <button key={k} type="button" onClick={() => setPer(k)}
-            className={"px-3 py-1.5 rounded-full text-sm border " + (per === k ? "bg-teal-600 text-white border-teal-600" : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50")}>{k === "Week" ? "Last 7 days" : k === "Month" ? "This month" : "Today"}</button>
+            className={"px-3 py-1.5 rounded-full text-sm border " + (per === k ? "bg-teal-700 text-white border-teal-700" : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50")}>{k === "Week" ? "Last 7 days" : k === "Month" ? "This month" : "Today"}</button>
         ))}
       </div>
       {err && <p className="text-sm text-red-600">{err}</p>}
@@ -1446,7 +1446,7 @@ export function PharmStockUpdate() {
               <div className="flex items-center justify-between gap-2 px-4 pt-4">
                 <p className="text-sm font-semibold text-gray-800">Waiting to be deducted ({d.pending.length})</p>
                 <button type="button" disabled={busy !== ""} onClick={deductAll}
-                  className="px-3 py-1.5 rounded-lg text-sm font-medium bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-50">
+                  className="px-3 py-1.5 rounded-lg text-sm font-medium bg-teal-700 text-white hover:bg-teal-800 disabled:opacity-50">
                   {busy === "all" ? "Deducting..." : "Deduct all"}
                 </button>
               </div>

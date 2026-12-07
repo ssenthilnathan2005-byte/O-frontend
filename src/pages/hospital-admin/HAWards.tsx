@@ -614,7 +614,7 @@ export default function HAWards() {
           </button>
 
 <button onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+          className="flex items-center gap-2 bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
           <Plus className="w-4 h-4" /> Add Ward
         </button>
 </div>
@@ -774,7 +774,7 @@ export default function HAWards() {
               <button onClick={() => setEditWard(null)}
                 className="px-4 py-2 rounded-lg text-sm border hover:bg-gray-50 transition-colors">Cancel</button>
               <button onClick={saveEditWard} disabled={manageSaving}
-                className="px-4 py-2 rounded-lg text-sm bg-teal-600 hover:bg-teal-700 text-white font-medium transition-colors disabled:opacity-50">
+                className="px-4 py-2 rounded-lg text-sm bg-teal-700 hover:bg-teal-800 text-white font-medium transition-colors disabled:opacity-50">
                 {manageSaving ? "Saving..." : "Save"}
               </button>
             </div>
@@ -818,7 +818,7 @@ export default function HAWards() {
               <button onClick={() => setBedDialog(null)}
                 className="px-4 py-2 rounded-lg text-sm border hover:bg-gray-50 transition-colors">Cancel</button>
               <button onClick={saveBedDialog} disabled={manageSaving}
-                className="px-4 py-2 rounded-lg text-sm bg-teal-600 hover:bg-teal-700 text-white font-medium transition-colors disabled:opacity-50">
+                className="px-4 py-2 rounded-lg text-sm bg-teal-700 hover:bg-teal-800 text-white font-medium transition-colors disabled:opacity-50">
                 {manageSaving ? "Saving..." : bedDialog.mode === "add" ? "Add Bed" : "Save"}
               </button>
             </div>
@@ -857,7 +857,7 @@ export default function HAWards() {
               <button onClick={() => setShowForm(false)}
                 className="px-4 py-2 rounded-lg text-sm border hover:bg-gray-50 transition-colors">Cancel</button>
               <button onClick={handleCreateWard} disabled={loading}
-                className="px-4 py-2 rounded-lg text-sm bg-teal-600 hover:bg-teal-700 text-white font-medium transition-colors disabled:opacity-50">
+                className="px-4 py-2 rounded-lg text-sm bg-teal-700 hover:bg-teal-800 text-white font-medium transition-colors disabled:opacity-50">
                 {loading ? "Creating..." : "Create Ward"}
               </button>
             </div>
@@ -1015,7 +1015,7 @@ export default function HAWards() {
                   <Input placeholder="Recorded by (nurse name)" value={vitalsForm.recordedBy}
                     onChange={e => setVitalsForm(f => ({ ...f, recordedBy: e.target.value }))} />
                   <button onClick={handleAddVitalsInline} disabled={vitalsSaving}
-                    className="w-full px-3 py-1.5 rounded-md text-xs bg-teal-600 hover:bg-teal-700 text-white font-medium disabled:opacity-50">
+                    className="w-full px-3 py-1.5 rounded-md text-xs bg-teal-700 hover:bg-teal-800 text-white font-medium disabled:opacity-50">
                     {vitalsSaving ? "Saving..." : "Save Vitals"}
                   </button>
                 </div>
@@ -1066,7 +1066,7 @@ export default function HAWards() {
                   <Input placeholder="Recorded by (nurse name)" value={noteForm.recordedBy}
                     onChange={e => setNoteForm(f => ({ ...f, recordedBy: e.target.value }))} />
                   <button onClick={handleAddNoteInline} disabled={noteSaving || !noteForm.note.trim()}
-                    className="w-full px-3 py-1.5 rounded-md text-xs bg-teal-600 hover:bg-teal-700 text-white font-medium disabled:opacity-50">
+                    className="w-full px-3 py-1.5 rounded-md text-xs bg-teal-700 hover:bg-teal-800 text-white font-medium disabled:opacity-50">
                     {noteSaving ? "Saving..." : "Save Note"}
                   </button>
                 </div>
@@ -1145,7 +1145,7 @@ export default function HAWards() {
               <button onClick={() => setShowCleaningSettings(false)}
                 className="px-4 py-2 rounded-lg text-sm border hover:bg-gray-50 transition-colors">Cancel</button>
               <button onClick={saveCleaningSettings} disabled={settingsSaving}
-                className="px-4 py-2 rounded-lg text-sm bg-teal-600 hover:bg-teal-700 text-white font-medium transition-colors disabled:opacity-50">
+                className="px-4 py-2 rounded-lg text-sm bg-teal-700 hover:bg-teal-800 text-white font-medium transition-colors disabled:opacity-50">
                 {settingsSaving ? "Saving..." : "Save"}
               </button>
             </div>
@@ -1170,7 +1170,7 @@ export default function HAWards() {
               <button onClick={() => setEditCleaning(null)}
                 className="px-4 py-2 rounded-lg text-sm border hover:bg-gray-50 transition-colors">Cancel</button>
               <button onClick={saveEditCleaning} disabled={editCleaningSaving}
-                className="px-4 py-2 rounded-lg text-sm bg-teal-600 hover:bg-teal-700 text-white font-medium transition-colors disabled:opacity-50">
+                className="px-4 py-2 rounded-lg text-sm bg-teal-700 hover:bg-teal-800 text-white font-medium transition-colors disabled:opacity-50">
                 {editCleaningSaving ? "Saving..." : "Save"}
               </button>
             </div>
@@ -1203,7 +1203,7 @@ export default function HAWards() {
                   <button onClick={openExtend}
                     className="px-4 py-2 rounded-lg text-sm border border-teal-600 text-teal-700 hover:bg-teal-50 transition-colors">Extend Cleaning</button>
                   <button onClick={() => setCleaningView("confirm")}
-                    className="px-4 py-2 rounded-lg text-sm bg-teal-600 hover:bg-teal-700 text-white font-medium transition-colors">Mark Cleaning Completed</button>
+                    className="px-4 py-2 rounded-lg text-sm bg-teal-700 hover:bg-teal-800 text-white font-medium transition-colors">Mark Cleaning Completed</button>
                 </div>
               </>
             )}
@@ -1242,7 +1242,7 @@ export default function HAWards() {
                   <button onClick={() => setCleaningView("main")}
                     className="px-4 py-2 rounded-lg text-sm border hover:bg-gray-50 transition-colors">Back</button>
                   <button onClick={saveExtend} disabled={extendSaving}
-                    className="px-4 py-2 rounded-lg text-sm bg-teal-600 hover:bg-teal-700 text-white font-medium transition-colors disabled:opacity-50">
+                    className="px-4 py-2 rounded-lg text-sm bg-teal-700 hover:bg-teal-800 text-white font-medium transition-colors disabled:opacity-50">
                     {extendSaving ? "Saving..." : "Extend"}
                   </button>
                 </div>

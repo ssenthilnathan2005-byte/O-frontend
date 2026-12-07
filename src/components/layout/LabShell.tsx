@@ -49,7 +49,7 @@ export default function LabShell({ title, subtitle, logo: Logo, items, active, o
         <Icon className="w-4 h-4 shrink-0" />
         <span className="text-left leading-tight">{label}</span>
         {badge != null && badge > 0 && (
-          <span className="ml-auto rounded-full bg-teal-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">{badge > 99 ? "99+" : badge}</span>
+          <span className="ml-auto rounded-full bg-teal-700 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">{badge > 99 ? "99+" : badge}</span>
         )}
       </button>
     ));

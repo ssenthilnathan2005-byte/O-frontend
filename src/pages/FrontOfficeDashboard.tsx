@@ -443,7 +443,7 @@ function Outpatients({ canVitals = true }: { canVitals?: boolean }) {
       {(() => {
         const docNames = Array.from(new Set(shown.map(b => b.doctor_name)));
         if (docNames.length < 2) return null;
-        const tabCls2 = (on: boolean) => "shrink-0 px-3 py-1.5 rounded-full text-sm font-medium border transition-colors " + (on ? "bg-teal-600 text-white border-teal-600" : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50");
+        const tabCls2 = (on: boolean) => "shrink-0 px-3 py-1.5 rounded-full text-sm font-medium border transition-colors " + (on ? "bg-teal-700 text-white border-teal-700" : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50");
         return (
           <div className="flex gap-2 overflow-x-auto pb-1">
             <button type="button" className={tabCls2(docTab === "all" || !docNames.includes(docTab))} onClick={() => setDocTab("all")}>All doctors ({shown.length})</button>

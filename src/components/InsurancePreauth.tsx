@@ -128,7 +128,7 @@ export default function InsurancePreauth({ onClaims }: { onClaims?: () => void }
     <div className="space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div><h1 className="text-xl font-bold text-gray-900">Pre-authorisation</h1><p className="text-sm text-gray-500">Cashless requests and the approved amount.</p></div>
-        <button type="button" onClick={openNew} className="px-4 py-2 rounded-lg bg-teal-500 text-white text-sm font-medium">New request</button>
+        <button type="button" onClick={openNew} className="px-4 py-2 rounded-lg bg-teal-700 text-white text-sm font-medium">New request</button>
       </div>
       {form && (
         <div className="bg-white rounded-2xl border border-teal-200 p-4 space-y-3">
@@ -145,14 +145,14 @@ export default function InsurancePreauth({ onClaims }: { onClaims?: () => void }
             <div><label className={lab}>Clinical notes</label><Input value={form.clinicalNotes} onChange={(e) => set("clinicalNotes", e.target.value)} /></div>
           </div>
           <div className="flex gap-2">
-            <button type="button" disabled={busy} onClick={save} className="px-4 py-2 rounded-lg bg-teal-500 text-white text-sm font-medium disabled:opacity-50">{busy ? "Saving..." : "Save"}</button>
+            <button type="button" disabled={busy} onClick={save} className="px-4 py-2 rounded-lg bg-teal-700 text-white text-sm font-medium disabled:opacity-50">{busy ? "Saving..." : "Save"}</button>
             <button type="button" onClick={() => { setForm(null); setEditId(""); }} className="px-4 py-2 rounded-lg bg-gray-100 text-gray-700 text-sm font-medium">Close</button>
           </div>
         </div>
       )}
       <div className="flex flex-wrap gap-2">
         {GROUPS.map(([k, l]) => (
-          <button key={l} onClick={() => setGroup(k)} className={`px-3 py-1 rounded-full text-xs font-medium ${group === k ? "bg-teal-600 text-white" : "bg-gray-100 text-gray-600"}`}>{l}</button>
+          <button key={l} onClick={() => setGroup(k)} className={`px-3 py-1 rounded-full text-xs font-medium ${group === k ? "bg-teal-700 text-white" : "bg-gray-100 text-gray-600"}`}>{l}</button>
         ))}
       </div>
       {dialog}
@@ -174,12 +174,12 @@ export default function InsurancePreauth({ onClaims }: { onClaims?: () => void }
               <div className="flex flex-wrap gap-2">
                 {(r.status === "approved" || r.status === "partially_approved") && r.kind !== "enhancement" && (claimed[r.inward_id || ""]
                   ? <span className="px-3 py-1.5 rounded-lg bg-teal-50 text-teal-700 text-xs font-medium">Claim: {claimed[r.inward_id || ""]}</span>
-                  : <button type="button" disabled={busy} onClick={() => startClaim(r)} className="px-3 py-1.5 rounded-lg bg-teal-500 text-white text-xs font-medium disabled:opacity-50">Start claim</button>)}
+                  : <button type="button" disabled={busy} onClick={() => startClaim(r)} className="px-3 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-medium disabled:opacity-50">Start claim</button>)}
                 {(r.status === "approved" || r.status === "partially_approved") && r.kind !== "enhancement" && claimed[r.inward_id || ""] !== "settled" && <button type="button" disabled={busy} onClick={() => askMore(r)} className="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 text-xs font-medium disabled:opacity-50">Ask for more</button>}
                 {(r.status === "draft" || r.status === "query") && <button type="button" onClick={() => openEdit(r)} className="px-3 py-1.5 rounded-lg bg-gray-100 text-gray-700 text-xs font-medium">Edit</button>}
                 {(ACTS[r.status] || []).map(([k, l]) => (
                   <button key={k} type="button" disabled={busy} onClick={() => act(r, k)}
-                    className={"px-3 py-1.5 rounded-lg text-xs font-medium disabled:opacity-50 " + (k === "approve" || k === "submit" ? "bg-teal-500 text-white" : k === "reject" || k === "cancel" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700")}>{l}</button>
+                    className={"px-3 py-1.5 rounded-lg text-xs font-medium disabled:opacity-50 " + (k === "approve" || k === "submit" ? "bg-teal-700 text-white" : k === "reject" || k === "cancel" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700")}>{l}</button>
                 ))}
               </div>
             </div>

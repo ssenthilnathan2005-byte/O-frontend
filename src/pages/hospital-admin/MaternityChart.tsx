@@ -133,7 +133,7 @@ export default function MaternityChart({ inwardId }: { inwardId: string }) {
 
       {err && <p className="text-sm text-red-600">{err}</p>}
       <div className="flex justify-end">
-        <button onClick={save} disabled={busy} className="px-4 py-2 text-sm rounded-lg bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-50">
+        <button onClick={save} disabled={busy} className="px-4 py-2 text-sm rounded-lg bg-teal-700 text-white hover:bg-teal-800 disabled:opacity-50">
           {busy ? "Saving..." : "Save observation"}
         </button>
       </div>

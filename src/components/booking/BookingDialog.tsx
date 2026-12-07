@@ -651,7 +651,7 @@ export default function BookingDialog({ doctor, hospital, open, onClose, maxDate
                   <p className="text-xs text-gray-500">{formatDate(selectedDate)} · {getSessionLabelForDate(selectedDate, selectedSession as SessionType, (doctor as any).scheduleConfig, doctor.sessionTimings)}</p>
                 </div>
                 <button type="button" onClick={() => goToStep("for-whom")}
-                  className="bg-teal-500 hover:bg-teal-600 text-white px-4 py-2 rounded-full text-sm font-semibold transition-colors"
+                  className="bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-full text-sm font-semibold transition-colors"
                   data-ocid="booking.confirm_button">
                   Generate Token →
                 </button>
@@ -869,7 +869,7 @@ export default function BookingDialog({ doctor, hospital, open, onClose, maxDate
                                 }`}
                               >
                                 <span className={`w-4 h-4 shrink-0 rounded border flex items-center justify-center text-xs ${
-                                  active ? "bg-teal-500 border-teal-500 text-white" : "border-gray-300"
+                                  active ? "bg-teal-700 border-teal-700 text-white" : "border-gray-300"
                                 }`}>
                                   {active ? "✓" : ""}
                                 </span>

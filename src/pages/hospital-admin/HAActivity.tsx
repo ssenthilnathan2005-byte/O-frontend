@@ -217,7 +217,7 @@ export default function HAActivity() {
       <div className="flex flex-wrap gap-2">
         {CATS.map((c) => (
           <button key={c.key || "all"} type="button" onClick={() => setCat(c.key)}
-            className={"rounded-full border px-3 py-1.5 text-sm font-medium transition-colors " + (cat === c.key ? "border-teal-500 bg-teal-500 text-white" : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50")}>
+            className={"rounded-full border px-3 py-1.5 text-sm font-medium transition-colors " + (cat === c.key ? "border-teal-700 bg-teal-700 text-white" : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50")}>
             {c.label}
           </button>
         ))}

@@ -241,7 +241,7 @@ function MobileLanding() {
               className="w-full pl-9 pr-3 py-2.5 rounded-xl border-2 border-teal-600 bg-white text-sm font-medium shadow-xl focus:outline-none focus:ring-2 focus:ring-teal-400" />
           </div>
           {nearState.status === "done" ? (
-            <button onClick={clear} className="flex items-center gap-1 bg-teal-500 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-md whitespace-nowrap">
+            <button onClick={clear} className="flex items-center gap-1 bg-teal-700 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-md whitespace-nowrap">
               <XCircle className="w-3.5 h-3.5" /> Clear
             </button>
           ) : (

@@ -81,7 +81,7 @@ export default function BedBookingDialog({ hospitalId, hospitalName, open, onClo
     catch (e: any) { toast.error(e.message || "Could not cancel"); }
   }
 
-  const tabCls = (on: boolean) => "flex-1 py-2 text-sm font-medium rounded-lg " + (on ? "bg-teal-600 text-white" : "bg-gray-100 text-gray-600");
+  const tabCls = (on: boolean) => "flex-1 py-2 text-sm font-medium rounded-lg " + (on ? "bg-teal-700 text-white" : "bg-gray-100 text-gray-600");
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>

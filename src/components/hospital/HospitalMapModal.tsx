@@ -180,7 +180,7 @@ export default function HospitalMapModal({ hospital, onClose }: Props) {
                 href={directionsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-2 bg-teal-500 text-white rounded-lg text-sm font-semibold hover:bg-teal-600 transition-colors"
+                className="px-4 py-2 bg-teal-700 text-white rounded-lg text-sm font-semibold hover:bg-teal-800 transition-colors"
               >
                 Open in Google Maps instead
               </a>
@@ -195,7 +195,7 @@ export default function HospitalMapModal({ hospital, onClose }: Props) {
             href={directionsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 flex items-center justify-center gap-2 bg-teal-500 hover:bg-teal-600 text-white font-semibold text-sm py-2.5 rounded-xl transition-colors"
+            className="flex-1 flex items-center justify-center gap-2 bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm py-2.5 rounded-xl transition-colors"
           >
             <Navigation className="w-4 h-4" />
             Get Directions

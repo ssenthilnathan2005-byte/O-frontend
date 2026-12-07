@@ -1406,7 +1406,7 @@ export default function DoctorDashboard() {
                   </Select>
                   <Button
                     size="sm"
-                    className="bg-teal-500 hover:bg-teal-600 text-white gap-1.5 shrink-0"
+                    className="bg-teal-700 hover:bg-teal-800 text-white gap-1.5 shrink-0"
                     onClick={handleSaveDoctorStatus}
                   >
                     <Save className="w-3.5 h-3.5" /> Save Current Position
@@ -1561,7 +1561,7 @@ export default function DoctorDashboard() {
                         isSessionAccessibleForRegulator(regDate, carryTarget, doctor?.sessionTimings) && (
                           <Button
                             size="sm"
-                            className="bg-teal-600 hover:bg-teal-700 text-white"
+                            className="bg-teal-700 hover:bg-teal-800 text-white"
                             onClick={() => setSwitchPrompt(carryTarget)}
                           >
                             Start {capName(carryTarget)}
@@ -1822,7 +1822,7 @@ export default function DoctorDashboard() {
                         </p>
                         <Button
                           size="sm"
-                          className="mt-3 bg-teal-500 hover:bg-teal-600 text-white px-4 text-xs"
+                          className="mt-3 bg-teal-700 hover:bg-teal-800 text-white px-4 text-xs"
                           onClick={() => {
                             toast.success("Session unlocked — you can now regulate tokens.");
                           }}
@@ -2385,7 +2385,7 @@ export default function DoctorDashboard() {
             {/* Save Button */}
             <div className="flex justify-end pb-2">
               <Button
-                className="bg-teal-500 hover:bg-teal-600 text-white px-8"
+                className="bg-teal-700 hover:bg-teal-800 text-white px-8"
                 onClick={handleSaveProfile}
                 data-ocid="profile.save_button"
               >
@@ -2435,7 +2435,7 @@ export default function DoctorDashboard() {
               Continue Break
             </Button>
             <Button
-              className="bg-teal-500 hover:bg-teal-600 text-white"
+              className="bg-teal-700 hover:bg-teal-800 text-white"
               disabled={breakResuming}
               onClick={() => void handleResumeFromPrompt()}
               data-ocid="break_guard.confirm_button"
@@ -2567,7 +2567,7 @@ export default function DoctorDashboard() {
                 </p>
                 {/* PRIMARY: call patient in */}
                 <Button
-                  className="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold h-11"
+                  className="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold h-11"
                   onClick={handleMarkAsOngoing}
                   data-ocid="tokens.primary_button"
                 >
@@ -2729,7 +2729,7 @@ export default function DoctorDashboard() {
           </p>
           <DialogFooter>
             <Button
-              className="bg-teal-600 hover:bg-teal-700 text-white"
+              className="bg-teal-700 hover:bg-teal-800 text-white"
               onClick={() => setSessionActionResult(null)}
               data-ocid="session.confirm_button"
             >

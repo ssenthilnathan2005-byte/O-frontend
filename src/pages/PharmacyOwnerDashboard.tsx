@@ -63,7 +63,7 @@ export default function PharmacyOwnerDashboard() {
         <div className="flex gap-2 mb-6">
           {(["profile", "enquiries"] as const).map(t => (
             <button key={t} type="button" onClick={() => setTab(t)}
-              className={`px-4 py-2 rounded-full text-sm font-medium capitalize transition-colors ${tab === t ? "bg-teal-600 text-white" : "bg-white border border-gray-200 text-gray-600 hover:border-teal-400"}`}>
+              className={`px-4 py-2 rounded-full text-sm font-medium capitalize transition-colors ${tab === t ? "bg-teal-700 text-white" : "bg-white border border-gray-200 text-gray-600 hover:border-teal-400"}`}>
               {t} {t === "enquiries" && enquiries.length > 0 && <span className="ml-1 bg-teal-100 text-teal-700 text-xs rounded-full px-1.5">{enquiries.length}</span>}
             </button>
           ))}

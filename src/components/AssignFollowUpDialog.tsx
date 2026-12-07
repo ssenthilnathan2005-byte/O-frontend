@@ -81,7 +81,7 @@ export default function AssignFollowUpDialog({
               onClick={() => { setDays(o.days); setCustom(""); }}
               className={`rounded-xl border px-3 py-3 text-sm font-medium transition ${
                 days === o.days && custom === ""
-                  ? o.days === 0 ? "bg-gray-700 text-white border-gray-700" : "bg-teal-600 text-white border-teal-600"
+                  ? o.days === 0 ? "bg-gray-700 text-white border-gray-700" : "bg-teal-700 text-white border-teal-700"
                   : "bg-white text-gray-800 border-gray-200 hover:border-teal-300"
               }`}
             >

@@ -97,7 +97,7 @@ export default function DoctorLoginPassword() {
           </button>
           {!open && (
             <button type="button" onClick={() => setOpen(true)}
-              className="rounded-md bg-teal-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-600">
+              className="rounded-md bg-teal-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-800">
               Change Password
             </button>
           )}
@@ -120,7 +120,7 @@ export default function DoctorLoginPassword() {
             <button type="button" onClick={reset} disabled={busy}
               className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm hover:bg-gray-50 disabled:opacity-60">Cancel</button>
             <button type="button" onClick={save} disabled={busy}
-              className="flex items-center gap-2 rounded-lg bg-teal-500 px-4 py-2 text-sm font-medium text-white hover:bg-teal-600 disabled:opacity-60">
+              className="flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-60">
               {busy && <Loader2 className="h-4 w-4 animate-spin" />}Save new password
             </button>
           </div>

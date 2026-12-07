@@ -206,7 +206,7 @@ export default function EmployeeFormModal({ editing, staffList, onClose, onSaved
           <div className="flex gap-3 justify-end">
             <button onClick={() => { navigator.clipboard?.writeText(`Login ID: ${creds.code}${creds.tempPassword ? "\nPassword: " + creds.tempPassword : ""}`); toast.success("Copied"); }}
               className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm border hover:bg-gray-50"><Copy className="w-4 h-4" /> Copy</button>
-            <button onClick={onClose} className="px-4 py-2 rounded-lg text-sm bg-teal-600 hover:bg-teal-700 text-white font-medium">Done</button>
+            <button onClick={onClose} className="px-4 py-2 rounded-lg text-sm bg-teal-700 hover:bg-teal-800 text-white font-medium">Done</button>
           </div>
         </div>
       </div>
@@ -395,7 +395,7 @@ export default function EmployeeFormModal({ editing, staffList, onClose, onSaved
         <div className="px-6 py-4 border-t flex gap-3 justify-end sticky bottom-0 bg-white">
           <button onClick={onClose} className="px-4 py-2 rounded-lg text-sm border hover:bg-gray-50 transition-colors">Cancel</button>
           <button onClick={save} disabled={busy}
-            className="px-4 py-2 rounded-lg text-sm bg-teal-600 hover:bg-teal-700 text-white font-medium transition-colors disabled:opacity-50">
+            className="px-4 py-2 rounded-lg text-sm bg-teal-700 hover:bg-teal-800 text-white font-medium transition-colors disabled:opacity-50">
             {busy ? "Saving..." : editing ? "Update" : "Add Employee"}
           </button>
         </div>

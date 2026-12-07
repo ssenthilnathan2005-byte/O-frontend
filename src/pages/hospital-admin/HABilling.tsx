@@ -459,7 +459,7 @@ export default function HABilling() {
             type="button"
             onClick={() => setPeriod(p.key)}
             className={`px-4 py-1.5 rounded-full text-sm font-medium border transition-colors ${
-              period === p.key ? "bg-teal-600 text-white border-teal-600" : "bg-card text-muted-foreground border-border"
+              period === p.key ? "bg-teal-700 text-white border-teal-700" : "bg-card text-muted-foreground border-border"
             }`}
           >
             {p.label}

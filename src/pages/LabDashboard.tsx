@@ -49,7 +49,7 @@ export default function LabDashboard() {
             type="button"
             onClick={() => setTab("tokens")}
             className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-              tab === "tokens" ? "bg-teal-500 text-white" : "bg-white text-gray-600 border border-gray-200"
+              tab === "tokens" ? "bg-teal-700 text-white" : "bg-white text-gray-600 border border-gray-200"
             }`}
           >
             Token Control
@@ -58,7 +58,7 @@ export default function LabDashboard() {
             type="button"
             onClick={() => setTab("bookings")}
             className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-              tab === "bookings" ? "bg-teal-500 text-white" : "bg-white text-gray-600 border border-gray-200"
+              tab === "bookings" ? "bg-teal-700 text-white" : "bg-white text-gray-600 border border-gray-200"
             }`}
           >
             Bookings
@@ -67,7 +67,7 @@ export default function LabDashboard() {
             type="button"
             onClick={() => setTab("tests")}
             className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-              tab === "tests" ? "bg-teal-500 text-white" : "bg-white text-gray-600 border border-gray-200"
+              tab === "tests" ? "bg-teal-700 text-white" : "bg-white text-gray-600 border border-gray-200"
             }`}
           >
             Tests & Pricing

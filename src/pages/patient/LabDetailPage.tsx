@@ -183,7 +183,7 @@ function LabBookingDialog({
           <button
             type="button"
             onClick={() => navigate({ path: "/labs/track", bookingId: booked.id })}
-            className="w-full bg-teal-500 hover:bg-teal-600 text-white rounded-full py-3 text-sm font-semibold"
+            className="w-full bg-teal-700 hover:bg-teal-800 text-white rounded-full py-3 text-sm font-semibold"
           >
             Track my token
           </button>
@@ -395,7 +395,7 @@ function LabBookingDialog({
           {error && <p className="text-xs text-red-600">{error}</p>}
 
           <button type="button" onClick={handleSubmit} disabled={submitting}
-            className="w-full bg-teal-500 hover:bg-teal-600 text-white rounded-full py-3 text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-60">
+            className="w-full bg-teal-700 hover:bg-teal-800 text-white rounded-full py-3 text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-60">
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
             {submitting ? "Booking..." : "Confirm Booking"}
           </button>

@@ -174,7 +174,7 @@ export default function HAInventory() {
             <Download className="w-4 h-4" /> Export
           </button>
           <button onClick={openAdd}
-            className="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+            className="flex items-center gap-2 bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
             <Plus className="w-4 h-4" /> Add Item
           </button>
         </div>
@@ -183,12 +183,12 @@ export default function HAInventory() {
       {/* Category filter */}
       <div className="flex flex-wrap gap-2">
         <button onClick={() => setFilter("all")}
-          className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${filter==="all" ? "bg-teal-600 text-white" : "bg-muted text-muted-foreground"}`}>
+          className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${filter==="all" ? "bg-teal-700 text-white" : "bg-muted text-muted-foreground"}`}>
           All ({items.length})
         </button>
         {CATEGORIES.filter(c => items.some(i => i.category === c)).map(c => (
           <button key={c} onClick={() => setFilter(c)}
-            className={`px-3 py-1 rounded-full text-xs font-medium capitalize transition-colors ${filter===c ? "bg-teal-600 text-white" : "bg-muted text-muted-foreground"}`}>
+            className={`px-3 py-1 rounded-full text-xs font-medium capitalize transition-colors ${filter===c ? "bg-teal-700 text-white" : "bg-muted text-muted-foreground"}`}>
             {c} ({items.filter(i => i.category === c).length})
           </button>
         ))}
@@ -306,7 +306,7 @@ export default function HAInventory() {
               <button onClick={() => setShowForm(false)}
                 className="px-4 py-2 rounded-lg text-sm border hover:bg-gray-50 transition-colors">Cancel</button>
               <button onClick={handleSubmit} disabled={loading}
-                className="px-4 py-2 rounded-lg text-sm bg-teal-600 hover:bg-teal-700 text-white font-medium transition-colors disabled:opacity-50">
+                className="px-4 py-2 rounded-lg text-sm bg-teal-700 hover:bg-teal-800 text-white font-medium transition-colors disabled:opacity-50">
                 {loading ? "Saving..." : editId ? "Update" : "Add Item"}
               </button>
             </div>
@@ -435,7 +435,7 @@ export default function HAInventory() {
               <button onClick={() => setShowExport(false)}
                 className="px-4 py-2 rounded-lg text-sm border hover:bg-gray-50 transition-colors">Cancel</button>
               <button onClick={handleExport} disabled={exporting || !exportFrom || !exportTo}
-                className="px-4 py-2 rounded-lg text-sm bg-teal-600 hover:bg-teal-700 text-white font-medium transition-colors disabled:opacity-50">
+                className="px-4 py-2 rounded-lg text-sm bg-teal-700 hover:bg-teal-800 text-white font-medium transition-colors disabled:opacity-50">
                 {exporting ? "Preparing..." : "Download Excel"}
               </button>
             </div>

@@ -58,7 +58,7 @@ function RequestCard({ r, onChange, onReset }: { r: Req; onChange: () => void; o
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2 text-sm">
-        <a href={"tel:" + r.contact} className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-3 py-1.5 font-medium text-white hover:bg-teal-700">
+        <a href={"tel:" + r.contact} className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 font-medium text-white hover:bg-teal-800">
           <Phone className="h-4 w-4" /> {r.contact}
         </a>
         <a href={waLink(r.contact)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50">
@@ -98,7 +98,7 @@ function RequestCard({ r, onChange, onReset }: { r: Req; onChange: () => void; o
       />
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
         {r.patient && r.status !== "closed" && (
-          <button disabled={busy} onClick={() => onReset(r)} className="inline-flex items-center gap-1 rounded-lg bg-teal-600 px-3 py-1 font-medium text-white hover:bg-teal-700">
+          <button disabled={busy} onClick={() => onReset(r)} className="inline-flex items-center gap-1 rounded-lg bg-teal-700 px-3 py-1 font-medium text-white hover:bg-teal-800">
             <KeyRound className="h-3.5 w-3.5" /> Generate code
           </button>
         )}
@@ -198,7 +198,7 @@ export default function AdminAccessRequests() {
           <button
             key={t.key}
             onClick={() => setFilter(t.key)}
-            className={"rounded-full border px-3 py-1 text-sm " + (filter === t.key ? "border-teal-600 bg-teal-600 text-white" : "bg-white text-gray-700 hover:bg-gray-50")}
+            className={"rounded-full border px-3 py-1 text-sm " + (filter === t.key ? "border-teal-700 bg-teal-700 text-white" : "bg-white text-gray-700 hover:bg-gray-50")}
           >
             {t.label} {t.n ? "(" + t.n + ")" : ""}
           </button>

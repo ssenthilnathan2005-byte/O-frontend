@@ -201,7 +201,7 @@ export default function PharmImportButton() {
                       Fix the {unsaved} unsaved row(s)
                     </button>
                   )}
-                  <button type="button" onClick={close} className="px-3 py-1.5 text-sm rounded-md bg-teal-600 text-white">Done</button>
+                  <button type="button" onClick={close} className="px-3 py-1.5 text-sm rounded-md bg-teal-700 text-white">Done</button>
                 </div>
               </div>
             ) : rows.length === 0 ? (
@@ -210,7 +210,7 @@ export default function PharmImportButton() {
                 <input type="file" accept=".xlsx,.xls,.csv,.pdf,.jpg,.jpeg,.png" onChange={e => setFile(e.target.files?.[0] || null)} className="text-sm" />
                 {err && <p className="text-sm text-red-600">{err}</p>}
                 <div>
-                  <button type="button" disabled={busy || !file} onClick={upload} className="px-3 py-1.5 text-sm rounded-md bg-teal-600 text-white disabled:opacity-50">
+                  <button type="button" disabled={busy || !file} onClick={upload} className="px-3 py-1.5 text-sm rounded-md bg-teal-700 text-white disabled:opacity-50">
                     {busy ? "Reading file..." : "Read file"}
                   </button>
                 </div>
@@ -316,7 +316,7 @@ export default function PharmImportButton() {
                 )}
                 <div className="flex gap-2">
                   <button type="button" onClick={() => { setRows([]); setChecks([]); setErr(""); setPartial(false); }} className="px-3 py-1.5 text-sm rounded-md border border-gray-200">Back</button>
-                  <button type="button" disabled={busy || okCount === 0 || needsDupTick} onClick={save} className="px-3 py-1.5 text-sm rounded-md bg-teal-600 text-white disabled:opacity-50">
+                  <button type="button" disabled={busy || okCount === 0 || needsDupTick} onClick={save} className="px-3 py-1.5 text-sm rounded-md bg-teal-700 text-white disabled:opacity-50">
                     {busy ? "Saving..." : "Add " + okCount + " row(s) to stock"}
                   </button>
                 </div>

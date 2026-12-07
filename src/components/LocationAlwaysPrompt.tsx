@@ -50,7 +50,7 @@ export default function LocationAlwaysPrompt({ enabled }: { enabled: boolean }) 
           <button
             type="button"
             onClick={handleEnable}
-            className="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm py-3 rounded-xl transition-colors"
+            className="w-full bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm py-3 rounded-xl transition-colors"
           >
             Open Settings
           </button>

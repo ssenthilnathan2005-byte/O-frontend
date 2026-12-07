@@ -169,13 +169,13 @@ export default function HALab() {
         <div className="flex gap-2">
           {tab === "orders" && (
             <button onClick={() => setShowOrderForm(true)}
-              className="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+              className="flex items-center gap-2 bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
               <Plus className="w-4 h-4" /> New Order
             </button>
           )}
           {tab === "tests" && (
             <button onClick={() => setShowTestForm(true)}
-              className="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+              className="flex items-center gap-2 bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
               <Plus className="w-4 h-4" /> Add Test
             </button>
           )}
@@ -206,7 +206,7 @@ export default function HALab() {
       <div className="flex gap-2">
         {(["orders","tests"] as const).map(t => (
           <button key={t} onClick={() => setTab(t)}
-            className={`px-4 py-1.5 rounded-full text-sm font-medium capitalize transition-colors ${tab===t ? "bg-teal-600 text-white" : "bg-muted text-muted-foreground"}`}>
+            className={`px-4 py-1.5 rounded-full text-sm font-medium capitalize transition-colors ${tab===t ? "bg-teal-700 text-white" : "bg-muted text-muted-foreground"}`}>
             {t === "orders" ? `Orders (${orders.length})` : `Test Catalog (${tests.length})`}
           </button>
         ))}
@@ -217,12 +217,12 @@ export default function HALab() {
           {/* Status filter */}
           <div className="flex flex-wrap gap-2">
             <button onClick={() => setStatusFilter("all")}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${statusFilter==="all" ? "bg-teal-600 text-white" : "bg-muted text-muted-foreground"}`}>
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${statusFilter==="all" ? "bg-teal-700 text-white" : "bg-muted text-muted-foreground"}`}>
               All ({orders.length})
             </button>
             {STATUS_FILTERS.map(s => (
               <button key={s} onClick={() => setStatusFilter(s)}
-                className={`px-3 py-1 rounded-full text-xs font-medium capitalize transition-colors ${statusFilter===s ? "bg-teal-600 text-white" : "bg-muted text-muted-foreground"}`}>
+                className={`px-3 py-1 rounded-full text-xs font-medium capitalize transition-colors ${statusFilter===s ? "bg-teal-700 text-white" : "bg-muted text-muted-foreground"}`}>
                 {STATUS_LABELS[s]} ({counts[s]||0})
               </button>
             ))}
@@ -368,7 +368,7 @@ export default function HALab() {
               <button onClick={() => setShowTestForm(false)}
                 className="px-4 py-2 rounded-lg text-sm border hover:bg-gray-50">Cancel</button>
               <button onClick={handleAddTest} disabled={loading}
-                className="px-4 py-2 rounded-lg text-sm bg-teal-600 hover:bg-teal-700 text-white font-medium disabled:opacity-50">
+                className="px-4 py-2 rounded-lg text-sm bg-teal-700 hover:bg-teal-800 text-white font-medium disabled:opacity-50">
                 {loading ? "Saving..." : "Add Test"}
               </button>
             </div>
@@ -429,7 +429,7 @@ export default function HALab() {
               <button onClick={() => setShowOrderForm(false)}
                 className="px-4 py-2 rounded-lg text-sm border hover:bg-gray-50">Cancel</button>
               <button onClick={handleAddOrder} disabled={loading}
-                className="px-4 py-2 rounded-lg text-sm bg-teal-600 hover:bg-teal-700 text-white font-medium disabled:opacity-50">
+                className="px-4 py-2 rounded-lg text-sm bg-teal-700 hover:bg-teal-800 text-white font-medium disabled:opacity-50">
                 {loading ? "Saving..." : "Create Order"}
               </button>
             </div>

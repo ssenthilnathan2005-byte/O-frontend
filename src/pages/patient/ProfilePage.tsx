@@ -62,7 +62,7 @@ function PhoneRequestsSection() {
           </div>
           <div className="flex gap-2">
             <button onClick={() => decide(r.id, true)} disabled={!!busy}
-              className="px-3 py-1.5 text-xs rounded-full bg-teal-500 text-white disabled:opacity-60">
+              className="px-3 py-1.5 text-xs rounded-full bg-teal-700 text-white disabled:opacity-60">
               {busy === r.id ? "…" : "Approve"}
             </button>
             <button onClick={() => decide(r.id, false)} disabled={!!busy}
@@ -535,7 +535,7 @@ export default function ProfilePage() {
           {pwEditing && (
             <div className="flex gap-2 mt-3">
               <button type="button" onClick={handlePasswordSubmit} disabled={pwSaving}
-                className="flex-1 h-10 bg-teal-500 hover:bg-teal-600 disabled:opacity-60 text-white rounded-full text-sm font-semibold flex items-center justify-center gap-2 transition-colors">
+                className="flex-1 h-10 bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white rounded-full text-sm font-semibold flex items-center justify-center gap-2 transition-colors">
                 {pwSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
                 {hasPassword ? "Save New Password" : "Set Password"}
               </button>
@@ -645,7 +645,7 @@ export default function ProfilePage() {
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="w-full h-12 mt-2 bg-teal-500 hover:bg-teal-600 disabled:opacity-60 text-white rounded-full text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
+          className="w-full h-12 mt-2 bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white rounded-full text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
         >
           {saving ? (
             <><Loader2 className="w-4 h-4 animate-spin" /> Saving…</>

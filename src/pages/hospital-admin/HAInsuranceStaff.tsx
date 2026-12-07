@@ -99,7 +99,7 @@ export default function HAInsuranceStaff() {
           </div>
         </div>
         <button onClick={add} disabled={saving}
-          className="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-50">
+          className="flex items-center gap-2 bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-50">
           <UserPlus className="w-4 h-4" /> {saving ? "Creating..." : "Create login"}
         </button>
         <p className="text-xs text-gray-500">The password you set is final; the staff member signs in with it directly. You can see and change it later in Password Management. Each login also appears in HR / Staff and Attendance.</p>
