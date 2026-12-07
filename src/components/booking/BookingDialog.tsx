@@ -414,7 +414,7 @@ export default function BookingDialog({ doctor, hospital, open, onClose, maxDate
     }
   }
 
-  const bookingFee = 10;
+  const bookingFee = prefetchedOrder ? prefetchedOrder.amount / 100 : (doctor.consultationFee || doctor.price || 10); // matches backend: consultation_fee || price || 10
 
   useEffect(() => {
     if (!open) return;
