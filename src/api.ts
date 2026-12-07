@@ -412,6 +412,8 @@ export const payments = {
 // ── Patients ──────────────────────────────────────────────────────────────────
 export const patients = {
   list: () => get<PatientRecord[]>("/patients"),
+  deleteMyAccount: (password: string, confirm: string) =>
+    post<{ success: boolean }>("/patients/me/delete", { password, confirm }),
   createRecoveryCode: (id: string) =>
     post<{ code: string; expiresAt: string; uhid: string; name: string }>(`/patients/${id}/recovery-code`),
   getProfile: () =>

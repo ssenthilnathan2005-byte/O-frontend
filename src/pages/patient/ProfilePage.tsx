@@ -14,6 +14,7 @@ import { KeyRound, Info, Eye, EyeOff } from "lucide-react";
 import { setPatientPassword, changePatientPassword } from "../../api";
 import FamilyMembersSection from "@/components/FamilyMembersSection";
 import PhoneRequestsCard from "@/components/PhoneRequestsCard";
+import DeleteAccountCard from "@/components/DeleteAccountCard";
 
 type PermStatus = "granted" | "denied" | "prompt" | "gps-off" | "unknown";
 
@@ -752,6 +753,7 @@ export default function ProfilePage() {
           </div>
         )}
       </div>
+      <DeleteAccountCard />
     </div>
   );
 }
