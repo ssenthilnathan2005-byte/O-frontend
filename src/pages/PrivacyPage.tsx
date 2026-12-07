@@ -8,7 +8,7 @@ const POLICY_VERSION = "2026-12-07";
 // Fill these in when you have them. A blank value is simply not shown on the page.
 const REGISTERED_ADDRESS: string = "";
 const GRIEVANCE_OFFICER_NAME: string = "";
-const GRIEVANCE_OFFICER_EMAIL: string = "";
+const GRIEVANCE_OFFICER_EMAIL: string = "support@doctorbooked.in";
 const GRIEVANCE_OFFICER_PHONE: string = "";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -49,13 +49,13 @@ export default function PrivacyPage() {
               <ul className="list-disc pl-5 space-y-1">
                 <li><strong>Account information:</strong> your name, email address or phone number, and a password (stored in hashed form). If you sign in with Google, we receive your name and email from Google. We also give you a UHID (a patient number) and record the version of this policy you accepted and when.</li>
                 <li><strong>Profile details (optional):</strong> year of birth, area, blood group, gender and preferred language, used to fill in your bookings.</li>
-                <li><strong>Bookings:</strong> the patient name, phone number, complaint, age, gender and blood group you enter, the doctor, hospital, date and token, and the payment status.</li>
+                <li><strong>Bookings:</strong> the patient name, phone number, complaint, age, gender and blood group you enter, the doctor, hospital, date and token.</li>
                 <li><strong>Health information:</strong> prescriptions and notes written by your doctor, and, where a hospital records them for you, vitals, nursing notes, lab bookings and reports, and inpatient records. Health information is sensitive, and we use it only to provide care-related services to you and the hospital treating you.</li>
                 <li><strong>Insurance and ABHA (optional):</strong> insurance details you add, and your ABHA (Ayushman Bharat Health Account) number if you link it. When you give consent under the Ayushman Bharat Digital Mission (ABDM), we keep a record of that consent.</li>
                 <li><strong>Family members (optional):</strong> details of family members you add so you can book for them.</li>
                 <li><strong>Location:</strong> your device location when you use a feature that needs it, such as finding nearby hospitals or requesting an ambulance. An ambulance request stores your pickup address, landmark and coordinates.</li>
                 <li><strong>Voice:</strong> doctors can dictate prescriptions, and that audio is sent to Groq to be turned into text. The patient chatbot can use your phone's speech recognition. Depending on your phone, that service may process the audio on the device or with its provider (usually Google). Using voice is optional.</li>
-                <li><strong>Payments:</strong> payments are handled by Razorpay. We receive the order ID, payment ID and confirmation, and never your card, UPI or bank details.</li>
+                
                 <li><strong>Device and diagnostics:</strong> push notification tokens (Firebase), and error and performance reports (Sentry) that may include technical details about your device and the screen you were on.</li>
               </ul>
             </Section>
@@ -65,7 +65,7 @@ export default function PrivacyPage() {
                 <li>To create and secure your account and verify your phone or email.</li>
                 <li>To book appointments, manage queue tokens and show your history.</li>
                 <li>To send booking confirmations, queue updates and one-time codes by push notification, WhatsApp, SMS and email.</li>
-                <li>To process payments and refunds.</li>
+                
                 <li>To let hospitals and doctors provide your care, including prescriptions, lab tests and admissions.</li>
                 <li>To show nearby hospitals and handle ambulance requests.</li>
                 <li>To answer your questions through the chatbot, and to fix problems and keep the service working.</li>
@@ -77,7 +77,7 @@ export default function PrivacyPage() {
               <p>We share information only with the following, and only as far as needed for the purpose given:</p>
               <ul className="list-disc pl-5 space-y-1 mt-2">
                 <li><strong>The hospital, clinic or doctor you book with.</strong> They see your name, phone number and booking details, and they create the clinical records for your visit.</li>
-                <li><strong>Razorpay</strong>: payments and refunds.</li>
+                
                 <li><strong>Google and Firebase</strong>: sign-in, push notifications, Google Maps, Google Translate and Google Fonts. Google may also process your speech if you use your phone's speech recognition.</li>
                 <li><strong>Supabase</strong>: our database hosting.</li>
                 <li><strong>MSG91, WhatsApp and Resend</strong>: sending one-time codes, booking messages and password reset emails.</li>
@@ -91,7 +91,7 @@ export default function PrivacyPage() {
             </Section>
 
             <Section title="4. Cookies and similar technologies">
-              <p>We store a login session and your preferences in your browser or app storage so you stay signed in. Some services we use, such as Google Translate, Google Sign-In, Google Maps, Razorpay and Sentry, may set their own cookies or use similar technologies. You can clear or block these in your browser settings, but parts of the service may stop working.</p>
+              <p>We store a login session and your preferences in your browser or app storage so you stay signed in. Some services we use, such as Google Translate, Google Sign-In, Google Maps and Sentry, may set their own cookies or use similar technologies. You can clear or block these in your browser settings, but parts of the service may stop working.</p>
             </Section>
 
             <Section title="5. How long we keep it">
@@ -99,7 +99,7 @@ export default function PrivacyPage() {
                 <li>We keep your account details while your account is active.</li>
                 <li>When you delete your account, we remove or anonymise your personal details as described on the <a href="/delete-account" className="text-teal-700 underline">Delete Account</a> page.</li>
                 <li>Clinical records created by hospitals, such as prescriptions, stay with the hospital without your name for as long as it must keep medical records under applicable law.</li>
-                <li>Booking and payment records are kept, without your name or phone number, for accounting and refunds. Razorpay may keep payment records separately as Indian financial regulations require.</li>
+                <li>Booking records are kept, without your name or phone number, for hospital record-keeping.</li>
               </ul>
             </Section>
 

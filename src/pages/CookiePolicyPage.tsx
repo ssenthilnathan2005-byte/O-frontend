@@ -24,7 +24,7 @@ export default function CookiePolicyPage() {
             <li>Your preferences, such as language and whether you have seen the intro.</li>
           </ul>
           <h2 className="text-base font-semibold text-gray-900">Third-party services</h2>
-          <p>Google Sign-In, Google Maps, Google Translate, Razorpay and Sentry may set their own cookies or use similar technologies.</p>
+          <p>Google Sign-In, Google Maps, Google Translate and Sentry may set their own cookies or use similar technologies.</p>
           <h2 className="text-base font-semibold text-gray-900">What we do not do</h2>
           <p>We do not use advertising cookies and we do not sell your data.</p>
           <h2 className="text-base font-semibold text-gray-900">Your choices</h2>
