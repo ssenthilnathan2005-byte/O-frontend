@@ -2,7 +2,7 @@ import { type ReactNode, useEffect, useMemo, useState } from "react";
 import RangeExcelButton from "@/components/RangeExcelButton";
 import DateInput from "@/components/DateInput";
 import { toast } from "sonner";
-import { Download, FlaskConical, IndianRupee, TrendingUp, Users } from "lucide-react";
+import { FlaskConical, IndianRupee, TrendingUp, Users } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -405,27 +405,6 @@ export default function HABilling() {
     ...s, go: () => drillTo({ status: "completed", session: s.name.toLowerCase() }),
   }));
 
-  function exportCsv() {
-    const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
-    const line = (r: (string | number)[]) => r.map(esc).join(",");
-    const out: string[] = [
-      line(["Doctor", "Specialty", "Patients visited", "Fee per visit", "Total", "Paid", "Unpaid", "Lost visits", "Lost revenue"]),
-      ...rows.map((r) => line([r.name, r.specialty, r.visits, r.fee, r.total, r.paidAmt, r.unpaidAmt, r.lost, r.lostAmt])),
-    ];
-    if (hasLab) {
-      out.push("", line(["Lab test", "Reports done", "Price", "Total", "Cancelled", "Lost revenue"]));
-      for (const r of labRows) out.push(line([r.name, r.done, r.price, r.total, r.cancelled, r.lostAmt]));
-    }
-    out.push("", line(["IPD collected (net of refunds)", ipd.collected]), line(["IPD outstanding (all time)", ipdDue]));
-    out.push("", line(["Grand total revenue", grandRevenue]));
-    const url = URL.createObjectURL(new Blob([out.join("\n")], { type: "text/csv;charset=utf-8;" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `billing-${range ? `${range[0]}_to_${range[1]}` : "all-time"}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
   const medKey = period === "today" ? "Today" : period === "week" ? "Week" : period === "month" ? "Month" : null;
   const medUnits = (r: SoldRow) => (medKey === "Today" ? r.unitsToday : medKey === "Week" ? r.unitsWeek : r.unitsMonth);
   const medRev = (r: SoldRow) => (medKey === "Today" ? r.revenueToday : medKey === "Week" ? r.revenueWeek : r.revenueMonth);
@@ -443,15 +422,6 @@ export default function HABilling() {
           <p className="text-muted-foreground mt-1">Consultations, laboratory, pharmacy and inward (IPD) collections</p>
 <RangeExcelButton kind="revenue" hospitalId={hospitalId} />
         </div>
-        <button
-          type="button"
-          onClick={exportCsv}
-          disabled={loading || rows.length === 0}
-          className="flex items-center gap-2 text-sm font-medium border border-border bg-card rounded-lg px-3 py-2 hover:bg-muted disabled:opacity-50"
-        >
-          <Download className="w-4 h-4" />
-          Export CSV
-        </button>
       </div>
 
       <div className="flex flex-wrap items-center gap-2 mb-6">
