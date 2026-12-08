@@ -54,7 +54,7 @@ export default function InsuranceHistory() {
   return (
     <div className="space-y-4">
       <div><h1 className="text-xl font-bold text-gray-900">Approved</h1><p className="text-sm text-gray-500">Patients who have availed insurance. Click a patient to see the full history.</p></div>
-      <Input placeholder="Search patient, UHID, insurer or policy..." value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-sm" />
+      <Input placeholder="Search patient, DBID, insurer or policy..." value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-sm" />
       {loading ? <div className="text-center py-16 text-gray-500">Loading...</div> : shown.length === 0 ? <div className="text-center py-16 text-gray-500">No approved patients yet.</div> : (
         <div className="space-y-2">
           {shown.map((r) => (

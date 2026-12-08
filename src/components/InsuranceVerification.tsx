@@ -158,7 +158,7 @@ export default function InsuranceVerification({ mode = "todo", referrals = [], o
             <button type="button" onClick={() => setView("done")} className={tabCls(view === "done")}>Verified ({doneAll.length})</button>
           </>
         ) : null}
-        <Input placeholder="Search patient, UHID, phone or policy..." value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-xs ml-auto" />
+        <Input placeholder="Search patient, DBID, phone or policy..." value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-xs ml-auto" />
       </div>
       {loadState === "loading" && rows.length === 0 ? <div className="text-center py-16 text-gray-500">Loading...</div> : loadState === "error" && rows.length === 0 ? <div className="text-center py-16 text-gray-500">Could not load patients. <button type="button" onClick={() => { setLoadState("loading"); load(); }} className="underline text-teal-600">Retry</button></div> : shown.length === 0 ? <div className="text-center py-16 text-gray-500">{empty}</div> : (
         <div className="space-y-2">

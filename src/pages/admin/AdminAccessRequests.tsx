@@ -48,7 +48,7 @@ function RequestCard({ r, onChange, onReset }: { r: Req; onChange: () => void; o
         <div>
           <div className="text-base font-semibold text-gray-900">{r.name}</div>
           <div className="text-sm text-gray-600">
-            {r.uhid ? "UHID " + r.uhid : "No UHID given"}
+            {r.uhid ? "DBID " + r.uhid : "No DBID given"}
           </div>
         </div>
         <div className="text-right">
@@ -78,11 +78,11 @@ function RequestCard({ r, onChange, onReset }: { r: Req; onChange: () => void; o
         </div>
       ) : r.uhid ? (
         <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-          No patient account has UHID {r.uhid}. It may be a typo, so ask them to confirm.
+          No patient account has DBID {r.uhid}. It may be a typo, so ask them to confirm.
         </div>
       ) : (
         <div className="mt-3 rounded-lg border bg-gray-50 p-3 text-sm text-gray-600">
-          No UHID given. Ask for their name and phone, then find them on the Patients page.
+          No DBID given. Ask for their name and phone, then find them on the Patients page.
         </div>
       )}
 
@@ -226,13 +226,13 @@ export default function AdminAccessRequests() {
               <div className="rounded-lg border border-border bg-muted/40 p-3">
                 <div className="font-medium">{target.patient.name}</div>
                 <div className="text-muted-foreground">
-                  UHID {target.uhid || "-"} | {target.patient.email || "no email"} | {target.patient.phone || "no phone"}
+                  DBID {target.uhid || "-"} | {target.patient.email || "no email"} | {target.patient.phone || "no phone"}
                 </div>
               </div>
               {!result ? (
                 <>
                   <p className="text-muted-foreground">
-                    Check that you are really speaking to this patient (full name, UHID, a recent booking, or a call to the registered number) before you generate a code. A new code cancels any earlier one.
+                    Check that you are really speaking to this patient (full name, DBID, a recent booking, or a call to the registered number) before you generate a code. A new code cancels any earlier one.
                   </p>
                   <Button className="w-full" onClick={generate} disabled={genBusy}>
                     {genBusy ? "Generating..." : "Generate one-time code"}
@@ -251,7 +251,7 @@ export default function AdminAccessRequests() {
                   </Button>
                   <p className="text-muted-foreground">
                     Tell the patient: open the login page, tap <strong>Forgot password?</strong>, then
-                    <strong> Have a code from support?</strong>. Enter UHID{" "}
+                    <strong> Have a code from support?</strong>. Enter DBID{" "}
                     <span className="font-mono font-semibold">{target.uhid || "-"}</span>, this code and a new password. This code is not shown again.
                   </p>
                 </>

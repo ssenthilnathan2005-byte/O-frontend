@@ -78,22 +78,22 @@ function PatientFinder({ f, found, setFound, setField, onPick, onNew }: any) {
   return (
     <div className="relative space-y-1.5 md:col-span-2">
       <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-1.5"><Label className="block">Patient UHID</Label>
+        <div className="space-y-1.5"><Label className="block">Patient DBID</Label>
           <Input style={{ height: 40 }} placeholder="e.g. DB09" value={f.uhid} onChange={(e: any) => setField("uhid", e.target.value)} /></div>
         <div className="space-y-1.5"><Label className="block">Phone</Label>
           <Input style={{ height: 40 }} inputMode="numeric" value={f.phone} onChange={(e: any) => setField("phone", e.target.value.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "").replace(/^[^6-9]+/, "").slice(0, 10))} /></div>
       </div>
-      <p className="text-[11px] text-gray-500">Type a UHID or a phone number. Leave the UHID blank for a new patient, who gets a UHID after saving.</p>
+      <p className="text-[11px] text-gray-500">Type a DBID or a phone number. Leave the DBID blank for a new patient, who gets a DBID after saving.</p>
       {busy && <p className="text-xs text-gray-500">Searching...</p>}
       {!busy && searching && !found && matches.length === 0 && <p className="text-xs text-gray-500">No patient found. For a new patient, just fill the details below.</p>}
       {found && (
         <div className="rounded-lg border border-emerald-300 bg-emerald-50 p-3 mt-1">
           <p className="text-xs font-semibold text-emerald-700 mb-1">Patient found</p>
           <div className="grid grid-cols-[84px_1fr] gap-y-1 text-sm">
-            {([["UHID", found.uhid], ["Name", found.name], ["Age", found.age], ["Gender", found.gender], ["Phone", found.phone], ["Area", found.area], ["Blood group", found.blood_group]] as [string,any][]).map(([k,v]) => (
+            {([["DBID", found.uhid], ["Name", found.name], ["Age", found.age], ["Gender", found.gender], ["Phone", found.phone], ["Area", found.area], ["Blood group", found.blood_group]] as [string,any][]).map(([k,v]) => (
               <div key={k} className="contents">
                 <span className="text-xs text-gray-500">{k}</span>
-                <span className={(k==="UHID"?"font-mono font-bold ":"text-gray-900 ")+"break-words"}>{v!=null&&v!==""?String(v):"-"}</span>
+                <span className={(k==="DBID"?"font-mono font-bold ":"text-gray-900 ")+"break-words"}>{v!=null&&v!==""?String(v):"-"}</span>
               </div>
             ))}
           </div>
@@ -106,7 +106,7 @@ function PatientFinder({ f, found, setFound, setField, onPick, onNew }: any) {
         <div className="mt-2 rounded-lg border border-gray-200 bg-gray-50 p-2 space-y-1.5">
           <p className="text-[11px] font-medium text-gray-500">{matches.length > 1 ? matches.length + " patients found. Pick one" : "Patient found"}</p>
           {matches.map((m: any) => {
-            const rows: [string, any][] = [["UHID", m.uhid], ["Name", m.name], ["Age", m.age], ["Gender", m.gender], ["Phone", m.phone], ["Area", m.area], ["Blood group", m.blood_group]];
+            const rows: [string, any][] = [["DBID", m.uhid], ["Name", m.name], ["Age", m.age], ["Gender", m.gender], ["Phone", m.phone], ["Area", m.area], ["Blood group", m.blood_group]];
             const sel = found && found.uhid === m.uhid;
             return (
               <button key={m.uhid} type="button" onClick={() => pick(m)}
@@ -115,7 +115,7 @@ function PatientFinder({ f, found, setFound, setField, onPick, onNew }: any) {
                   {rows.map(([k, v]) => (
                     <div key={k} className="contents">
                       <span className="text-xs text-gray-500">{k}</span>
-                      <span className={(k === "UHID" ? "font-mono font-bold " : "text-gray-900 ") + "break-words"}>{v !== null && v !== undefined && v !== "" ? String(v) : "-"}</span>
+                      <span className={(k === "DBID" ? "font-mono font-bold " : "text-gray-900 ") + "break-words"}>{v !== null && v !== undefined && v !== "" ? String(v) : "-"}</span>
                     </div>
                   ))}
                 </div>
@@ -178,7 +178,7 @@ function RegisterWalkIn() {
   }, [f.doctorId, f.date, sessionOptions.join()]);
   useEffect(() => { call("/walkin/doctors").then((r) => setDocs(r.doctors || [])).catch((e) => toast.error(e.message)); }, []);
   async function submit(confirmNew = false) {
-    if (f.uhid.trim() && !found) return toast.error("Pick the patient from the list, or clear the UHID for a new patient");
+    if (f.uhid.trim() && !found) return toast.error("Pick the patient from the list, or clear the DBID for a new patient");
     if (!f.patientName.trim()) return toast.error("Enter patient name");
     if (!f.patientGender) return toast.error("Select the patient's gender");
     if (!f.doctorId) return toast.error("Choose a doctor");
@@ -203,7 +203,7 @@ function RegisterWalkIn() {
       {done && (
         <div className="rounded-md border border-green-200 bg-green-50 p-3 text-sm md:col-span-2">
           <b>{done.patientName}</b>: token <b>{done.tokenNumber}</b>, {done.doctorName} ({done.session}, {String(done.date || "").split("-").reverse().join("-")})
-          {done.uhid && <div className="mt-1">UHID: <span className="font-mono font-bold">{done.uhid}</span>{done.newAccount ? " (new patient). Write it on the patient's slip." : ""}</div>}
+          {done.uhid && <div className="mt-1">DBID: <span className="font-mono font-bold">{done.uhid}</span>{done.newAccount ? " (new patient). Write it on the patient's slip." : ""}</div>}
         </div>
       )}
       <PatientFinder f={f} found={found} setFound={setFound}
@@ -685,7 +685,7 @@ function Admit({ canBill = true }: { canBill?: boolean }) {
   }, [inward]);
 
   async function submit(confirmNew = false) {
-    if (f.uhid.trim() && !found) { toast.error("Pick the patient from the list, or clear the UHID for a new patient"); return; }
+    if (f.uhid.trim() && !found) { toast.error("Pick the patient from the list, or clear the DBID for a new patient"); return; }
     if (!f.patientName.trim()) { toast.error("Enter the patient name"); return; }
     if (!f.bed) { toast.error("Choose a bed"); return; }
     const [wardId, bedId] = f.bed.split("|");
@@ -712,8 +712,8 @@ function Admit({ canBill = true }: { canBill?: boolean }) {
         {slip && (
           <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm">
             <p className="font-semibold text-emerald-800">{slip.name} admitted to {slip.where}</p>
-            <p className="text-emerald-700">UHID: <span className="font-mono font-bold">{slip.uhid || "-"}</span>{slip.isNew ? " (new patient)" : ""}</p>
-            <p className="text-xs text-emerald-700/80">Write the UHID on the patient's slip.</p>
+            <p className="text-emerald-700">DBID: <span className="font-mono font-bold">{slip.uhid || "-"}</span>{slip.isNew ? " (new patient)" : ""}</p>
+            <p className="text-xs text-emerald-700/80">Write the DBID on the patient's slip.</p>
             
             <button type="button" className="text-xs underline text-emerald-800 mt-1" onClick={() => setSlip(null)}>Dismiss</button>
           </div>
@@ -749,7 +749,7 @@ function Admit({ canBill = true }: { canBill?: boolean }) {
           <h2 className="font-semibold text-gray-900">Currently admitted ({inward.length})</h2>
           <Button size="sm" variant="outline" onClick={load}><RefreshCw className="w-4 h-4" /></Button>
         </div>
-        {inward.length > 0 && <Input className="mb-3" placeholder="Search admitted patients (name, UHID, phone, ward, bed, doctor, area)" value={aq} onChange={e => setAq(e.target.value)} />}
+        {inward.length > 0 && <Input className="mb-3" placeholder="Search admitted patients (name, DBID, phone, ward, bed, doctor, area)" value={aq} onChange={e => setAq(e.target.value)} />}
         {inward.length === 0 && <p className="text-sm text-gray-500 py-6 text-center">No admitted patients.</p>}
         {inward.length > 0 && inwardShown.length === 0 && <p className="text-sm text-gray-500 py-6 text-center">No admitted patient matches "{aq}".</p>}
         <div className="space-y-2">
@@ -778,8 +778,8 @@ function Admit({ canBill = true }: { canBill?: boolean }) {
               </div>
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
                 {p.uhid
-                  ? <span className="inline-flex items-center gap-1 rounded-md bg-teal-50 border border-teal-100 px-2 py-0.5 text-[11px] font-semibold text-teal-800"><span className="text-[10px] font-medium uppercase tracking-wide text-teal-600">UHID</span><span className="font-mono tracking-wide">{p.uhid}</span></span>
-                  : <span className="inline-flex items-center rounded-md bg-gray-50 border border-gray-200 px-2 py-0.5 text-[11px] text-gray-500">UHID not assigned</span>}
+                  ? <span className="inline-flex items-center gap-1 rounded-md bg-teal-50 border border-teal-100 px-2 py-0.5 text-[11px] font-semibold text-teal-800"><span className="text-[10px] font-medium uppercase tracking-wide text-teal-600">DBID</span><span className="font-mono tracking-wide">{p.uhid}</span></span>
+                  : <span className="inline-flex items-center rounded-md bg-gray-50 border border-gray-200 px-2 py-0.5 text-[11px] text-gray-500">DBID not assigned</span>}
                 <span className="inline-flex items-center gap-1 rounded-md bg-gray-50 border border-gray-100 px-2 py-0.5 text-[11px] text-gray-600"><BedDouble className="w-3 h-3 text-gray-500" />{p.ward} / {p.bed_number}</span>
               </div>
               {(p.admitting_doctor_name || p.area || p.diagnosis) && (

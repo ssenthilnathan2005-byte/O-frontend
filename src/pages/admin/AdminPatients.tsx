@@ -217,7 +217,7 @@ export default function AdminPatients() {
                 />
               </TableHead>
               <TableHead>#</TableHead>
-              <TableHead>UHID</TableHead>
+              <TableHead>DBID</TableHead>
               <TableHead>Name</TableHead>
               <TableHead>Email</TableHead>
               <TableHead>Joined</TableHead>
@@ -301,7 +301,7 @@ export default function AdminPatients() {
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name, UHID or email"
+            placeholder="Search by name, DBID or email"
             className="mb-4 w-full max-w-sm rounded-lg border border-border bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
           />
 
@@ -431,13 +431,13 @@ export default function AdminPatients() {
               <div className="rounded-lg border border-border bg-muted/40 p-3">
                 <div className="font-medium">{recoverFor.name}</div>
                 <div className="text-muted-foreground">
-                  UHID {recoverFor.uhid || "-"} | {recoverFor.email || "no email"}
+                  DBID {recoverFor.uhid || "-"} | {recoverFor.email || "no email"}
                 </div>
               </div>
               {!recoverResult ? (
                 <>
                   <p className="text-muted-foreground">
-                    Check that you are really speaking to this patient (full name, UHID, a recent booking) before
+                    Check that you are really speaking to this patient (full name, DBID, a recent booking) before
                     you generate a code. A new code cancels any earlier one.
                   </p>
                   <Button className="w-full" onClick={generateRecovery} disabled={recoverBusy}>
@@ -459,7 +459,7 @@ export default function AdminPatients() {
                   </Button>
                   <p className="text-muted-foreground">
                     Tell the patient: open the login page, tap <strong>Forgot password?</strong>, then
-                    <strong> Have a code from support?</strong>. Enter UHID{" "}
+                    <strong> Have a code from support?</strong>. Enter DBID{" "}
                     <span className="font-mono font-semibold">{recoverFor.uhid || "-"}</span>, this code and a new
                     password. This code is not shown again.
                   </p>

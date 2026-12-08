@@ -24,7 +24,7 @@ export default function DeleteAccountPage() {
       <ul>
         <li>Prescriptions, consultations and other hospital clinical records, without your name. They stay with the hospital that created them, for as long as that hospital must keep medical records.</li>
         <li>Booking records (dates and status), without your name or phone number.</li>
-        <li>Your UHID number, because hospital records are filed under it, and a record that you gave consent.</li>
+        <li>Your DBID number, because hospital records are filed under it, and a record that you gave consent.</li>
       </ul>
       <p>After deletion nobody can log in to the account.</p>
       <p>For any questions, contact us at <a href="mailto:support@doctorbooked.in">support@doctorbooked.in</a>.</p>

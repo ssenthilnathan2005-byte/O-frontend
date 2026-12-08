@@ -60,7 +60,7 @@ export default function PatientProfileModal({ query, onClose }: { query: Query; 
             <h2 className="text-lg font-bold text-gray-900 truncate">{p?.name || query.name || "Patient"}</h2>
             {p && (
               <div className="mt-2 flex flex-wrap gap-2 text-xs">
-                {p.uhid && <span className="rounded-md bg-teal-50 border border-teal-100 px-2 py-1 font-semibold text-teal-800">UHID {p.uhid}</span>}
+                {p.uhid && <span className="rounded-md bg-teal-50 border border-teal-100 px-2 py-1 font-semibold text-teal-800">DBID {p.uhid}</span>}
                 <span className="inline-flex items-center gap-1 rounded-md bg-gray-50 border border-gray-100 px-2 py-1 text-gray-700"><User className="w-3 h-3" />{[p.age != null ? p.age + " yrs" : "", p.gender || ""].filter(Boolean).join(" · ") || "Age / gender not set"}</span>
                 <span className="inline-flex items-center gap-1 rounded-md bg-gray-50 border border-gray-100 px-2 py-1 text-gray-700"><MapPin className="w-3 h-3" />{p.area || "Area not set"}</span>
                 <span className="inline-flex items-center gap-1 rounded-md bg-red-50 border border-red-100 px-2 py-1 text-red-700 font-semibold"><Droplet className="w-3 h-3" />{p.blood_group || "Blood group not set"}</span>

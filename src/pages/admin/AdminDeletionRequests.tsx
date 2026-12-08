@@ -37,7 +37,7 @@ function RequestCard({ r, onChange }: { r: Req; onChange: () => void }) {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <div className="text-base font-semibold text-gray-900">{r.name || "Unknown"}</div>
-          <div className="text-sm text-gray-600">UHID: {r.uhid || "-"}</div>
+          <div className="text-sm text-gray-600">DBID: {r.uhid || "-"}</div>
           {r.email && <div className="text-sm text-gray-600">{r.email}</div>}
         </div>
         <div className="text-right">

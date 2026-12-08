@@ -245,14 +245,14 @@ export default function HAInward() {
         ))}
       </div>
 
-      <Input placeholder="Search by name, UHID, ward, bed..." value={search}
+      <Input placeholder="Search by name, DBID, ward, bed..." value={search}
         onChange={e => setSearch(e.target.value)} className="max-w-sm" />
 
       <div className="rounded-xl border overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-muted/50">
             <tr>
-              {["UHID", "Patient", "Ward / Bed", "Doctor", "Diagnosis", "Days", "Status", ""].map(h => (
+              {["DBID", "Patient", "Ward / Bed", "Doctor", "Diagnosis", "Days", "Status", ""].map(h => (
                 <th key={h} className="text-left px-4 py-3 font-medium text-muted-foreground">{h}</th>
               ))}
             </tr>

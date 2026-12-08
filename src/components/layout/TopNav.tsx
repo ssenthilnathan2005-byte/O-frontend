@@ -510,15 +510,15 @@ export default function TopNav() {
                 {uhid && (
                   <div className="mx-3 mt-1 mb-2 flex items-center justify-between rounded-lg border border-teal-100 bg-teal-50/70 px-3 py-2">
                     <div className="min-w-0">
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-teal-700">UHID</p>
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-teal-700">DBID</p>
                       <p className="font-mono text-sm font-bold tracking-wide text-gray-900 truncate">{uhid}</p>
                     </div>
                     <button
                       type="button"
-                      aria-label="Copy UHID"
-                      title="Copy UHID"
+                      aria-label="Copy DBID"
+                      title="Copy DBID"
                       className="shrink-0 ml-2 rounded-md p-1.5 text-teal-700 hover:bg-teal-100 transition-colors"
-                      onClick={() => { navigator.clipboard?.writeText(uhid).then(() => toast.success("UHID copied")).catch(() => {}); }}
+                      onClick={() => { navigator.clipboard?.writeText(uhid).then(() => toast.success("DBID copied")).catch(() => {}); }}
                     >
                       <CopyIcon className="w-4 h-4" />
                     </button>

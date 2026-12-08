@@ -552,7 +552,7 @@ useEffect(() => {
             <h1 className="text-xl font-bold text-gray-900 leading-tight">{getGreeting()}{firstName ? `, ${firstName}` : ""} 👋</h1>
             <p className="text-xs text-gray-500 mt-0.5">Your health matters. We're here to help.</p>
             {uhid && (
-              <p className="text-xs text-teal-700 font-medium mt-1 tracking-wide"> UHID: {uhid}</p>
+              <p className="text-xs text-teal-700 font-medium mt-1 tracking-wide"> DBID: {uhid}</p>
             )}
           </div>
           {notifState === "default" && (

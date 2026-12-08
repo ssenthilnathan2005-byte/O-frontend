@@ -47,7 +47,7 @@ export default function PrivacyPage() {
 
             <Section title="1. Information we collect">
               <ul className="list-disc pl-5 space-y-1">
-                <li><strong>Account information:</strong> your name, email address or phone number, and a password (stored in hashed form). If you sign in with Google, we receive your name and email from Google. We also give you a UHID (a patient number) and record the version of this policy you accepted and when.</li>
+                <li><strong>Account information:</strong> your name, email address or phone number, and a password (stored in hashed form). If you sign in with Google, we receive your name and email from Google. We also give you a DBID (a patient number) and record the version of this policy you accepted and when.</li>
                 <li><strong>Profile details (optional):</strong> year of birth, area, blood group, gender and preferred language, used to fill in your bookings.</li>
                 <li><strong>Bookings:</strong> the patient name, phone number, complaint, age, gender and blood group you enter, the doctor, hospital, date and token.</li>
                 <li><strong>Health information:</strong> prescriptions and notes written by your doctor, and, where a hospital records them for you, vitals, nursing notes, lab bookings and reports, and inpatient records. Health information is sensitive, and we use it only to provide care-related services to you and the hospital treating you.</li>

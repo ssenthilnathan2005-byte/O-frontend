@@ -316,7 +316,7 @@ export default function HAAllPatients() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>UHID</TableHead>
+              <TableHead>DBID</TableHead>
               <TableHead>Name</TableHead>
               <TableHead>Age / Gender</TableHead>
               <TableHead>Phone</TableHead>
@@ -379,7 +379,7 @@ export default function HAAllPatients() {
               <div>
                 <h2 className="font-semibold text-lg">{selected.name || "Patient"}</h2>
                 <p className="text-sm text-gray-500">
-                  {[selected.uhid && `UHID ${selected.uhid}`, selected.age && `${selected.age} yrs`, selected.gender, selected.phone].filter(Boolean).join(" · ")}
+                  {[selected.uhid && `DBID ${selected.uhid}`, selected.age && `${selected.age} yrs`, selected.gender, selected.phone].filter(Boolean).join(" · ")}
                 </p>
               </div>
               <button type="button" onClick={() => setSelectedId(null)}><X className="w-4 h-4" /></button>

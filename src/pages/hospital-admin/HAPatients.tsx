@@ -194,7 +194,7 @@ export default function HAPatients() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               className="pl-9"
-              placeholder="Search patient, doctor, phone, UHID..."
+              placeholder="Search patient, doctor, phone, DBID..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -254,7 +254,7 @@ export default function HAPatients() {
           <TableHeader>
             <TableRow className="bg-muted/40">
               <TableHead className="text-center w-16">Token</TableHead>
-              <TableHead>UHID</TableHead><TableHead>Patient</TableHead>
+              <TableHead>DBID</TableHead><TableHead>Patient</TableHead>
               <TableHead>Phone</TableHead>
               <TableHead>Doctor</TableHead>
               <TableHead>Session</TableHead>

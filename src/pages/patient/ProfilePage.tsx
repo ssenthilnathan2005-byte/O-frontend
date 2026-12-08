@@ -318,7 +318,7 @@ export default function ProfilePage() {
       setUhidCopied(true);
       setTimeout(() => setUhidCopied(false), 1500);
     } catch {
-      toast.error("Could not copy. Your UHID is " + uhid);
+      toast.error("Could not copy. Your DBID is " + uhid);
     }
   }
 
@@ -333,7 +333,7 @@ export default function ProfilePage() {
       } else {
         await setPatientPassword(newPw);
         setHasPassword(true);
-        toast.success("Password set. You can now log in with your UHID and password.");
+        toast.success("Password set. You can now log in with your DBID and password.");
       }
       try { sessionStorage.setItem("_dbpw", newPw); setSavedPwDisplay(newPw); } catch {}
       setCurrentPw(""); setNewPw(""); setShowPw(false); setPwOpen(false);
@@ -458,7 +458,7 @@ export default function ProfilePage() {
         </div>
         {uhid && (
           <div>
-            <label className="text-xs font-medium text-gray-600 mb-1 block">UHID (Unique Health ID)</label>
+            <label className="text-xs font-medium text-gray-600 mb-1 block">DBID</label>
             <div className="flex items-center gap-2">
               <input
                 type="text"
@@ -470,7 +470,7 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={copyUhid}
-                aria-label="Copy UHID"
+                aria-label="Copy DBID"
                 className="shrink-0 border border-gray-200 rounded-lg p-2 text-gray-500 hover:bg-gray-50"
               >
                 {uhidCopied ? <CheckCircle2 className="w-4 h-4 text-teal-600" /> : <Copy className="w-4 h-4" />}
@@ -478,7 +478,7 @@ export default function ProfilePage() {
             </div>
           </div>
         )}
-        {/* Password - always visible, directly below UHID */}
+        {/* Password - always visible, directly below DBID */}
         <div className="mt-4">
           <div className="flex items-center gap-2">
             <KeyRound className="w-4 h-4 text-teal-600" />
@@ -494,7 +494,7 @@ export default function ProfilePage() {
           </div>
           {pwInfoOpen && (
             <p className="mt-2 text-xs text-teal-700 bg-teal-50 rounded-lg px-3 py-2">
-              You can login with your UHID and password.
+              You can login with your DBID and password.
             </p>
           )}
 

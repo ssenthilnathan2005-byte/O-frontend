@@ -297,7 +297,7 @@ export default function LoginPage({
       );
       if (res.token && res.user) {
         login(res.user, res.token);
-        toast.success("Account created! " + ((res.user as any)?.uhid ? "Your UHID is " + (res.user as any).uhid + ". " : "") + "Welcome to Doctor Booked.", { duration: 8000 });
+        toast.success("Account created! " + ((res.user as any)?.uhid ? "Your DBID is " + (res.user as any).uhid + ". " : "") + "Welcome to Doctor Booked.", { duration: 8000 });
         await routeAfterLogin();
         return;
       }
@@ -336,7 +336,7 @@ export default function LoginPage({
 
     const type = identifierType(id);
     if (loginMethod === "uhid" && type !== "uhid") {
-      toast.error("Please enter a valid UHID (for example DB01)"); return;
+      toast.error("Please enter a valid DBID (for example DB01)"); return;
     }
     if (loginMethod === "phone" && type !== "phone") {
       toast.error("Please enter a valid 10-digit mobile number"); return;
@@ -401,7 +401,7 @@ export default function LoginPage({
     e.preventDefault();
     const u = recUhid.trim().toUpperCase();
     const c = recCode.trim();
-    if (!u || !c) { toast.error("Enter your UHID and the code"); return; }
+    if (!u || !c) { toast.error("Enter your DBID and the code"); return; }
     if (!/^\d{6}$/.test(c)) { toast.error("The code is 6 digits"); return; }
     if (recPw.length < 6) { toast.error("Password must be at least 6 characters"); return; }
     if (recPw !== recPw2) { toast.error("Passwords do not match"); return; }
@@ -553,7 +553,7 @@ export default function LoginPage({
     </div>
   ) : null;
 
-  // ── First-time UHID login: set password ─────────────────────────────────────
+  // ── First-time DBID login: set password ─────────────────────────────────────
   if (screen === "setup-password") {
     async function doSetup() {
       if (setupPw.length < 6) { toast.error("Password must be at least 6 characters"); return; }
@@ -573,7 +573,7 @@ export default function LoginPage({
         <div className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-6 shadow-sm border">
           <h2 className="text-lg font-semibold text-gray-900">Set your password</h2>
           {setupName && <p className="text-sm font-medium text-gray-800">Welcome, {setupName}</p>}
-          <p className="text-sm text-gray-500">This is your first login with UHID <span className="font-mono font-semibold">{setupUhid}</span>. Choose a password to secure your account.</p>
+          <p className="text-sm text-gray-500">This is your first login with DBID <span className="font-mono font-semibold">{setupUhid}</span>. Choose a password to secure your account.</p>
           <div className="space-y-1.5">
             <label className="text-sm font-medium text-gray-700">New password</label>
             <input type="password" className="w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" placeholder="At least 6 characters" value={setupPw} onChange={e => setSetupPw(e.target.value)} />
@@ -585,11 +585,11 @@ export default function LoginPage({
     );
   }
 
-  // ── Claim account: step 1 — UHID + claim code ───────────────────────────────
+  // ── Claim account: step 1 — DBID + claim code ───────────────────────────────
   if (screen === "uhid-start") {
     async function continueUhid() {
       const u = claimUhid.trim().toUpperCase();
-      if (!/^DB\d{2,}$/.test(u)) { toast.error("Please enter a valid UHID (for example DB21)"); return; }
+      if (!/^DB\d{2,}$/.test(u)) { toast.error("Please enter a valid DBID (for example DB21)"); return; }
       setClaimBusy(true);
       try {
         const res: any = await auth.patientLogin(u, "");
@@ -599,19 +599,19 @@ export default function LoginPage({
           setScreen("setup-password");
           return;
         }
-        toast.error("This UHID already has a password. Please log in from the login page.");
+        toast.error("This DBID already has a password. Please log in from the login page.");
         setScreen("patient-form");
       } catch (e: any) {
-        toast.error(e.message || "Could not find this UHID. If you already have a password, go back and log in.");
+        toast.error(e.message || "Could not find this DBID. If you already have a password, go back and log in.");
       } finally { setClaimBusy(false); }
     }
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
         <div className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-6 shadow-sm border">
           <h2 className="text-lg font-semibold text-gray-900">Set up your account</h2>
-          <p className="text-sm text-gray-500">Enter the UHID written on your hospital slip.</p>
+          <p className="text-sm text-gray-500">Enter the DBID written on your hospital slip.</p>
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-gray-700">UHID</label>
+            <label className="text-sm font-medium text-gray-700">DBID</label>
             <input className="w-full rounded-lg border px-3 py-2 text-sm uppercase tracking-widest focus:outline-none focus:ring-2 focus:ring-teal-400" placeholder="e.g. DB21" maxLength={12} value={claimUhid} onChange={e => setClaimUhid(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} />
           </div>
           <button type="button" disabled={claimBusy} onClick={continueUhid} className="w-full rounded-full bg-teal-700 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50">{claimBusy ? "Checking…" : "Continue"}</button>
@@ -625,7 +625,7 @@ export default function LoginPage({
     async function startClaim() {
       const u = claimUhid.trim().toUpperCase();
       const c = claimCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
-      if (!/^DB\d{2,}$/.test(u)) { toast.error("Enter a valid UHID (e.g. DB09)"); return; }
+      if (!/^DB\d{2,}$/.test(u)) { toast.error("Enter a valid DBID (e.g. DB09)"); return; }
       if (c.length !== 8) { toast.error("The claim code is 8 characters (shown on your hospital slip)"); return; }
       setClaimBusy(true);
       try {
@@ -639,9 +639,9 @@ export default function LoginPage({
       <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
         <div className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-6 shadow-sm border">
           <h2 className="text-lg font-semibold text-gray-900">Claim your hospital account</h2>
-          <p className="text-sm text-gray-500">Enter the UHID and 8-character claim code from your hospital slip.</p>
+          <p className="text-sm text-gray-500">Enter the DBID and 8-character claim code from your hospital slip.</p>
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-gray-700">UHID</label>
+            <label className="text-sm font-medium text-gray-700">DBID</label>
             <input className="w-full rounded-lg border px-3 py-2 text-sm uppercase tracking-widest focus:outline-none focus:ring-2 focus:ring-teal-400" placeholder="e.g. DB09" maxLength={12} value={claimUhid} onChange={e => setClaimUhid(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} />
           </div>
           <div className="space-y-1.5">
@@ -775,7 +775,7 @@ export default function LoginPage({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>UHID (if you remember it)</Label>
+                  <Label>DBID (if you remember it)</Label>
                   <Input
                     className="uppercase tracking-widest"
                     placeholder="e.g. DB09"
@@ -811,11 +811,11 @@ export default function LoginPage({
               <Lock className="w-7 h-7 text-teal-600" />
             </div>
             <h2 className="text-xl font-bold text-gray-900">Code from support</h2>
-            <p className="text-sm text-gray-500 mt-2">Enter your UHID and the 6-digit code Doctor Booked support gave you, then choose a new password.</p>
+            <p className="text-sm text-gray-500 mt-2">Enter your DBID and the 6-digit code Doctor Booked support gave you, then choose a new password.</p>
           </div>
           <form onSubmit={handleRecoverWithCode} className="space-y-4">
             <div className="space-y-1.5">
-              <Label>UHID</Label>
+              <Label>DBID</Label>
               <Input
                 className="uppercase tracking-widest"
                 placeholder="e.g. DB09"
@@ -1099,12 +1099,12 @@ export default function LoginPage({
                         className={"flex items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-center text-[11px] font-medium leading-tight transition-colors sm:text-xs " + (loginMethod === "uhid" ? "border-teal-500 bg-teal-50 text-teal-700" : "border-gray-200 bg-white text-gray-500 hover:border-teal-300")}
                       >
                         <KeyRound className="w-3.5 h-3.5 shrink-0" />
-                        Login with UHID
+                        Login with DBID
                       </button>
                     </div>
                     {loginMethod === "uhid" ? (
                       <div className="space-y-1.5">
-                        <Label>UHID</Label>
+                        <Label>DBID</Label>
                         <div className="relative">
                           <KeyRound className="absolute left-3 top-2.5 w-4 h-4 text-gray-500" />
                           <Input
@@ -1117,7 +1117,7 @@ export default function LoginPage({
                           />
                           <button type="button" className="text-xs text-teal-600 underline mt-1" onClick={() => { setClaimUhid(uhidInput); setScreen("uhid-start"); }}>New patient? Admitted at a hospital? Set up your account →</button>
                         </div>
-                        <p className="text-xs text-gray-500">Your Unique Health ID, for example DB01</p>
+                        <p className="text-xs text-gray-500">Your DBID, for example DB01</p>
                       </div>
                     ) : (
                       <div className="space-y-1.5">

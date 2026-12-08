@@ -99,7 +99,7 @@ export default function HALab() {
 
   async function handleAddOrder() {
     if (!orderForm.patientName.trim() || !orderForm.testId) return;
-    if (!orderForm.uhid.trim()) { toast.error("Enter the patient UHID (for example DB01)"); return; }
+    if (!orderForm.uhid.trim()) { toast.error("Enter the patient DBID (for example DB01)"); return; }
     setLoading(true);
     try {
       const test = tests.find(t => t.id === orderForm.testId);
@@ -388,7 +388,7 @@ export default function HALab() {
             </div>
             <div className="px-6 py-4 space-y-3">
               <div>
-                <label className="text-sm font-medium text-gray-600 mb-1 block">Patient UHID *</label>
+                <label className="text-sm font-medium text-gray-600 mb-1 block">Patient DBID *</label>
                 <Input placeholder="e.g. DB01" value={orderForm.uhid}
                   onChange={e => setOrderForm(f => ({ ...f, uhid: e.target.value }))} />
               </div>
