@@ -14,8 +14,6 @@ import { useStore } from "../context/StoreContext";
 import { useRouter } from "../router/RouterContext";
 
 const HIDDEN_ADMIN_CODE       = "Founder@db";
-const HIDDEN_ADMIN_NAME       = "Founder@db";
-const HIDDEN_ADMIN_PASSWORD   = "Senthil@founder.db";
 const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string) || "";
 
 declare global {
@@ -89,7 +87,6 @@ export default function LoginPage({
   const [agreedToPrivacy, setAgreedToPrivacy] = useState(false);
   const PRIVACY_POLICY_VERSION = "2026-12-07";
   const [name, setName]             = useState("");
-  const [email, setEmail]           = useState("");
   const [phone, setPhone]           = useState("");
   const [password, setPassword]     = useState("");
 
@@ -117,7 +114,7 @@ export default function LoginPage({
   const [staffGroup, setStaffGroup] = useState(false);
   const [loading, setLoading]       = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
-  const [loginMethod, setLoginMethod] = useState<"phone" | "email" | "uhid">("phone");
+  const [loginMethod, setLoginMethod] = useState<"phone" | "uhid">("phone");
   const [uhidInput, setUhidInput] = useState("");
   const [claimUhid, setClaimUhid] = useState("");
   const [claimCode, setClaimCode] = useState("");
@@ -130,9 +127,6 @@ export default function LoginPage({
   const [claimPw, setClaimPw] = useState("");
   const [claimBusy, setClaimBusy] = useState(false);
   const [setupName, setSetupName] = useState("");
-  const [signupMethod, setSignupMethod] = useState<"phone" | "email">("phone");
-  const [signupEmailTouched, setSignupEmailTouched] = useState(false);
-  const [emailTouched, setEmailTouched] = useState(false);
   function isValidEmail(value: string): boolean {
     return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
   }
@@ -285,13 +279,9 @@ export default function LoginPage({
   // ── Signup ───────────────────────────────────────────────────────────────────
   async function handleSignupSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const em = signupMethod === "email" ? email.trim() : "";
-    const ph = signupMethod === "phone" ? phone.trim() : "";
-    if (!name.trim() || !password || (signupMethod === "email" ? !em : !ph)) {
+    const ph = phone.trim();
+    if (!name.trim() || !password || !ph) {
       toast.error("Please fill all required fields"); return;
-    }
-    if (em && !isValidEmail(em)) {
-      toast.error("Please enter a valid email address"); return;
     }
     if (ph && !isValidPhone(ph)) {
       toast.error("Please enter a valid 10-digit phone number"); return;
@@ -301,7 +291,7 @@ export default function LoginPage({
       const res = await auth.patientSignup(
         name.trim(),
         password,
-        em ? em.toLowerCase() : undefined,
+        undefined,
         ph ? ph : undefined,
         PRIVACY_POLICY_VERSION,
       );
@@ -317,22 +307,20 @@ export default function LoginPage({
 
   // ── Login ────────────────────────────────────────────────────────────────────
   function isAdminIdentifier(value: string) {
-    const normalized = value.trim().toLowerCase();
-    return normalized === HIDDEN_ADMIN_CODE.toLowerCase() || normalized === HIDDEN_ADMIN_NAME.toLowerCase();
+    const clean = (v: string) => v.toLowerCase().replace(/[^a-z0-9]/g, "");
+    return clean(value) === clean(HIDDEN_ADMIN_CODE);
   }
 
   async function handleLoginSubmit(e: React.FormEvent) {
     e.preventDefault();
     // Only the selected login method's field is used
-    const em = loginMethod === "email" ? email.trim() : "";
     const ph = loginMethod === "phone" ? phone.trim() : "";
     const uh = loginMethod === "uhid" ? uhidInput.trim().toUpperCase() : "";
     const pw = password;
-    if (!em && !ph && !uh) { toast.error("Please fill all required fields"); return; }
+    if (!ph && !uh) { toast.error("Please fill all required fields"); return; }
     if (loginMethod !== "uhid" && !pw) { toast.error("Please fill all required fields"); return; }
 
-    // Prefer email when both are provided
-    const id = em || ph || uh;
+    const id = ph || uh;
 
 
     // Hidden admin
@@ -353,13 +341,10 @@ export default function LoginPage({
     if (loginMethod === "phone" && type !== "phone") {
       toast.error("Please enter a valid 10-digit mobile number"); return;
     }
-    if (loginMethod === "email" && type !== "email") {
-      toast.error("Please enter a valid email address"); return;
-    }
 
     setLoading(true);
     try {
-      const res = await auth.patientLogin(type === "email" ? id.toLowerCase() : id, pw);
+      const res = await auth.patientLogin(id, pw);
       if ((res as any).needsPassword) { setSetupUhid((res as any).uhid || uh); setSetupName((res as any).name || (res as any).patientName || ""); setScreen("setup-password"); return; }
       if (res.token && res.user) {
         login(res.user, res.token);
@@ -490,7 +475,7 @@ export default function LoginPage({
 
   function switchMode(mode: "login" | "signup") {
     setPatientMode(mode); setScreen("patient-form");
-    setName(""); setEmail(""); setPhone(""); setPassword("");
+    setName(""); setPhone(""); setPassword("");
     setResetToken("");
     setNewPassword(""); setConfirmPassword("");
   }
@@ -1032,35 +1017,12 @@ export default function LoginPage({
 
                 {patientMode === "signup" ? (
                   <form onSubmit={handleSignupSubmit} className="space-y-3">
-                    <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Sign-up method">
-                      <button
-                        type="button"
-                        role="radio"
-                        aria-checked={signupMethod === "phone"}
-                        onClick={() => setSignupMethod("phone")}
-                        className={"flex items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-center text-[11px] font-medium leading-tight transition-colors sm:text-xs " + (signupMethod === "phone" ? "border-teal-500 bg-teal-50 text-teal-700" : "border-gray-200 bg-white text-gray-500 hover:border-teal-300")}
-                      >
-                        <Phone className="w-3.5 h-3.5 shrink-0" />
-                        Sign up with Phone Number
-                      </button>
-                      <button
-                        type="button"
-                        role="radio"
-                        aria-checked={signupMethod === "email"}
-                        onClick={() => setSignupMethod("email")}
-                        className={"flex items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-center text-[11px] font-medium leading-tight transition-colors sm:text-xs " + (signupMethod === "email" ? "border-teal-500 bg-teal-50 text-teal-700" : "border-gray-200 bg-white text-gray-500 hover:border-teal-300")}
-                      >
-                        <Mail className="w-3.5 h-3.5 shrink-0" />
-                        Sign up with Email
-                      </button>
-                    </div>
                     <div className="space-y-1.5">
                       <Label>Full Name</Label>
                       <div className="relative"><User className="absolute left-3 top-2.5 w-4 h-4 text-gray-500" />
                         <Input className="pl-9" placeholder="Your full name" value={name} onChange={e => setName(e.target.value)} /></div>
                     </div>
-                    {signupMethod === "phone" ? (
-                      <div className="space-y-1.5">
+                    <div className="space-y-1.5">
                         <Label>Phone Number</Label>
                         <div className="relative">
                           <Phone className="absolute left-3 top-2.5 w-4 h-4 text-gray-500" />
@@ -1081,27 +1043,6 @@ export default function LoginPage({
                           <p className="text-xs text-gray-500">Digits only, 10-digit mobile number</p>
                         )}
                       </div>
-                    ) : (
-                      <div className="space-y-1.5">
-                        <Label>Email Address</Label>
-                        <div className="relative">
-                          <Mail className="absolute left-3 top-2.5 w-4 h-4 text-gray-500" />
-                          <Input
-                            type="email"
-                            inputMode="email"
-                            className="pl-9"
-                            placeholder="you@example.com"
-                            value={email}
-                            onChange={e => setEmail(e.target.value)}
-                            onBlur={() => setSignupEmailTouched(true)}
-                            maxLength={50}
-                          />
-                        </div>
-                        {signupEmailTouched && email.trim() !== "" && !isValidEmail(email.trim()) && (
-                          <p className="text-xs text-red-500">Please enter a valid email address</p>
-                        )}
-                      </div>
-                    )}
                     <div className="space-y-1.5">
                       <Label>Password</Label>
                       <div className="relative"><Lock className="absolute left-3 top-2.5 w-4 h-4 text-gray-500" />
@@ -1139,7 +1080,7 @@ export default function LoginPage({
                   </form>
                 ) : (
                   <form onSubmit={handleLoginSubmit} className="space-y-4">
-                    <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Login method">
+                    <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Login method">
                       <button
                         type="button"
                         role="radio"
@@ -1149,16 +1090,6 @@ export default function LoginPage({
                       >
                         <Phone className="w-3.5 h-3.5 shrink-0" />
                         Login with Phone Number
-                      </button>
-                      <button
-                        type="button"
-                        role="radio"
-                        aria-checked={loginMethod === "email"}
-                        onClick={() => setLoginMethod("email")}
-                        className={"flex items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-center text-[11px] font-medium leading-tight transition-colors sm:text-xs " + (loginMethod === "email" ? "border-teal-500 bg-teal-50 text-teal-700" : "border-gray-200 bg-white text-gray-500 hover:border-teal-300")}
-                      >
-                        <Mail className="w-3.5 h-3.5 shrink-0" />
-                        Login with Email
                       </button>
                       <button
                         type="button"
@@ -1188,7 +1119,7 @@ export default function LoginPage({
                         </div>
                         <p className="text-xs text-gray-500">Your Unique Health ID, for example DB01</p>
                       </div>
-                    ) : loginMethod === "phone" ? (
+                    ) : (
                       <div className="space-y-1.5">
                         <Label>Phone Number</Label>
                         <div className="relative">
@@ -1208,26 +1139,6 @@ export default function LoginPage({
                           <p className="text-xs text-red-500">Indian mobile numbers start with 6, 7, 8 or 9</p>
                         ) : (
                           <p className="text-xs text-gray-500">Digits only, 10-digit mobile number</p>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="space-y-1.5">
-                        <Label>Email Address</Label>
-                        <div className="relative">
-                          <Mail className="absolute left-3 top-2.5 w-4 h-4 text-gray-500" />
-                          <Input
-                            type="email"
-                            inputMode="email"
-                            className="pl-9"
-                            placeholder="you@example.com"
-                            value={email}
-                            onChange={e => setEmail(e.target.value)}
-                            onBlur={() => setEmailTouched(true)}
-                            maxLength={50}
-                          />
-                        </div>
-                        {emailTouched && email.trim() !== "" && !isValidEmail(email.trim()) && !isAdminIdentifier(email) && (
-                          <p className="text-xs text-red-500">Please enter a valid email address</p>
                         )}
                       </div>
                     )}
