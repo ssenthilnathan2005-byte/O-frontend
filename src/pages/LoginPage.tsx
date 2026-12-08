@@ -575,7 +575,7 @@ export default function LoginPage({
         if (d.token) {
           login(d.user, d.token);
           toast.success("Password set! Welcome.");
-          await routeAfterLogin();
+          await patients.getProfile().catch(() => null); replace({ path: "/patient/profile" });
         }
       } catch (e: any) { toast.error(e.message); }
       finally { setSetupBusy(false); }
@@ -686,7 +686,7 @@ export default function LoginPage({
         if (d.token) {
           login(d.user, d.token);
           toast.success("Account claimed! Welcome, " + (d.user?.name || "") + ".");
-          await routeAfterLogin();
+          await patients.getProfile().catch(() => null); replace({ path: "/patient/profile" });
         }
       } catch (e: any) { toast.error(e.message); }
       finally { setClaimBusy(false); }
