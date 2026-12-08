@@ -573,9 +573,9 @@ export default function LoginPage({
       try {
         const d = await apiPost("/api/auth/patient/setup-password", { uhid: setupUhid, phone: setupPhone, password: setupPw });
         if (d.token) {
-          localStorage.setItem("db_jwt", d.token);
+          login(d.user, d.token);
           toast.success("Password set! Welcome.");
-          window.location.href = "/";
+          await routeAfterLogin();
         }
       } catch (e: any) { toast.error(e.message); }
       finally { setSetupBusy(false); }
@@ -684,9 +684,9 @@ export default function LoginPage({
       try {
         const d = await apiPost("/api/auth/patient/claim/finish", { claimId, otp: claimOtp.trim(), password: claimPw });
         if (d.token) {
-          localStorage.setItem("db_jwt", d.token);
+          login(d.user, d.token);
           toast.success("Account claimed! Welcome, " + (d.user?.name || "") + ".");
-          window.location.href = "/";
+          await routeAfterLogin();
         }
       } catch (e: any) { toast.error(e.message); }
       finally { setClaimBusy(false); }
