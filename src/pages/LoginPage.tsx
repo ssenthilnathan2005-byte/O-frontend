@@ -127,6 +127,8 @@ export default function LoginPage({
   const [claimPw, setClaimPw] = useState("");
   const [claimBusy, setClaimBusy] = useState(false);
   const [setupName, setSetupName] = useState("");
+  const [setupPhone, setSetupPhone] = useState("");
+  const [setupOk, setSetupOk] = useState("");
   function isValidEmail(value: string): boolean {
     return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
   }
@@ -555,11 +557,21 @@ export default function LoginPage({
 
   // ── First-time DBID login: set password ─────────────────────────────────────
   if (screen === "setup-password") {
+    const verified = setupOk === setupUhid;
+    async function doVerify() {
+      if (setupPhone.length !== 10) { toast.error("Enter your 10-digit mobile number"); return; }
+      setSetupBusy(true);
+      try {
+        await apiPost("/api/auth/patient/setup-password", { uhid: setupUhid, phone: setupPhone, check: true });
+        setSetupOk(setupUhid);
+      } catch (e: any) { toast.error(e.message); }
+      finally { setSetupBusy(false); }
+    }
     async function doSetup() {
       if (setupPw.length < 6) { toast.error("Password must be at least 6 characters"); return; }
       setSetupBusy(true);
       try {
-        const d = await apiPost("/api/auth/patient/setup-password", { uhid: setupUhid, password: setupPw });
+        const d = await apiPost("/api/auth/patient/setup-password", { uhid: setupUhid, phone: setupPhone, password: setupPw });
         if (d.token) {
           localStorage.setItem("db_jwt", d.token);
           toast.success("Password set! Welcome.");
@@ -571,14 +583,22 @@ export default function LoginPage({
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
         <div className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-6 shadow-sm border">
-          <h2 className="text-lg font-semibold text-gray-900">Set your password</h2>
+          <h2 className="text-lg font-semibold text-gray-900">{verified ? "Set your password" : "Verify your phone"}</h2>
           {setupName && <p className="text-sm font-medium text-gray-800">Welcome, {setupName}</p>}
-          <p className="text-sm text-gray-500">This is your first login with DBID <span className="font-mono font-semibold">{setupUhid}</span>. Choose a password to secure your account.</p>
+          <p className="text-sm text-gray-500">This is your first login with DBID <span className="font-mono font-semibold">{setupUhid}</span>. {verified ? "Choose a password to secure your account." : "Enter your registered mobile number."}</p>
+          {!verified ? (<>
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium text-gray-700">Mobile number</label>
+            <input type="tel" inputMode="numeric" maxLength={10} className="w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" placeholder="10-digit mobile number" value={setupPhone} onChange={e => setSetupPhone(e.target.value.replace(/\D/g, "").slice(0, 10))} />
+          </div>
+          <button type="button" disabled={setupBusy} onClick={doVerify} className="w-full rounded-full bg-teal-700 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50">{setupBusy ? "Checking..." : "Verify"}</button>
+          </>) : (<>
           <div className="space-y-1.5">
             <label className="text-sm font-medium text-gray-700">New password</label>
             <input type="password" className="w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" placeholder="At least 6 characters" value={setupPw} onChange={e => setSetupPw(e.target.value)} />
           </div>
           <button type="button" disabled={setupBusy} onClick={doSetup} className="w-full rounded-full bg-teal-700 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50">{setupBusy ? "Saving…" : "Set password & continue"}</button>
+          </>)}
           <button type="button" className="w-full text-xs text-gray-500 hover:text-gray-600 text-center" onClick={() => setScreen("patient-form")}>← Back to Login</button>
         </div>
       </div>
