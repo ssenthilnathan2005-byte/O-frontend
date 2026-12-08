@@ -1,3 +1,4 @@
+import ProfileGate from "./components/ProfileGate";
 import { Toaster } from "@/components/ui/sonner";
 import SplashScreen from "./components/SplashScreen";
 import AboutPage from "./components/AboutPage";
@@ -639,7 +640,7 @@ export default function App() {
       <QueryClientProvider client={queryClient}>
         <RouterProvider>
           <StoreProvider>
-            <AppRoutes />
+            <ProfileGate><AppRoutes /></ProfileGate>
           </StoreProvider>
         </RouterProvider>
       </QueryClientProvider>
