@@ -26,7 +26,7 @@ export type NurseApi = {
 };
 
 const TABS = [
-  { tab: "regulator", words: ["regulator", "control panel"], say: "Opening the regulator." },
+  { tab: "regulator", words: ["regulat", "control panel"], say: "Opening the regulator." },
   { tab: "livetokens", words: ["live"], say: "Opening live patients." },
   { tab: "followups", words: ["follow up", "follow-up", "followup"], say: "Opening follow-ups." },
   { tab: "presets", words: ["preset"], say: "Opening presets." },
@@ -78,6 +78,10 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
   const mic = useRef<MicState | null>(null);
   const queue = useRef<Promise<void>>(Promise.resolve());
   const failRef = useRef(0);
+  const sentRef = useRef(0);
+  const srvRef = useRef("-");
+  const dbgAt = useRef(0);
+  const [dbg, setDbg] = useState("");
   const lockRef = useRef<any>(null);
 
   function say(msg: string) {
@@ -152,6 +156,22 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
       return say("Why are you ending the session? Say the reason, or say cancel.");
     }
 
+    const navHit = TABS.find(c => c.words.some(w => t.includes(w)));
+    if (navHit && /\b(go|open|show|move|take|switch|start|begin)\b/.test(t) && !/how many|how much/.test(t)) {
+      navRef.current(navHit.tab);
+      if (navHit.tab === "regulator" && /\b(start|begin|regulating|regulate)\b/.test(t)) {
+        const b = n.blocked();
+        if (b) return say("Opening the regulator. " + b);
+        const o = n.ongoingToken();
+        if (o !== null) return say("Opening the regulator. " + withName(o) + " is with you.");
+        const nx = n.nextToken();
+        if (nx === null) return say("Opening the regulator. No patients are waiting.");
+        setPending({ kind: "call", tok: nx });
+        return say("Opening the regulator. Call " + withName(nx) + "? Say yes or no.");
+      }
+      return say(navHit.say);
+    }
+
     if (/previous|last session|earlier session/.test(t)) {
       const pv = n.previous();
       if (!pv) return say("There is no earlier session today.");
@@ -159,6 +179,7 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
     }
 
     if (/how many|how much|\bcount\b|status|summary|\bqueue\b/.test(t)) {
+      navRef.current("livetokens");
       const whole = /today|total|\ball\b|whole|entire/.test(t);
       const c = whole ? n.day() : n.counts();
       const scope = whole ? "Today" : n.sessionLabel();
@@ -273,7 +294,13 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
     const rms = Math.sqrt(sum / m.buf.length);
     const now = Date.now();
     const muted = speakingRef.current || busyRef.current;
-    const loud = rms > Math.max(0.03, m.floor * 3);
+    const thr = Math.max(0.02, m.floor * 3);
+    const loud = rms > thr;
+    if (m.ctx.state !== "running") m.ctx.resume().catch(() => {});
+    if (now - dbgAt.current > 300) {
+      dbgAt.current = now;
+      setDbg("mic " + Math.round(rms * 1000) + "/" + Math.round(thr * 1000) + " | audio " + m.ctx.state + " | heard " + (c.spoke ? "yes" : "no") + " | sent " + sentRef.current + " | server " + srvRef.current);
+    }
     if (muted) { c.spoke = false; c.last = now; }
     else if (loud) { if (!c.spoke) setPhase(p => (p === "listening" ? "hearing" : p)); c.spoke = true; c.last = now; }
     else m.floor = m.floor * 0.95 + rms * 0.05;
@@ -330,20 +357,21 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
 
   async function transcribeAndHandle(blob: Blob) {
     if (!onRef.current || busyRef.current) return;
+    sentRef.current++; srvRef.current = "sending";
     setPhase("processing");
     try {
       const form = new FormData();
       form.append("audio", blob, "speech." + (blob.type.includes("mp4") ? "m4a" : "webm"));
       form.append("language", "en");
       const res = await fetch(`${API}/voice/transcribe`, { method: "POST", headers: { Authorization: `Bearer ${getToken()}` }, body: form });
-      if (!res.ok) throw new Error("status " + res.status);
+      if (!res.ok) { srvRef.current = "HTTP " + res.status; throw new Error("status " + res.status); }
       const data = await res.json();
-      failRef.current = 0;
+      failRef.current = 0; srvRef.current = "ok: " + String(data?.text || "").slice(0, 40);
       setError("");
       if (onRef.current && !busyRef.current) onTranscript(String(data?.text || ""));
     } catch {
       failRef.current++;
-      if (failRef.current >= 2) setError("The speech service could not be reached. Still trying.");
+      setError("The speech service could not be reached. Still trying.");
     }
     if (onRef.current) setPhase(busyRef.current ? "paused" : "listening");
   }
@@ -426,6 +454,7 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
       </Button>
       <p className="text-sm font-semibold text-gray-800">{on ? "Nurse is ON (tap to turn off)" : "Nurse is OFF (tap to turn on)"}</p>
       {on && <p className="text-sm text-red-600">{status[phase]}</p>}
+      {on && dbg && <p className="text-[10px] font-mono text-gray-400">{dbg}</p>}
       <label className="flex items-center justify-center gap-2 text-xs text-gray-600">
         <input type="checkbox" checked={needWake} onChange={e => setNeedWake(e.target.checked)} />
         Say "Nurse" before each command
