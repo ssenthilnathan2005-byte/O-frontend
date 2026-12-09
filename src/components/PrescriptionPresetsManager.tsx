@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -96,6 +96,34 @@ export default function PrescriptionPresetsManager({ doctor }: { doctor?: { spec
 
   const reload = () => fetchPresets().then(setPresets).catch(() => {});
   useEffect(() => { reload(); }, []);
+  const presetsRef = useRef<Preset[]>([]); presetsRef.current = presets;
+  const startEditRef = useRef(startEdit); startEditRef.current = startEdit;
+  useEffect(() => {
+    const reply = (text: string) => { window.dispatchEvent(new CustomEvent("nurse:presets-reply", { detail: { text } })); };
+    const h = (e: any) => {
+      const t = String(e?.detail?.text || "").toLowerCase();
+      let tries = 0;
+      const go = () => {
+        const list = presetsRef.current;
+        if (!list.length && ++tries <= 6) { window.setTimeout(go, 500); return; }
+        if (!list.length) { reply("You have no presets yet."); return; }
+        const byName = list.find((p) => t.includes(String(p.name).toLowerCase()));
+        if (byName) {
+          if (/\b(edit|open|change|modify|update)\b/.test(t)) { startEditRef.current(byName); reply("Opened " + byName.name + " for editing."); return; }
+          const meds = byName.items.map((i) => i.name).slice(0, 6).join(", ");
+          reply(byName.name + ": " + (meds || "no medicines") + ".");
+          return;
+        }
+        const bySym = list.filter((p) => (p.symptoms || []).some((s) => t.includes(String(s).toLowerCase())));
+        if (bySym.length) { reply(bySym.length + " preset" + (bySym.length > 1 ? "s" : "") + " for that: " + bySym.slice(0, 5).map((p) => p.name).join(", ") + "."); return; }
+        if (/\b(how many|count|number)\b/.test(t)) { reply("You have " + list.length + " preset" + (list.length > 1 ? "s" : "") + "."); return; }
+        reply("You have " + list.length + " preset" + (list.length > 1 ? "s" : "") + ": " + list.slice(0, 6).map((p) => p.name).join(", ") + (list.length > 6 ? " and " + (list.length - 6) + " more" : "") + ".");
+      };
+      go();
+    };
+    window.addEventListener("nurse:presets", h);
+    return () => window.removeEventListener("nurse:presets", h);
+  }, []);
 
   function startNew() {
     setEditing("new"); setName(""); setSymptoms([]); setMeds([emptyMed()]); setMinAge(""); setMaxAge("");

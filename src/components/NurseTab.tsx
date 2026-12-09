@@ -204,6 +204,22 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
     }
     const num = t.match(/\b(?:token|number)\s*(\d{1,3})\b/)?.[1];
 
+    if (t.startsWith("presets ")) {
+      const rest = t.slice(8);
+      const already = activeRef.current === "presets";
+      if (!already) navRef.current("presets");
+      let replied = false;
+      const onP = (e: any) => { replied = true; window.removeEventListener("nurse:presets-reply", onP); say(String(e?.detail?.text || "Done.")); };
+      window.addEventListener("nurse:presets-reply", onP);
+      window.setTimeout(() => {
+        window.dispatchEvent(new CustomEvent("nurse:presets", { detail: { text: rest } }));
+        window.setTimeout(() => {
+          if (!replied) { window.removeEventListener("nurse:presets-reply", onP); say("The presets page is not ready. Please try again."); }
+        }, 6000);
+      }, already ? 0 : 800);
+      return;
+    }
+
     if (t.startsWith("followups ")) {
       const rest = t.slice(10);
       const already = activeRef.current === "followups";
@@ -413,6 +429,7 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
     const vStrong = has(/\b(turn (on|off)|switch (on|off)|enable|disable|tick|untick|uncheck|include|exclude|hide|stop collecting|start collecting|collect|add|remove|save|reset|template|defaults?)\b/);
     if ((vWord && (vStrong || has(/\b(which|what|list|currently|selected|are on)\b/))) || (vOnPage && vStrong)) return "vitals " + t;
     if (has(/\bfollow[\s-]?ups?\b/) && has(/\b(read|tell|list|who|how many|any|due|overdue|pending|late|missed|count|number|what)\b/)) return "followups " + t;
+    if (has(/\b(presets?|saved prescriptions?)\b/) && has(/\b(read|tell|list|how many|which|what|any|count|names?|medicines?|medications?|for|edit|change|modify|update)\b/) && !has(/^(open|go to|show|take me to|switch to)( the| my)? presets?$/)) return "presets " + t;
 
     // leave
     if ((has(/\b(leave|holiday|vacation|day off|off day)\b/) && has(/\b(mark|apply|take|taking|put|set|add|need|want|going|go|be on|am on|on)\b/) && !has(/\b(back|remove|cancel|withdraw|open|show|see|view|page)\b/))
