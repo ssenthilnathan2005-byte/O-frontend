@@ -27,6 +27,7 @@ export type NurseApi = {
   breakStart: (reason: string, minutes?: number) => Promise<string>;
   breakExtend: (minutes: number) => Promise<string>;
   breakResume: () => Promise<string>;
+  tabs: () => { key: string; label: string }[];
   sessionNames: () => string[];
   leaveBooked: (when: string, sess: string) => number;
   leaveMark: (when: string, sess: string) => Promise<string>;
@@ -47,6 +48,25 @@ const WAKE_TEST = /\b(nurse|nurses|nurs|narse|nars)\b/i;
 const WAKE_CUT = /\b(nurse|nurses|nurs|narse|nars)\b[,.!? ]*/gi;
 const JUNK = /^(thank you|thanks|you|bye)[.! ]*$/i;
 const FOLLOW_MS = 12000;
+const EXTRA_WORDS: Record<string, string[]> = {
+  revenue: ["revenue", "income", "collection", "earnings"],
+  billing: ["billing", "bills", "revenue"],
+  ipd: ["ipd", "inward", "inpatient", "inpatients", "admitted patients"],
+  inventory: ["inventory", "stock"],
+  hr: ["hr", "human resources", "hospital staff", "hospital management"],
+  beds_wards: ["beds", "bed", "wards", "ward"],
+  all_patients: ["all patients", "patient records"],
+  live_patients: ["live patients"],
+  attendance: ["attendance"],
+  pharmacy: ["pharmacy", "medical store", "medicals"],
+  lab: ["lab", "laboratory", "lab reports"],
+};
+function findExtra(tabs: { key: string; label: string }[], t: string) {
+  return tabs.filter(x => x.key.startsWith("x:")).find(x => {
+    const own = x.label.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+    return [own, ...(EXTRA_WORDS[x.key.slice(2)] || [])].some(w => new RegExp("\\b" + w + "\\b").test(t));
+  });
+}
 type Pending = { kind: "call" | "skip" | "end" | "reason" | "endyes" | "leave" | "break"; tok?: number; reason?: string; when?: string; sess?: string; mins?: number };
 
 type Seg = { rec: MediaRecorder; chunks: Blob[]; t0: number; last: number; spoke: boolean; send: boolean };
@@ -63,11 +83,12 @@ function speak(text: string, onEnd?: () => void) {
   } catch { onEnd?.(); }
 }
 
-export default function NurseTab({ onNavigate, nurse, busy = false, closed = false }: {
+export default function NurseTab({ onNavigate, nurse, busy = false, closed = false, activeTab = "" }: {
   onNavigate: (tab: string) => void;
   nurse: NurseApi;
   busy?: boolean;
   closed?: boolean;
+  activeTab?: string;
 }) {
   const [on, setOn] = useState(false);
   const [phase, setPhase] = useState<"off" | "listening" | "hearing" | "processing" | "paused">("off");
@@ -78,6 +99,7 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
   const [needWake, setNeedWake] = useState(true);
   const nurseRef = useRef(nurse); nurseRef.current = nurse;
   const navRef = useRef(onNavigate); navRef.current = onNavigate;
+  const activeRef = useRef(activeTab); activeRef.current = activeTab;
   const [fu, setFu] = useState(false);
   const effBusy = busy && !fu;
   const busyRef = useRef(effBusy); busyRef.current = effBusy;
@@ -182,6 +204,22 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
     }
     const num = t.match(/\b(?:token|number)\s*(\d{1,3})\b/)?.[1];
 
+    if (t.startsWith("vitals ")) {
+      const rest = t.slice(7);
+      const already = activeRef.current === "intakevitals";
+      if (!already) navRef.current("intakevitals");
+      let replied = false;
+      const onR = (e: any) => { replied = true; window.removeEventListener("nurse:vitals-reply", onR); say(String(e?.detail?.text || "Done.")); };
+      window.addEventListener("nurse:vitals-reply", onR);
+      window.setTimeout(() => {
+        window.dispatchEvent(new CustomEvent("nurse:vitals", { detail: { text: rest } }));
+        window.setTimeout(() => {
+          if (!replied) { window.removeEventListener("nurse:vitals-reply", onR); say("The vitals page is not ready. Please try again."); }
+        }, 2500);
+      }, already ? 0 : 1500);
+      return;
+    }
+
     if (/turn off|switch off|stop listening|go to sleep|nurse off/.test(t)) { turnOff(); setReply("Nurse is off."); return; }
 
     if (/\b(end|close|finish)\b/.test(t) && /\bsession\b/.test(t)) {
@@ -229,8 +267,15 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
       return say("Mark leave for " + when + " " + sess + "?" + (bk ? " " + bk + " booked patients will be cancelled and refunded." : "") + " Say yes or no.");
     }
 
+    const dyn = findExtra(n.tabs(), t);
+    if (dyn && /\b(open|go|show|take|switch|move|see|view|check|display|bring|pull|visit|navigate)\b/.test(t) && !/how many|how much/.test(t)) {
+      navRef.current(dyn.key);
+      return say("Opening " + dyn.label + ".");
+    }
+
     const navHit = TABS.find(c => c.words.some(w => t.includes(w)));
     if (navHit && /\b(go|open|show|move|take|switch|start|begin)\b/.test(t) && !/how many|how much/.test(t)) {
+      if (!n.tabs().some(x => x.key === navHit.tab)) return say("I cannot open that. I only help with your consultation work.");
       navRef.current(navHit.tab);
       if (navHit.tab === "regulator" && /\b(start|begin|regulating|regulate)\b/.test(t)) {
         const b = n.blocked();
@@ -310,7 +355,11 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
     }
 
     const hit = TABS.find(c => c.words.some(w => t.includes(w)));
-    if (hit) { say(hit.say); navRef.current(hit.tab); return; }
+    if (hit) {
+      if (!n.tabs().some(x => x.key === hit.tab)) return say("I cannot open that. I only help with your consultation work.");
+      say(hit.say); navRef.current(hit.tab); return;
+    }
+    if (/\b(revenue|billing|income|inventory|stock|pharmacy|ipd|inward|wards?|beds?|attendance|staff|front desk|hospital management|hr)\b/.test(t)) return say("I cannot open that. I only help with your consultation work.");
     say("Sorry doctor, I did not understand. You can say: let the next patient in, how many are waiting, write the prescription, take a 10 minute break, or mark leave for tomorrow.");
   }
 
@@ -342,7 +391,11 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
     const tk = tok ? " token " + tok : "";
     const when = has(/\btomorrow\b/) ? "tomorrow" : "today";
 
-    if (has(/\b(turn|switch|shut)\s+(it\s+|yourself\s+|the nurse\s+)?off\b|\bstop listening\b|\bgo to sleep\b/)) return "turn off";
+    if (has(/^(turn|switch|shut)\s+(it\s+|yourself\s+|the nurse\s+|nurse\s+)?off(\s+now)?$|\b(turn|switch|shut)\s+(yourself|the nurse|nurse)\s+off\b|\bstop listening\b|\bgo to sleep\b/)) return "turn off";
+    const vWord = has(/\b(vitals?|vital signs|intake)\b/);
+    const vOnPage = activeRef.current === "intakevitals";
+    const vStrong = has(/\b(turn (on|off)|switch (on|off)|enable|disable|tick|untick|uncheck|include|exclude|hide|stop collecting|start collecting|collect|add|remove|save|reset|template|defaults?)\b/);
+    if ((vWord && (vStrong || has(/\b(which|what|list|currently|selected|are on)\b/))) || (vOnPage && vStrong)) return "vitals " + t;
 
     // leave
     if ((has(/\b(leave|holiday|vacation|day off|off day)\b/) && has(/\b(mark|apply|take|taking|put|set|add|need|want|going|go|be on|am on|on)\b/) && !has(/\b(back|remove|cancel|withdraw|open|show|see|view|page)\b/))
@@ -405,6 +458,8 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
     if (has(/\b(leaves|session leave|holidays|leave)\b/)) return "open session leave";
     if (has(/\bprofile\b|\bmy account\b|\bmy details\b/)) return "open profile";
     if (has(/\bstaff\b/)) return "open staff management";
+    const xt = findExtra(n.tabs(), t);
+    if (xt && !has(/\b(open|go|show|take|switch|move|see|view|check|display|bring|pull|visit|navigate)\b/)) return "open " + xt.label.toLowerCase();
     return t;
   }
 

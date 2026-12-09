@@ -1367,6 +1367,7 @@ export default function DoctorDashboard() {
         return r.ok ? "Consultation resumed. Patients are being notified." : (r.data.error || "Could not resume.");
       } catch { return "No connection. Could not resume."; }
     },
+    tabs: () => doctorNavItems.filter((x) => x.key !== "staff" && !x.key.startsWith("x:")).map((x) => ({ key: x.key, label: x.label })),
     sessionNames: (): string[] => (doctor ? (doctor.sessions as string[]) : []),
     leaveBooked: (when: string, sess: string): number => {
       if (!doctor) return 0;
@@ -2140,7 +2141,7 @@ export default function DoctorDashboard() {
         <PrescriptionPresetsManager doctor={doctor} />
       </TabsContent>
 
-      <TabsContent value="nurse" forceMount className="data-[state=inactive]:hidden"><NurseTab onNavigate={goDoctorTab} nurse={nurseApi} busy={showPrescription} closed={isClosed || cancelled} /></TabsContent>
+      <TabsContent value="nurse" forceMount className="data-[state=inactive]:hidden"><NurseTab onNavigate={goDoctorTab} nurse={nurseApi} busy={showPrescription} closed={isClosed || cancelled} activeTab={activeTab} /></TabsContent>
       <TabsContent value="intakevitals"><DoctorIntakeVitals /></TabsContent>
       <TabsContent value="profile">
           <div className="space-y-4">

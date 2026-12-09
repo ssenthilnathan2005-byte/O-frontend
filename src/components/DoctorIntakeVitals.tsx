@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { getToken } from "@/api";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,41 @@ export default function DoctorIntakeVitals() {
     catch (e: any) { toast.error(e.message); }
   }
   useEffect(() => { load(); }, []);
+  const cfgRef = useRef<any>(null); cfgRef.current = cfg;
+  const onRef = useRef<string[]>([]); onRef.current = on;
+  const saveRef = useRef<(r?: boolean) => Promise<unknown>>(async () => {}); saveRef.current = save;
+  useEffect(() => {
+    const reply = (text: string) => window.dispatchEvent(new CustomEvent("nurse:vitals-reply", { detail: { text } }));
+    const h = (e: any) => {
+      const t = String(e?.detail?.text || "").toLowerCase();
+      const c = cfgRef.current;
+      if (!c) { reply("The vitals are still loading. Please say it again."); return; }
+      const fields: any[] = c.allFields || [];
+      const cur = onRef.current;
+      const names = (keys: string[]) => keys.map(k => fields.find(f => f.key === k)?.label || k).join(", ");
+      const hits = fields.filter(f => {
+        const l = String(f.label).toLowerCase();
+        return t.includes(l) || t.includes(String(f.key).toLowerCase()) || l.split(/[^a-z0-9]+/).some(w => w.length > 3 && t.includes(w));
+      });
+      const tpl = (c.departments || []).find((d: any) => t.includes(String(d.label).toLowerCase()) || t.includes(String(d.key).toLowerCase()));
+      if (/\bsave\b|\bconfirm\b/.test(t)) { void saveRef.current(false); reply("Saving the intake vitals."); return; }
+      if (/\b(reset|default|defaults)\b/.test(t) && !tpl) { void saveRef.current(true); reply("Back to the department default."); return; }
+      if (tpl) { setOn(tpl.fields); reply(tpl.label + " template loaded. Say save to keep it."); return; }
+      const off = /\b(off|disable|remove|exclude|hide|untick|uncheck|stop|without|not)\b/.test(t);
+      const onn = /\b(on|enable|add|include|show|tick|collect|start|need|want)\b/.test(t);
+      if (hits.length && (off || onn)) {
+        const keys = hits.map(f => f.key);
+        const next = off ? cur.filter(k => !keys.includes(k)) : Array.from(new Set([...cur, ...keys]));
+        if (!next.length) { reply("Keep at least one vital on."); return; }
+        setOn(next);
+        reply((off ? "Turned off " : "Turned on ") + names(keys) + ". Say save to keep it.");
+        return;
+      }
+      reply("Collecting: " + (cur.length ? names(cur) : "nothing") + ".");
+    };
+    window.addEventListener("nurse:vitals", h);
+    return () => window.removeEventListener("nurse:vitals", h);
+  }, []);
   const toggle = (k: string) => setOn((c) => (c.includes(k) ? c.filter((x) => x !== k) : [...c, k]));
   async function save(reset = false) {
     if (!reset && !on.length) return toast.error("Keep at least one vital on");
