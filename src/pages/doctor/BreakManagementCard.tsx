@@ -84,6 +84,12 @@ async function callApi(path: string, method: "GET" | "POST", body?: unknown) {
 }
 
 // Used by the dashboard's "You are on a break" prompt to end the break from outside the card.
+export async function startBreakNow(reason: string, minutes: number | undefined, expectedVersion?: number) {
+  return callApi("/availability/start", "POST", { reason, minutes, idempotencyKey: newKey(), expectedVersion });
+}
+export async function extendBreakNow(minutes: number, expectedVersion?: number) {
+  return callApi("/availability/extend", "POST", { minutes, idempotencyKey: newKey(), expectedVersion });
+}
 export async function resumeBreakNow(expectedVersion?: number) {
   return callApi("/availability/resume", "POST", {
     idempotencyKey: newKey(),

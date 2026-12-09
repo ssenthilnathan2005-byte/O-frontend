@@ -60,8 +60,9 @@ import NurseTab from "@/components/NurseTab";
 import { Mic as NurseMic, UsersRound as StaffIcon } from "lucide-react";
 import { LogOut as LogoutIcon } from "lucide-react";
 import StaffManagementPanel, { fetchStaffAccess } from "./StaffManagementPanel";
-import BreakManagementCard, { resumeBreakNow } from "./BreakManagementCard";
+import BreakManagementCard, { resumeBreakNow, startBreakNow, extendBreakNow } from "./BreakManagementCard";
 import SessionLeaveCard from "./SessionLeaveCard";
+import { leaves as nurseLeavesApi } from "@/api";
 import PatientHistoryModal from "@/components/PatientHistoryModal";
 import { toast } from "sonner";
 import { useStore } from "../../context/StoreContext";
@@ -1250,6 +1251,11 @@ export default function DoctorDashboard() {
 
   const currentDoctor = doctors.find((d) => d.id === doctorUser.doctorId);
 
+  const nurseDate = (when: string) => {
+    const d = new Date();
+    if (when === "tomorrow") d.setDate(d.getDate() + 1);
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  };
   const nurseApi = {
     counts: () => {
       const v = Object.values(statuses) as string[];
@@ -1327,6 +1333,57 @@ export default function DoctorDashboard() {
     },
     closeInfo: () => ({ waiting: waitingTokens, carryLabel: carryMode ? carryTargetLabel : "" }),
     closeSession: (reason: string) => { void handleCloseSession(reason); },
+    breakOn: (): boolean => !!breakState?.onBreak,
+    breakStart: async (reason: string, minutes?: number): Promise<string> => {
+      if (breakState?.onBreak) return "You are already on a break.";
+      if (Object.values(statuses).some((s) => s === "orange")) return "A patient is with you. Complete the consultation first.";
+      try {
+        const r = await startBreakNow(reason, minutes, breakState?.version);
+        const a = r.data.availability;
+        if (a) setBreakState({ onBreak: a.status === "on_break", version: a.version });
+        setBreakRefresh((n) => n + 1);
+        void refreshFromStorage();
+        return r.ok ? "Break started" + (minutes ? " for " + minutes + " minutes" : "") + ". Patients are being notified." : (r.data.error || "Could not start the break.");
+      } catch { return "No connection. Could not start the break."; }
+    },
+    breakExtend: async (minutes: number): Promise<string> => {
+      if (!breakState?.onBreak) return "You are not on a break.";
+      try {
+        const r = await extendBreakNow(minutes, breakState?.version);
+        const a = r.data.availability;
+        if (a) setBreakState({ onBreak: a.status === "on_break", version: a.version });
+        setBreakRefresh((n) => n + 1);
+        return r.ok ? "Break extended by " + minutes + " minutes." : (r.data.error || "Could not extend the break.");
+      } catch { return "No connection. Could not extend the break."; }
+    },
+    breakResume: async (): Promise<string> => {
+      if (!breakState?.onBreak) return "You are not on a break.";
+      try {
+        const r = await resumeBreakNow(breakState?.version);
+        const a = r.data.availability;
+        if (a) setBreakState({ onBreak: a.status === "on_break", version: a.version });
+        setBreakRefresh((n) => n + 1);
+        void refreshFromStorage();
+        return r.ok ? "Consultation resumed. Patients are being notified." : (r.data.error || "Could not resume.");
+      } catch { return "No connection. Could not resume."; }
+    },
+    sessionNames: (): string[] => (doctor ? (doctor.sessions as string[]) : []),
+    leaveBooked: (when: string, sess: string): number => {
+      if (!doctor) return 0;
+      return (getBookingsForSession(makeSessionId(doctor.id, nurseDate(when), sess)) as any[]).filter((b) => b.status === "confirmed").length;
+    },
+    leaveMark: async (when: string, sess: string): Promise<string> => {
+      if (!doctor) return "Your profile is not loaded yet.";
+      const ds = nurseDate(when);
+      const cnt = (getBookingsForSession(makeSessionId(doctor.id, ds, sess)) as any[]).filter((b) => b.status === "confirmed").length;
+      try {
+        await nurseLeavesApi.mark({ date: ds, session: sess, reason: undefined, confirm: cnt > 0 });
+        void refreshFromStorage();
+        return "Leave marked for " + when + " " + sess + ".";
+      } catch (e) {
+        return e instanceof Error ? e.message : "Could not mark leave.";
+      }
+    },
     prescribe: (): string => {
       const e = Object.entries(statuses).find(([, s]) => s === "orange");
       if (!e) return "No patient is with you. Say call the next patient first.";

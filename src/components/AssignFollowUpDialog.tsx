@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { CalendarClock } from "lucide-react";
@@ -30,6 +30,15 @@ export default function AssignFollowUpDialog({
   const [saving, setSaving] = useState(false);
 
   useEffect(() => { if (open) { setDays(null); setCustom(""); setSaving(false); } }, [open]);
+  const confirmRef = useRef<(d?: unknown) => Promise<void>>(async () => {});
+  confirmRef.current = confirm;
+  useEffect(() => {
+    if (!open) return;
+    window.dispatchEvent(new Event("nurse:fu-open"));
+    const h = (e: any) => { void confirmRef.current(Number(e?.detail?.days)); };
+    window.addEventListener("nurse:followup", h);
+    return () => { window.removeEventListener("nurse:followup", h); window.dispatchEvent(new Event("nurse:fu-close")); };
+  }, [open]);
 
   function onCustom(v: string) {
     const digits = v.replace(/[^0-9]/g, "").slice(0, 3);
@@ -38,15 +47,16 @@ export default function AssignFollowUpDialog({
     setDays(n >= 1 ? Math.min(n, 365) : null);
   }
 
-  async function confirm() {
-    if (days === null || saving) return;
-    if (days === 0) { onDone(); return; }
+  async function confirm(dv?: unknown) {
+    const dd: number | null = typeof dv === "number" && dv >= 0 ? dv : days;
+    if (dd === null || saving) return;
+    if (dd === 0) { onDone(); return; }
     setSaving(true);
     try {
       const res = await fetch(`${import.meta.env.VITE_API_URL || "http://localhost:4000/api"}/doctor/follow-up/${bookingId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` },
-        body: JSON.stringify({ days }),
+        body: JSON.stringify({ days: dd }),
       });
       if (!res.ok) {
         const e = await res.json().catch(() => ({}));
@@ -54,7 +64,7 @@ export default function AssignFollowUpDialog({
         setSaving(false);
         return;
       }
-      toast.success(`Follow-up set for ${returnDate(bookingDate, days)}`);
+      toast.success(`Follow-up set for ${returnDate(bookingDate, dd)}`);
     } catch {
       toast.error("Network error saving follow-up");
       setSaving(false);

@@ -23,6 +23,13 @@ export type NurseApi = {
   day: () => { seen: number; waiting: number; ongoing: number; skipped: number };
   closeInfo: () => { waiting: number; carryLabel: string };
   closeSession: (reason: string) => void;
+  breakOn: () => boolean;
+  breakStart: (reason: string, minutes?: number) => Promise<string>;
+  breakExtend: (minutes: number) => Promise<string>;
+  breakResume: () => Promise<string>;
+  sessionNames: () => string[];
+  leaveBooked: (when: string, sess: string) => number;
+  leaveMark: (when: string, sess: string) => Promise<string>;
 };
 
 const TABS = [
@@ -30,6 +37,9 @@ const TABS = [
   { tab: "livetokens", words: ["live"], say: "Opening live patients." },
   { tab: "followups", words: ["follow up", "follow-up", "followup"], say: "Opening follow-ups." },
   { tab: "presets", words: ["preset"], say: "Opening presets." },
+  { tab: "leaves", words: ["session leave", "leaves", "leave"], say: "Opening session leave." },
+  { tab: "intakevitals", words: ["intake", "vitals"], say: "Opening intake vitals." },
+  { tab: "staff", words: ["staff"], say: "Opening staff management." },
   { tab: "profile", words: ["profile"], say: "Opening your profile." },
 ];
 
@@ -37,7 +47,7 @@ const WAKE_TEST = /\b(nurse|nurses|nurs|narse|nars)\b/i;
 const WAKE_CUT = /\b(nurse|nurses|nurs|narse|nars)\b[,.!? ]*/gi;
 const JUNK = /^(thank you|thanks|you|bye)[.! ]*$/i;
 const FOLLOW_MS = 12000;
-type Pending = { kind: "call" | "skip" | "end" | "reason" | "endyes"; tok?: number; reason?: string };
+type Pending = { kind: "call" | "skip" | "end" | "reason" | "endyes" | "leave" | "break"; tok?: number; reason?: string; when?: string; sess?: string; mins?: number };
 
 type Seg = { rec: MediaRecorder; chunks: Blob[]; t0: number; last: number; spoke: boolean; send: boolean };
 type MicState = { stream: MediaStream; ctx: AudioContext; an: AnalyserNode; mime: string; buf: any; floor: number; timer: number; cur: Seg | null };
@@ -68,8 +78,14 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
   const [needWake, setNeedWake] = useState(true);
   const nurseRef = useRef(nurse); nurseRef.current = nurse;
   const navRef = useRef(onNavigate); navRef.current = onNavigate;
-  const busyRef = useRef(busy); busyRef.current = busy;
+  const [fu, setFu] = useState(false);
+  const effBusy = busy && !fu;
+  const busyRef = useRef(effBusy); busyRef.current = effBusy;
   const wakeRef = useRef(needWake); wakeRef.current = needWake;
+  const [canBarge, setCanBarge] = useState(true);
+  const bargeRef = useRef(true); bargeRef.current = canBarge;
+  const bargeSince = useRef(0);
+  const bargeNow = useRef(false);
   const pendingRef = useRef<Pending | null>(null);
   const onRef = useRef(false);
   const speakingRef = useRef(false);
@@ -78,6 +94,7 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
   const mic = useRef<MicState | null>(null);
   const queue = useRef<Promise<void>>(Promise.resolve());
   const failRef = useRef(0);
+  const fuRef = useRef(false);
   const sentRef = useRef(0);
   const srvRef = useRef("-");
   const dbgAt = useRef(0);
@@ -105,6 +122,16 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
     setPending(null);
     if (!p) return;
     const n = nurseRef.current;
+    if (p.kind === "break") {
+      say("Starting the break.");
+      void n.breakStart(p.reason || "personal", p.mins).then(m => say(m));
+      return;
+    }
+    if (p.kind === "leave") {
+      say("Marking leave.");
+      void n.leaveMark(p.when || "today", p.sess || "").then(m => say(m));
+      return;
+    }
     if (p.kind === "end" || p.kind === "endyes") {
       n.closeSession(p.reason || "");
       say("Closing the session.");
@@ -130,6 +157,16 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
     const n = nurseRef.current;
     const p = pendingRef.current;
     const withName = (k: number) => { const nm = n.nameOf(k); return "token " + k + (nm ? ", " + nm : ""); };
+    if (fuRef.current) {
+      const words: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, ten: 10, fifteen: 15 };
+      const fire = (d: number, msg: string) => { window.dispatchEvent(new CustomEvent("nurse:followup", { detail: { days: d } })); say(msg); };
+      if (/\b(no|none|without|skip|not needed)\b/.test(t)) return fire(0, "No follow-up.");
+      const raw = t.match(/(\d{1,3})/)?.[1] ?? Object.keys(words).find(k => new RegExp("\\b" + k + "\\b").test(t));
+      const d = raw === undefined ? NaN : (words[raw] ?? Number(raw));
+      if (!(d >= 1)) return say("Say 1 day, 2 days, 3 days, a number of days, or no follow-up.");
+      const days = Math.min(d, 365);
+      return fire(days, "Follow-up set for " + days + (days === 1 ? " day." : " days."));
+    }
     if (p) {
       if (p.kind === "reason") {
         if (/\b(cancel|never ?mind|stop)\b/.test(t)) return cancelCall();
@@ -138,7 +175,8 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
         setPending({ kind: "endyes", reason });
         return say("Close the session because: " + reason + "." + (ci.waiting ? " " + ci.waiting + " waiting patients will be notified and refunded." : "") + " Say yes or no.");
       }
-      if (/\b(yes|yeah|yep|yup|ok|okay|confirm|sure|haan)\b/.test(t)) return confirmCall();
+      if (/\b(dont|don't|do not|not now|never ?mind|hold on|hold it|leave it|not yet|wrong|not right|not correct)\b/.test(t)) return cancelCall();
+      if (/\b(yes|yeah|yep|yup|ya|ok|okay|confirm|confirmed|sure|haan|sari|seri|correct|right|proceed|go ahead|do it|go on|please do|alright|fine|absolutely|definitely|of course)\b/.test(t)) return confirmCall();
       if (/\b(no|nope|cancel|stop|wait)\b/.test(t)) return cancelCall();
       return say("Please say yes or no.");
     }
@@ -154,6 +192,41 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
       }
       setPending({ kind: "reason" });
       return say("Why are you ending the session? Say the reason, or say cancel.");
+    }
+
+    const brk = /\bbreak\b/.test(t);
+    if (brk || (n.breakOn() && /\b(resume|back to work|continue)\b/.test(t))) {
+      const mWords: Record<string, number> = { five: 5, ten: 10, fifteen: 15, twenty: 20, thirty: 30, forty: 40, sixty: 60 };
+      const dm = t.match(/(\d{1,3})/)?.[1];
+      const wm = Object.keys(mWords).find(k => new RegExp("\\b" + k + "\\b").test(t));
+      const mins: number | undefined = dm ? Number(dm) : wm ? mWords[wm] : /half an hour|half hour/.test(t) ? 30 : /\b(an|one) hour\b/.test(t) ? 60 : undefined;
+      if (/\b(extend|extra|more|add|another)\b/.test(t)) {
+        if (!n.breakOn()) return say("You are not on a break.");
+        if (!mins) return say("Say extend the break by 5, 10, 15 or 30 minutes.");
+        void n.breakExtend(Math.min(mins, 240)).then(m => say(m));
+        return;
+      }
+      if (/\b(resume|end|finish|stop|over|back)\b/.test(t) && !/\b(start|take|begin)\b/.test(t)) {
+        if (!n.breakOn()) return say("You are not on a break.");
+        void n.breakResume().then(m => say(m));
+        return;
+      }
+      if (n.breakOn()) return say("You are already on a break. Say resume, or extend by 10 minutes.");
+      const reason = /lunch|food|\beat\b/.test(t) ? "lunch" : /\btea\b|coffee/.test(t) ? "tea" : /emergency/.test(t) ? "emergency" : /meeting/.test(t) ? "meeting" : "personal";
+      if (!mins && reason !== "emergency") return say("How long? Say, start a 10 minute lunch break.");
+      if (mins && mins > 240) return say("The longest break is 240 minutes.");
+      setPending({ kind: "break", reason, mins });
+      return say("Start a " + (mins ? mins + " minute " : "") + reason + " break? Patients will be notified. Say yes or no.");
+    }
+
+    if (/\bleave\b/.test(t) && /\b(mark|apply|take|put|set|add)\b/.test(t) && !/\b(back|remove|cancel)\b/.test(t)) {
+      const names = n.sessionNames();
+      const when = /tomorrow/.test(t) ? "tomorrow" : "today";
+      const sess = names.find(x => t.includes(x.toLowerCase()));
+      if (!sess) return say("Which session? Say mark leave for " + when + " " + (names.join(" or ") || "morning") + ".");
+      const bk = n.leaveBooked(when, sess);
+      setPending({ kind: "leave", when, sess });
+      return say("Mark leave for " + when + " " + sess + "?" + (bk ? " " + bk + " booked patients will be cancelled and refunded." : "") + " Say yes or no.");
     }
 
     const navHit = TABS.find(c => c.words.some(w => t.includes(w)));
@@ -238,18 +311,117 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
 
     const hit = TABS.find(c => c.words.some(w => t.includes(w)));
     if (hit) { say(hit.say); navRef.current(hit.tab); return; }
-    say("Sorry. Try: how many patients today, call the next patient, skip, complete, prescribe, or end the session.");
+    say("Sorry doctor, I did not understand. You can say: let the next patient in, how many are waiting, write the prescription, take a 10 minute break, or mark leave for tomorrow.");
+  }
+
+  const NUMW: Record<string, number> = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+  function digitize(x: string): string {
+    let r = x.replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[\s-]+(one|two|three|four|five|six|seven|eight|nine)\b/g, (_m: string, a: string, b: string) => String(NUMW[a] + NUMW[b]));
+    r = r.replace(/\b(token|number|no|patient)\s+one\b/g, "$1 1").replace(/\bone\s+(minutes?|days?|hours?|mins?)\b/g, "1 $1");
+    return r.replace(/\b(zero|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b/g, (m: string) => String(NUMW[m]));
+  }
+
+  function smallTalk(t0: string): boolean {
+    const t = t0.toLowerCase().replace(/['?]/g, "").replace(/[.,!?]/g, " ").replace(/\s+/g, " ").trim();
+    if (/^(hello|hi|hey|good (morning|afternoon|evening))( nurse)?$|^are you (there|listening|awake|ready)$|^can you hear me$|^test(ing)?$/.test(t)) { say("Yes doctor, I am here and listening."); return true; }
+    if (/^(thank you|thanks|thank you so much|thanks a lot|ok thank you|okay thank you|great|good|nice|well done|good job|fine)( nurse)?$/.test(t)) { say("You are welcome, doctor."); return true; }
+    if (/\b(what can you do|what commands|what can i say|what all can you do|how do i use)\b/.test(t)) { say("I can call patients, skip, complete, prescribe, set follow-ups, mark leave, manage breaks, end the session, tell counts and open any page. Just talk naturally."); return true; }
+    return false;
+  }
+
+  function canon(raw: string): string {
+    const n = nurseRef.current;
+    let t = raw.toLowerCase().replace(/['?]/g, "").replace(/[^a-z0-9\s-]/g, " ").replace(/\s+/g, " ").trim();
+    t = digitize(t);
+    t = t.replace(/\b(please|kindly|doctor|sir|madam|actually|basically|hey|just)\b/g, " ")
+      .replace(/\b(can|could|would|will) you\b/g, " ")
+      .replace(/\bi (want|need|would like|wish) (you )?to\b/g, " ")
+      .replace(/\s+/g, " ").trim();
+    const has = (re: RegExp) => re.test(t);
+    const tok = t.match(/\b(?:token|number|no|patient)\s*(\d{1,3})\b/)?.[1];
+    const tk = tok ? " token " + tok : "";
+    const when = has(/\btomorrow\b/) ? "tomorrow" : "today";
+
+    if (has(/\b(turn|switch|shut)\s+(it\s+|yourself\s+|the nurse\s+)?off\b|\bstop listening\b|\bgo to sleep\b/)) return "turn off";
+
+    // leave
+    if ((has(/\b(leave|holiday|vacation|day off|off day)\b/) && has(/\b(mark|apply|take|taking|put|set|add|need|want|going|go|be on|am on|on)\b/) && !has(/\b(back|remove|cancel|withdraw|open|show|see|view|page)\b/))
+      || (has(/\b(i|ill|im|we)\b/) && has(/\b(wont|will not|cant|cannot|not)\b.*\b(coming|available|attending|attend|come|here|in)\b/) && has(/\b(today|tomorrow)\b/) && has(/\b(morning|afternoon|evening|session|clinic|opd)\b/))) {
+      const sess = ["morning", "afternoon", "evening"].find(x => t.includes(x)) || (t.includes("noon") ? "afternoon" : "");
+      return "mark leave for " + when + (sess ? " " + sess : "");
+    }
+
+    // end session
+    if (has(/\b(end|close|finish|wrap up|conclude|stop|shut)\b.*\b(session|clinic|opd|shift)\b|\b(session|clinic|opd)\b.*\b(over|finished|complete|done|ended)\b|\bim done for (the day|today|now)\b|\bcall it a day\b|\bno more patients\b|\bthats (all|it) for (the day|today|this session)\b/)) return "end the session";
+
+    // breaks
+    const onB = n.breakOn();
+    if (has(/\b(end|stop|finish|over)\b.*\bbreak\b|\bim back\b|\bi am back\b|\bback from (the |my )?(break|lunch|tea|coffee)\b|\bbreak (is )?(over|done|finished|complete)\b|\bresume\b|\bcontinue (the )?(consultation|consultations|session|work|patients)\b|\bready to continue\b|\bwe can continue\b|\bstart (the )?(consultation|consultations|patients) again\b|\bbring (in )?the patients\b/)) return "resume the break";
+    if ((onB && has(/\b(extend|extra|more|another|add|longer|little|few|give me)\b/)) || (has(/\bextend\b/) && has(/\b(break|lunch|tea|coffee)\b/))) {
+      const m = t.match(/(\d{1,3})/)?.[1];
+      return "extend the break by " + (m || (has(/half an hour|half hour/) ? "30" : "10")) + " minutes";
+    }
+    if (has(/\b(take|start|begin|need|want|going for|going to|going out|step out|stepping out|have|grab|go for|go on)\b.*\b(break|lunch|tea|coffee|snack|dinner)\b|\b(lunch|tea|coffee) (time|break)\b|\bill be back in\b|\bbe right back\b/)) {
+      const mm = t.match(/(\d{1,3})\s*(?:min|mins|minute|minutes)\b/)?.[1] || (has(/half an hour|half hour/) ? "30" : has(/\b(an|1) hour\b/) ? "60" : "");
+      const rs = has(/\b(lunch|food|meal|eat|dinner)\b/) ? "lunch" : has(/\b(tea|coffee|snack)\b/) ? "tea" : has(/emergency/) ? "emergency" : has(/meeting/) ? "meeting" : "personal";
+      return "start a " + (mm ? mm + " minute " : "") + rs + " break";
+    }
+
+    // questions
+    if (has(/\bwho\b.*\b(with me|inside|current|now|here)\b|\bcurrent patient\b|\bwho am i seeing\b|\bwhich (token|patient)\b.*\b(running|current|ongoing|inside|now)\b/)) return "who is with me";
+    if (has(/\bwho\b.*\b(next|after|coming|waiting)\b|\bname of the next\b|\bnext patients? name\b|\bwhos up\b/)) return "who is next";
+    if (has(/\b(previous|last|earlier|before)\b.*\b(session|shift|batch|round)\b|\bsession before\b/)) return "previous session";
+    if (has(/\bhow many\b|\bhow much\b|\bcount\b|\bstatus\b|\bsummary\b|\bupdate\b|\bhow busy\b|\bhows the (queue|clinic|opd|day|rush)\b|\bqueue\b|\bwho all\b|\bany(one| patient| patients)? (waiting|left|outside|pending|there)\b|\bwhats the (situation|position|count)\b|\bsituation\b|\btotal\b/)) {
+      if (has(/\b(waiting|left|remaining|outside|pending)\b/)) return "how many waiting";
+      if (has(/\b(seen|completed|finished|done|treated|consulted)\b/)) return "how many seen";
+      if (has(/\b(skipped|absent|missed|no show|unavailable)\b/)) return "how many skipped";
+      if (has(/\b(today|total|all|whole|day|entire|overall)\b/)) return "how many patients today";
+      return "how many patients";
+    }
+
+    // actions
+    if (has(/\bprescrib\w*\b|\bprescription\b|\brx\b/) || (has(/\b(write|give|add|enter|note|start|open|need|let me|ill|going to)\b/) && has(/\b(medicines?|medications?|tablets?|drugs?)\b/))) return "prescribe";
+    if (has(/\b(done|finished|completed|over|through)\b|\ball done\b|\bthats (all|it)\b|\bmark\b.*\b(seen|complete|completed|done)\b|\b(has|have|had|is|was) been seen\b|\balready seen\b|\bseen (him|her|them)\b/)) return "complete";
+    if (has(/\b(skip|absent|no show|noshow|not here|isnt here|not come|not coming|didnt come|hasnt come|not turned up|not available|unavailable|left|gone|missing|not present|pass this one|leave this one|bypass)\b/)) return "skip" + tk;
+    if (has(/\b(lets|let us) (start|begin|get started|go)\b|\bstart (the )?(clinic|opd|consultation|consultations|work|day|session)\b|\bbegin (the )?(clinic|opd|consultation|day)\b|\bstart regulating\b/)) return "go to the regulator and start regulating";
+
+    const callish = /\b(call|bring|send|let|allow|invite|get|ask|tell|take|show|see|check|attend|examine|consult|proceed|move|go|start|begin|admit|permit|ready)\b/;
+    if ((has(/\b(next|first|following|waiting|another|new|upcoming)\b/) && has(/\b(patient|patients|person|one|case|token|turn)\b/) && has(callish))
+      || has(/^next( patient| one| person| case)?$/)
+      || has(/\bnext (one|please|patient|person|case|token)\b/)
+      || (has(/\b(let|allow|permit|send|bring|call|invite|ask|tell|get)\b/) && has(/\b(patient|patients|him|her|them|person|someone|somebody|anyone)\b/) && has(/\b(in|inside|enter|come|seen|see|consult|consultation|room|cabin|chamber)\b/))
+      || has(/\b(ill|i will|let me|i can|i am ready to|im ready to|ready to)\b.*\b(see|take|check|attend|examine)\b/)
+      || has(/\bready for (the )?(next|patient|someone)\b|\bim ready\b/)) {
+      return tok ? "call token " + tok : "call the next patient";
+    }
+    if (tok) return "call token " + tok;
+
+    // pages
+    if (has(/\b(regulat\w*|control panel|token control|main screen|home|dashboard)\b/)) return has(/\b(start|begin|lets|resume|get started)\b/) ? "go to the regulator and start regulating" : "open regulator";
+    if (has(/\b(live|waiting list|patient list|patients list|todays patients|queue screen|all patients|token list|todays tokens)\b/)) return "open live";
+    if (has(/\bfollow[\s-]?ups?\b|\breturn patients\b|\brevisits?\b/)) return "open follow-ups";
+    if (has(/\b(presets?|templates?|saved prescriptions?|shortcuts?)\b/)) return "open presets";
+    if (has(/\b(intake|vitals|vital signs|blood pressure|bp)\b/)) return "open intake vitals";
+    if (has(/\b(leaves|session leave|holidays|leave)\b/)) return "open session leave";
+    if (has(/\bprofile\b|\bmy account\b|\bmy details\b/)) return "open profile";
+    if (has(/\bstaff\b/)) return "open staff management";
+    return t;
   }
 
   function onTranscript(raw: string) {
     const text = raw.trim();
     if (!text || JUNK.test(text)) return;
     setHeard(text);
-    const inFollow = pendingRef.current !== null || Date.now() < followUntil.current;
+    const inFollow = pendingRef.current !== null || fuRef.current || Date.now() < followUntil.current;
     let cmd = text;
     if (WAKE_TEST.test(text)) cmd = text.replace(WAKE_CUT, " ").replace(/\s+/g, " ").trim();
     else if (wakeRef.current && !inFollow) return;
     if (!cmd) { say("Yes?"); return; }
+    if (pendingRef.current === null && !fuRef.current) {
+      if (smallTalk(cmd)) return;
+      handle(canon(cmd));
+      return;
+    }
     handle(cmd);
   }
 
@@ -268,6 +440,8 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
     const now = Date.now();
     const seg: Seg = { rec, chunks: [], t0: now, last: now, spoke: false, send: false };
     m.cur = seg;
+    if (bargeNow.current) { seg.spoke = true; seg.last = now; bargeNow.current = false; }
+    if (bargeNow.current) { seg.spoke = true; seg.last = now; bargeNow.current = false; }
     rec.ondataavailable = e => { if (e.data?.size) seg.chunks.push(e.data); };
     rec.onstop = () => {
       const blob = new Blob(seg.chunks, { type: rec.mimeType || m.mime || "audio/webm" });
@@ -301,6 +475,40 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
       dbgAt.current = now;
       setDbg("mic " + Math.round(rms * 1000) + "/" + Math.round(thr * 1000) + " | audio " + m.ctx.state + " | heard " + (c.spoke ? "yes" : "no") + " | sent " + sentRef.current + " | server " + srvRef.current);
     }
+    if (speakingRef.current && !busyRef.current && bargeRef.current) {
+      const bt = Math.max(0.06, m.floor * 6);
+      if (rms > bt) {
+        if (!bargeSince.current) bargeSince.current = now;
+        if (now - bargeSince.current > 250) {
+          bargeSince.current = 0;
+          speakSeq.current++;
+          speakingRef.current = false;
+          try { window.speechSynthesis.cancel(); } catch { /* ignore */ }
+          followUntil.current = Date.now() + FOLLOW_MS;
+          bargeNow.current = true;
+          endSegment(false);
+          setPhase(p => (p === "listening" ? "hearing" : p));
+          return;
+        }
+      } else bargeSince.current = 0;
+    } else bargeSince.current = 0;
+    if (speakingRef.current && !busyRef.current && bargeRef.current) {
+      const bt = Math.max(0.06, m.floor * 6);
+      if (rms > bt) {
+        if (!bargeSince.current) bargeSince.current = now;
+        if (now - bargeSince.current > 250) {
+          bargeSince.current = 0;
+          speakSeq.current++;
+          speakingRef.current = false;
+          try { window.speechSynthesis.cancel(); } catch { /* ignore */ }
+          followUntil.current = Date.now() + FOLLOW_MS;
+          bargeNow.current = true;
+          endSegment(false);
+          setPhase(p => (p === "listening" ? "hearing" : p));
+          return;
+        }
+      } else bargeSince.current = 0;
+    } else bargeSince.current = 0;
     if (muted) { c.spoke = false; c.last = now; }
     else if (loud) { if (!c.spoke) setPhase(p => (p === "listening" ? "hearing" : p)); c.spoke = true; c.last = now; }
     else m.floor = m.floor * 0.95 + rms * 0.05;
@@ -402,13 +610,22 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
   // pause the nurse's mic while the prescription dialog uses it, then take it back
   useEffect(() => {
     if (!onRef.current) return;
-    if (busy) { closeMic(); setPhase("paused"); return; }
+    if (effBusy) { closeMic(); setPhase("paused"); return; }
     const t = window.setTimeout(async () => {
       if (!onRef.current || busyRef.current || mic.current) return;
       if (await openMic()) setPhase("listening"); else turnOff();
     }, 1200);
     return () => window.clearTimeout(t);
-  }, [busy]); // eslint-disable-line
+  }, [effBusy]); // eslint-disable-line
+
+  // follow-up dialog opens inside the prescription: keep listening for the days
+  useEffect(() => {
+    const o = () => { fuRef.current = true; setFu(true); if (onRef.current) say("Follow-up. Say 1 day, 2 days, 3 days, any number of days, or no follow-up."); };
+    const c = () => { fuRef.current = false; setFu(false); };
+    window.addEventListener("nurse:fu-open", o);
+    window.addEventListener("nurse:fu-close", c);
+    return () => { window.removeEventListener("nurse:fu-open", o); window.removeEventListener("nurse:fu-close", c); };
+  }, []); // eslint-disable-line
 
   // the nurse ends with the session
   useEffect(() => { if (closed && onRef.current) { turnOff(); setReply("Session ended. Nurse is off."); } }, [closed]); // eslint-disable-line
@@ -455,6 +672,10 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
       <p className="text-sm font-semibold text-gray-800">{on ? "Nurse is ON (tap to turn off)" : "Nurse is OFF (tap to turn on)"}</p>
       {on && <p className="text-sm text-red-600">{status[phase]}</p>}
       {on && dbg && <p className="text-[10px] font-mono text-gray-400">{dbg}</p>}
+      <label className="flex items-center justify-center gap-2 text-xs text-gray-600">
+        <input type="checkbox" checked={canBarge} onChange={e => setCanBarge(e.target.checked)} />
+        Allow interrupting the nurse
+      </label>
       <label className="flex items-center justify-center gap-2 text-xs text-gray-600">
         <input type="checkbox" checked={needWake} onChange={e => setNeedWake(e.target.checked)} />
         Say "Nurse" before each command
