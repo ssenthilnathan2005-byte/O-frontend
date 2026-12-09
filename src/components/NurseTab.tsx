@@ -116,6 +116,9 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
   const mic = useRef<MicState | null>(null);
   const queue = useRef<Promise<void>>(Promise.resolve());
   const failRef = useRef(0);
+  const saidRef = useRef("");
+  const saidAt = useRef(0);
+  const unkRef = useRef(0);
   const fuRef = useRef(false);
   const sentRef = useRef(0);
   const srvRef = useRef("-");
@@ -125,6 +128,9 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
 
   function say(msg: string) {
     setReply(msg);
+    if (Date.now() - saidAt.current > 20000) saidRef.current = "";
+    saidAt.current = Date.now();
+    saidRef.current = (saidRef.current + " " + msg).slice(-700);
     const seq = ++speakSeq.current;
     speakingRef.current = true;
     const done = () => {
@@ -175,6 +181,8 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
   function cancelCall() { setPending(null); say("Okay, cancelled."); }
 
   function handle(text: string) {
+    const prevUnk = unkRef.current;
+    unkRef.current = 0;
     const t = text.toLowerCase();
     const n = nurseRef.current;
     const p = pendingRef.current;
@@ -392,7 +400,11 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
       say(hit.say); navRef.current(hit.tab); return;
     }
     if (/\b(revenue|billing|income|inventory|stock|pharmacy|ipd|inward|wards?|beds?|attendance|staff|front desk|hospital management|hr)\b/.test(t)) return say("I cannot open that. I only help with your consultation work.");
-    say("Sorry doctor, I did not understand. You can say: let the next patient in, how many are waiting, write the prescription, take a 10 minute break, or mark leave for tomorrow.");
+    unkRef.current = prevUnk + 1;
+    if (unkRef.current === 1) return say("Sorry, say that again.");
+    if (unkRef.current === 2) return say("Sorry doctor. Try: call the next patient, or how many are waiting.");
+    followUntil.current = 0;
+    return say("Say Nurse, then your command.");
   }
 
   const NUMW: Record<string, number> = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
@@ -500,6 +512,15 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
   function onTranscript(raw: string) {
     const text = raw.trim();
     if (!text || JUNK.test(text)) return;
+    const lowT = text.toLowerCase();
+    if (/did not understand|say that again|i cannot open that|say nurse, then your command|nurse is on/.test(lowT)) return;
+    const normW = (x: string) => x.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+    const ws = normW(text).split(" ").filter(w => w.length > 2);
+    if (ws.length >= 3 && Date.now() - saidAt.current < 20000) {
+      const said = " " + normW(saidRef.current) + " ";
+      const hit = ws.filter(w => said.includes(" " + w + " ")).length;
+      if (hit / ws.length >= 0.7) return;
+    }
     setHeard(text);
     const inFollow = pendingRef.current !== null || fuRef.current || Date.now() < followUntil.current;
     let cmd = text;
@@ -529,7 +550,6 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
     const now = Date.now();
     const seg: Seg = { rec, chunks: [], t0: now, last: now, spoke: false, send: false };
     m.cur = seg;
-    if (bargeNow.current) { seg.spoke = true; seg.last = now; bargeNow.current = false; }
     if (bargeNow.current) { seg.spoke = true; seg.last = now; bargeNow.current = false; }
     rec.ondataavailable = e => { if (e.data?.size) seg.chunks.push(e.data); };
     rec.onstop = () => {
@@ -565,27 +585,10 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
       setDbg("mic " + Math.round(rms * 1000) + "/" + Math.round(thr * 1000) + " | audio " + m.ctx.state + " | heard " + (c.spoke ? "yes" : "no") + " | sent " + sentRef.current + " | server " + srvRef.current);
     }
     if (speakingRef.current && !busyRef.current && bargeRef.current) {
-      const bt = Math.max(0.06, m.floor * 6);
+      const bt = Math.max(0.1, m.floor * 8);
       if (rms > bt) {
         if (!bargeSince.current) bargeSince.current = now;
-        if (now - bargeSince.current > 250) {
-          bargeSince.current = 0;
-          speakSeq.current++;
-          speakingRef.current = false;
-          try { window.speechSynthesis.cancel(); } catch { /* ignore */ }
-          followUntil.current = Date.now() + FOLLOW_MS;
-          bargeNow.current = true;
-          endSegment(false);
-          setPhase(p => (p === "listening" ? "hearing" : p));
-          return;
-        }
-      } else bargeSince.current = 0;
-    } else bargeSince.current = 0;
-    if (speakingRef.current && !busyRef.current && bargeRef.current) {
-      const bt = Math.max(0.06, m.floor * 6);
-      if (rms > bt) {
-        if (!bargeSince.current) bargeSince.current = now;
-        if (now - bargeSince.current > 250) {
+        if (now - bargeSince.current > 350) {
           bargeSince.current = 0;
           speakSeq.current++;
           speakingRef.current = false;
