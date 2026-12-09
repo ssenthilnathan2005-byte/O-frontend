@@ -1461,7 +1461,7 @@ export default function DoctorDashboard() {
       </aside>
 
       <div className="flex-1 min-w-0">
-      <div className="sticky top-2 z-40 h-0 flex justify-end pr-2">
+      <div className="sticky top-2 z-40 h-0 flex justify-start pl-2 md:hidden">
         <button
           type="button"
           aria-label={sidebarOpen ? "Hide menu" : "Show menu"}
