@@ -119,6 +119,8 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
   const saidRef = useRef("");
   const saidAt = useRef(0);
   const unkRef = useRef(0);
+  const mountedRef = useRef(true);
+  const pendingAt = useRef(0);
   const fuRef = useRef(false);
   const sentRef = useRef(0);
   const srvRef = useRef("-");
@@ -127,6 +129,7 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
   const lockRef = useRef<any>(null);
 
   function say(msg: string) {
+    if (!mountedRef.current) return;
     setReply(msg);
     if (Date.now() - saidAt.current > 20000) saidRef.current = "";
     saidAt.current = Date.now();
@@ -143,7 +146,7 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
     // some phones never report the end of speech; do not stay deaf
     window.setTimeout(done, Math.min(15000, 2500 + msg.length * 90));
   }
-  function setPending(p: Pending | null) { pendingRef.current = p; setPendingAct(p); }
+  function setPending(p: Pending | null) { pendingRef.current = p; pendingAt.current = Date.now(); setPendingAct(p); }
 
   function confirmCall() {
     const p = pendingRef.current;
@@ -186,12 +189,13 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
     const t = text.toLowerCase();
     const n = nurseRef.current;
     const p = pendingRef.current;
+    if (p && Date.now() - pendingAt.current > 30000) { setPending(null); handle(canon(text)); return; }
     const withName = (k: number) => { const nm = n.nameOf(k); return "token " + k + (nm ? ", " + nm : ""); };
     if (fuRef.current) {
       const words: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, ten: 10, fifteen: 15 };
       const fire = (d: number, msg: string) => { window.dispatchEvent(new CustomEvent("nurse:followup", { detail: { days: d } })); say(msg); };
       if (/\b(no|none|without|skip|not needed)\b/.test(t)) return fire(0, "No follow-up.");
-      const raw = t.match(/(\d{1,3})/)?.[1] ?? Object.keys(words).find(k => new RegExp("\\b" + k + "\\b").test(t));
+      const raw = digitize(t).match(/(\d{1,3})/)?.[1] ?? Object.keys(words).find(k => new RegExp("\\b" + k + "\\b").test(t));
       const d = raw === undefined ? NaN : (words[raw] ?? Number(raw));
       if (!(d >= 1)) return say("Say 1 day, 2 days, 3 days, a number of days, or no follow-up.");
       const days = Math.min(d, 365);
@@ -734,12 +738,15 @@ export default function NurseTab({ onNavigate, nurse, busy = false, closed = fal
     return () => document.removeEventListener("visibilitychange", onVis);
   }, []); // eslint-disable-line
 
-  useEffect(() => () => {
+  useEffect(() => { mountedRef.current = true; return () => {
+    mountedRef.current = false;
+    speakSeq.current++;
+    speakingRef.current = false;
     onRef.current = false;
     closeMic();
     try { window.speechSynthesis.cancel(); } catch { /* ignore */ }
     releaseWakeLock();
-  }, []); // eslint-disable-line
+  }; }, []); // eslint-disable-line
 
   const status: Record<typeof phase, string> = {
     off: "",
