@@ -1,5 +1,5 @@
 import { shortPhone } from "../lib/utils";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Item = {
   bookingId: string; patientId: string; patientName: string; phone: string;
@@ -28,6 +28,50 @@ export default function FollowUpsPanel() {
       })
       .catch((e) => { if (e.name !== "AbortError") setError(e.message || "Could not load follow-ups"); });
     return () => ctrl.abort();
+  }, []);
+
+  const itemsRef = useRef<Item[] | null>(null); itemsRef.current = items;
+  useEffect(() => {
+    const reply = (text: string) => { window.dispatchEvent(new CustomEvent("nurse:followups-reply", { detail: { text } })); };
+    const names = (a: Item[], f: (i: Item) => string) => a.slice(0, 5).map(f).join(", ") + (a.length > 5 ? " and " + (a.length - 5) + " more" : "");
+    const answer = (t: string) => {
+      const list = itemsRef.current || [];
+      const od = list.filter((i) => i.state === "overdue");
+      const dt = list.filter((i) => i.state === "due_today");
+      const up = list.filter((i) => i.state === "upcoming");
+      const who = /\b(who|read|tell|list|names?)\b/.test(t);
+      if (!list.length) { reply("There are no pending follow-ups."); return; }
+      if (/\b(overdue|late|missed|not come|didnt come)\b/.test(t)) {
+        if (!od.length) { reply("No overdue follow-ups."); return; }
+        reply(od.length + " overdue" + (who ? ": " + names(od, (i) => i.patientName + ", " + i.daysOverdue + " days late") : "."));
+        return;
+      }
+      if (/\b(today|due)\b/.test(t)) {
+        if (!dt.length) { reply("No follow-ups are due today."); return; }
+        reply(dt.length + " due today" + (who ? ": " + names(dt, (i) => i.patientName) : "."));
+        return;
+      }
+      if (/\b(upcoming|coming|tomorrow|soon|later|next)\b/.test(t)) {
+        if (!up.length) { reply("No upcoming follow-ups."); return; }
+        reply(up.length + " upcoming" + (who ? ": " + names(up, (i) => i.patientName + ", in " + i.daysToGo + " days") : "."));
+        return;
+      }
+      const head = od.length + " overdue, " + dt.length + " due today, " + up.length + " upcoming.";
+      const hot = [...dt, ...od];
+      reply(head + (who && hot.length ? " Needing attention: " + names(hot, (i) => i.patientName) + "." : ""));
+    };
+    const h = (e: any) => {
+      const t = String(e?.detail?.text || "").toLowerCase();
+      let tries = 0;
+      const go = () => {
+        if (itemsRef.current) { answer(t); return; }
+        if (++tries > 8) { reply("The follow-ups are still loading. Please ask again."); return; }
+        window.setTimeout(go, 500);
+      };
+      go();
+    };
+    window.addEventListener("nurse:followups", h);
+    return () => window.removeEventListener("nurse:followups", h);
   }, []);
 
   if (error) return <p className="text-sm text-red-600 p-4">{error}</p>;
