@@ -1071,7 +1071,7 @@ export default function DoctorDashboard() {
     }
   }
 
-  async function handleCloseSession() {
+  async function handleCloseSession(reasonOverride?: unknown) {
     const sessionLabel = getSessionLabel(regSession, doctor?.sessionTimings);
     if (carryMode && carryTarget) {
       const moved = waitingTokens;
@@ -1089,7 +1089,7 @@ export default function DoctorDashboard() {
       }
       return;
     }
-    closeSession(sessionId, closeReason.trim());
+    closeSession(sessionId, (typeof reasonOverride === "string" ? reasonOverride : closeReason).trim());
     toast.success(
       "Session closed. Patients have been notified and refunds will be processed for paid tokens.",
     );
@@ -1273,6 +1273,60 @@ export default function DoctorDashboard() {
     nameOf: (num: number): string =>
       getBookingsForSession(sessionId).find((b) => b.tokenNumber === num)?.patientName || "",
     call: (num: number) => proceedWithRegulate(num),
+    blocked: (): string | null => {
+      if (!doctor) return "Your profile is not loaded yet.";
+      if (isClosed || cancelled) return "This session is closed.";
+      if (breakState?.onBreak) return "You are on break. Resume consultation first.";
+      if (!isSessionAccessibleNow) return "This session is not open for regulating yet.";
+      return null;
+    },
+    canCall: (num: number): boolean => ["red", "yellow", "unvisited"].includes(String((statuses as any)[num])),
+    canSkip: (num: number): boolean => ["red", "yellow", "orange"].includes(String((statuses as any)[num])),
+    skip: (num: number) => {
+      skipToken(sessionId, num);
+      toast.success(`Token #${num} marked unavailable.`);
+    },
+    complete: (): string => {
+      const e = Object.entries(statuses).find(([, st]) => st === "orange");
+      if (!e) return "No patient is with you.";
+      const num = Number(e[0]);
+      if (hasPharmacy) {
+        setTokenDialog({ open: false, tokenNum: num });
+        setCompletionMode("normal");
+        setNurseAuto(true);
+        setShowPrescription(true);
+        return "Token " + num + ". Please give the prescription first.";
+      }
+      completeCurrentToken(sessionId);
+      toast.success(`Token #${num} consultation completed`);
+      return "Token " + num + " completed.";
+    },
+    sessionLabel: (): string => getSessionLabel(regSession, doctor?.sessionTimings),
+    previous: () => {
+      if (!doctor) return null;
+      const prev = (doctor.sessions as string[])
+        .filter((x) => sessionStartMinutes(x) < sessionStartMinutes(regSession))
+        .sort((a, b) => sessionStartMinutes(b) - sessionStartMinutes(a))[0];
+      if (!prev) return null;
+      const v = Object.values(tokenStates[makeSessionId(doctor.id, regDate, prev)]?.tokenStatuses ?? {}) as string[];
+      const n = (x: string) => v.filter((y) => y === x).length;
+      return {
+        label: getSessionLabel(prev as SessionType, doctor.sessionTimings),
+        seen: n("green"), waiting: n("red") + n("yellow"), ongoing: n("orange"), skipped: n("unvisited"),
+      };
+    },
+    day: () => {
+      const tot = { seen: 0, waiting: 0, ongoing: 0, skipped: 0 };
+      if (!doctor) return tot;
+      for (const x of doctor.sessions as string[]) {
+        const v = Object.values(tokenStates[makeSessionId(doctor.id, regDate, x)]?.tokenStatuses ?? {}) as string[];
+        const n = (y: string) => v.filter((z) => z === y).length;
+        tot.seen += n("green"); tot.waiting += n("red") + n("yellow"); tot.ongoing += n("orange"); tot.skipped += n("unvisited");
+      }
+      return tot;
+    },
+    closeInfo: () => ({ waiting: waitingTokens, carryLabel: carryMode ? carryTargetLabel : "" }),
+    closeSession: (reason: string) => { void handleCloseSession(reason); },
     prescribe: (): string => {
       const e = Object.entries(statuses).find(([, s]) => s === "orange");
       if (!e) return "No patient is with you. Say call the next patient first.";
@@ -2029,7 +2083,7 @@ export default function DoctorDashboard() {
         <PrescriptionPresetsManager doctor={doctor} />
       </TabsContent>
 
-      <TabsContent value="nurse"><NurseTab onNavigate={goDoctorTab} nurse={nurseApi} /></TabsContent>
+      <TabsContent value="nurse" forceMount className="data-[state=inactive]:hidden"><NurseTab onNavigate={goDoctorTab} nurse={nurseApi} busy={showPrescription} closed={isClosed || cancelled} /></TabsContent>
       <TabsContent value="intakevitals"><DoctorIntakeVitals /></TabsContent>
       <TabsContent value="profile">
           <div className="space-y-4">
