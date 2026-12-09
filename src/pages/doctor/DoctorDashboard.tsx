@@ -1461,6 +1461,17 @@ export default function DoctorDashboard() {
       </aside>
 
       <div className="flex-1 min-w-0">
+      <div className="sticky top-2 z-40 h-0 flex justify-end pr-2">
+        <button
+          type="button"
+          aria-label={sidebarOpen ? "Hide menu" : "Show menu"}
+          title={sidebarOpen ? "Hide menu" : "Show menu"}
+          onClick={() => window.dispatchEvent(new Event("doctor-sidebar-toggle"))}
+          className="w-9 h-9 rounded-full bg-teal-600 text-white shadow-md flex items-center justify-center text-lg leading-none"
+        >
+          {sidebarOpen ? "\u2039" : "\u2630"}
+        </button>
+      </div>
 
       <div className={`${sidebarOpen ? "max-w-5xl mx-auto px-3 sm:px-4" : "w-full px-3 sm:px-6"} py-6 sm:py-8`}>
       {/* Title card */}
