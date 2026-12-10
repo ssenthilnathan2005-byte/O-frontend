@@ -1,3 +1,4 @@
+import HospitalRating from "@/components/HospitalRating";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, BedDouble, Calendar, ChevronRight, ExternalLink, FlaskConical, Globe, LogIn, Phone, User } from "lucide-react";
 import { motion } from "motion/react";
@@ -262,7 +263,7 @@ export default function HospitalDoctorsPage({ id }: Props) {
         >
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
           <div className="relative">
-            <h1 className="text-xl sm:text-2xl font-bold text-white">{hospital.name}</h1>
+            <div className="flex flex-wrap items-center gap-2"><h1 className="text-xl sm:text-2xl font-bold text-white">{hospital.name}</h1><HospitalRating hospital={hospital} onDark /></div>
             <p className="text-white/80 text-sm flex items-center gap-3 mt-0.5">
               <span>{hospital.area}</span>
               <span>· {hospitalDoctors.length} Doctors</span>
@@ -274,7 +275,7 @@ export default function HospitalDoctorsPage({ id }: Props) {
           className={`h-28 sm:h-36 rounded-2xl bg-gradient-to-br ${(hospital as any).gradient || "from-teal-400 to-teal-600"} flex items-end p-4 sm:p-6 mb-6`}
         >
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-white">{hospital.name}</h1>
+            <div className="flex flex-wrap items-center gap-2"><h1 className="text-xl sm:text-2xl font-bold text-white">{hospital.name}</h1><HospitalRating hospital={hospital} onDark /></div>
             <p className="text-white/80 text-sm">
               {hospital.area} · {hospitalDoctors.length} Doctors
             </p>
