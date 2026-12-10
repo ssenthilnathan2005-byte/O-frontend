@@ -62,6 +62,7 @@ import LocationAlwaysPrompt from "./components/LocationAlwaysPrompt";
 import { RouterProvider, useRouter } from "./router/RouterContext";
 import { ownerOf, rememberNext, resolveAccess, takeNext } from "./router/routes";
 import PrescriptionAlert from "./components/PrescriptionAlert";
+import ReviewDialog from "./components/ReviewDialog";
 
 function resolvePhotoUrl(url: string | null | undefined): string | null {
   if (!url) return null;
@@ -611,6 +612,7 @@ function AppRoutes() {
       <BedStatusWatcher />
       <LocationAlwaysPrompt enabled={user?.role === "patient"} />
       <PrescriptionAlert enabled={user?.role === "patient"} />
+      <ReviewDialog enabled={user?.role === "patient"} />
     </div>
   );
 }

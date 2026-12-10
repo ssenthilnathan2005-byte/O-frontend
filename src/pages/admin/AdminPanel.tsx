@@ -34,6 +34,8 @@ import AdminLabBookings from "./AdminLabBookings";
 import AdminBilling from "./AdminBilling";
 import AdminPatients from "./AdminPatients";
 import AdminPharmacies from "./AdminPharmacies";
+import AdminReviews from "./AdminReviews";
+import { Star } from "lucide-react";
 
 const NAV_ITEMS = [
   { path: "/super-admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -41,6 +43,7 @@ const NAV_ITEMS = [
   { path: "/super-admin/doctors", label: "Doctors", icon: UserCog },
   { path: "/super-admin/patients", label: "Patients", icon: Users },
   { path: "/super-admin/bookings", label: "Bookings", icon: BookOpen },
+  { path: "/super-admin/reviews", label: "Ratings", icon: Star },
   { path: "/super-admin/lab-bookings", label: "Lab Bookings", icon: ClipboardList },
   { path: "/super-admin/billing", label: "Billing", icon: IndianRupee },
   { path: "/super-admin/pharmacies", label: "Pharmacies", icon: Pill },
@@ -84,6 +87,8 @@ export default function AdminPanel() {
 
   function renderContent() {
     switch (route.path) {
+      case "/super-admin/reviews":
+        return <AdminReviews />;
       case "/super-admin/hospitals":
         return <AdminHospitals />;
       case "/super-admin/doctors":
