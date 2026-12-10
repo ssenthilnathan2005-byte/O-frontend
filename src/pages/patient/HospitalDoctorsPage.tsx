@@ -132,7 +132,8 @@ export default function HospitalDoctorsPage({ id }: Props) {
   // Waiting = red/yellow (in queue) + orange (with doctor) + filled priority slots.
   // Before the session starts, the wait is counted from the start time.
   // Once it starts (or the doctor starts early), each patient seen reduces the wait.
-  function sessionQueueInfo(doctor: Doctor, sess: SessionType, today: string): { tone: "teal" | "gray" | "red"; text: string } | null {
+  type QueueTone = "green" | "amber" | "orange" | "gray" | "red";
+  function sessionQueueInfo(doctor: Doctor, sess: SessionType, today: string): { tone: QueueTone; badge: string; note: string; live: boolean } | null {
     const t = resolveSessionTiming(today, sess, (doctor as any).scheduleConfig, (doctor as any).sessionTimings);
     if (!t) return null;
     const sid = `${doctor.id}_${today}_${sess}`;
@@ -156,17 +157,19 @@ export default function HospitalDoctorsPage({ id }: Props) {
     const wait = waiting * avg;
     const started = nowTick >= startMs || seen > 0 || (state?.currentToken ?? null) !== null;
 
-    if (isSessionCancelled(doctor.id, today, sess)) return { tone: "red", text: "Cancelled today" };
-    if (state?.isClosed || nowTick >= closeMs) return { tone: "gray", text: "Booking closed for today" };
-    if (capacity && booked >= capacity) return { tone: "red", text: `Full \u00b7 ${booked}/${capacity} booked` };
+    // Short badge + one small note. Badge colour: up to 15 min green, up to 45 min amber, more orange.
+    const waitTone: QueueTone = wait <= 15 ? "green" : wait <= 45 ? "amber" : "orange";
+    if (isSessionCancelled(doctor.id, today, sess)) return { tone: "red", badge: "Cancelled", note: "", live: false };
+    if (state?.isClosed || nowTick >= closeMs) return { tone: "gray", badge: "Closed", note: "", live: false };
+    if (capacity && booked >= capacity) return { tone: "red", badge: "Full", note: `${booked} booked`, live: false };
     if (!started) {
       return waiting === 0
-        ? { tone: "teal", text: "No bookings yet \u00b7 you'd be first" }
-        : { tone: "teal", text: `${booked} booked \u00b7 ~${fmtWait(wait)} wait after it starts` };
+        ? { tone: "green", badge: "No wait", note: "Be the first", live: false }
+        : { tone: waitTone, badge: `~${fmtWait(wait)}`, note: `${booked} booked`, live: false };
     }
     return waiting === 0
-      ? { tone: "teal", text: `In progress \u00b7 no one waiting${seen ? ` \u00b7 ${seen} seen` : ""}` }
-      : { tone: "teal", text: `In progress \u00b7 ${waiting} waiting \u00b7 ~${fmtWait(wait)} wait if you book now` };
+      ? { tone: "green", badge: "No wait", note: "Live now", live: true }
+      : { tone: waitTone, badge: `~${fmtWait(wait)}`, note: `Live \u00b7 ${waiting} waiting`, live: true };
   }
 
   if (!hospital)
@@ -428,14 +431,33 @@ export default function HospitalDoctorsPage({ id }: Props) {
                                 getSessionLabelForDate(today, sess as SessionType, (doctor as any).scheduleConfig, doctor.sessionTimings),
                               );
                               const q = sessionQueueInfo(doctor, sess as SessionType, today);
-                              const qTone = q?.tone === "red" ? "text-red-600" : q?.tone === "gray" ? "text-gray-400" : "text-teal-700";
+                              const WAIT_BADGE: Record<string, string> = {
+                                green: "bg-green-100 text-green-700",
+                                amber: "bg-amber-100 text-amber-800",
+                                orange: "bg-orange-100 text-orange-700",
+                                red: "bg-red-100 text-red-700",
+                                gray: "bg-gray-100 text-gray-500",
+                              };
                               return (
-                                <div key={sess} className="py-1.5">
-                                  <div className="flex items-center justify-between">
-                                    <span className="text-sm text-gray-800">{name}</span>
-                                    <span className="text-xs text-gray-500">{time}</span>
+                                <div key={sess} className="flex items-center justify-between gap-3 py-2" data-ocid="doctor.session_wait">
+                                  <div className="min-w-0">
+                                    <p className="text-sm font-medium text-gray-800">{name}</p>
+                                    <p className="text-xs text-gray-500">
+                                      {time}
+                                      {q?.note ? (
+                                        <span className={q.live ? "text-green-700 font-medium" : ""}>
+                                          {" \u00b7 "}
+                                          {q.live && <span className="inline-block w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse mr-1 align-middle" />}
+                                          {q.note}
+                                        </span>
+                                      ) : null}
+                                    </p>
                                   </div>
-                                  {q && <p className={`mt-0.5 text-xs ${qTone}`} data-ocid="doctor.session_wait">{q.text}</p>}
+                                  {q && (
+                                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap ${WAIT_BADGE[q.tone]}`}>
+                                      {q.badge}
+                                    </span>
+                                  )}
                                 </div>
                               );
                             })}
