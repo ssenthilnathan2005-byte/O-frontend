@@ -40,7 +40,7 @@ export async function registerServiceWorker(): Promise<ServiceWorkerRegistration
   if (swRegistration) return swRegistration;
 
   try {
-    swRegistration = await navigator.serviceWorker.register("/firebase-messaging-sw.js");
+    const registered = await navigator.serviceWorker.register("/firebase-messaging-sw.js"); swRegistration = (await navigator.serviceWorker.ready) ?? registered;
     return swRegistration;
   } catch (err) {
     console.error("[push] Service worker registration failed:", err);
