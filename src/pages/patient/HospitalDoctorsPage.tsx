@@ -14,7 +14,7 @@ function resolvePhotoUrl(url: string | null | undefined): string | null {
   const base = (import.meta.env.VITE_API_URL as string || "").replace(/\/api$/, "");
   return base ? `${base}${url}` : url;
 }
-import { getSessionLabelForDate } from "../../data/seed";
+import { getSessionLabelForDate, resolveSessionTiming } from "../../data/seed";
 import { useRouter } from "../../router/RouterContext";
 import type { Doctor, Hospital } from "../../api";
 import * as apiClient from "../../api";
@@ -86,6 +86,88 @@ export default function HospitalDoctorsPage({ id }: Props) {
     return () => { stop = true; };
   }, [id, !!storeHospital]); // eslint-disable-line
   const hospitalDoctors = doctors.filter((d) => d.hospitalId === id && d.isAvailable !== false);
+
+  // -- Live queue for today's sessions (drives the wait estimate on each card) --
+  // Polls every 20s while the page is visible; skips sessions whose booking has closed.
+  const [liveQueues, setLiveQueues] = useState<Record<string, apiClient.SessionTokenState | null>>({});
+  const [nowTick, setNowTick] = useState(() => Date.now());
+  const queueKey = hospitalDoctors.map((d) => `${d.id}:${(d.sessions || []).join(",")}`).join("|");
+  useEffect(() => {
+    if (!queueKey) return;
+    let stop = false;
+    const load = () => {
+      if (document.visibilityState === "hidden") return;
+      const now = Date.now();
+      setNowTick(now);
+      const today = new Date(now).toLocaleDateString("en-CA");
+      for (const d of hospitalDoctors) {
+        for (const s of (d.sessions || []) as SessionType[]) {
+          const t = resolveSessionTiming(today, s, (d as any).scheduleConfig, (d as any).sessionTimings);
+          if (t) {
+            const [eh, em] = t.end.split(":").map(Number);
+            const end = new Date(now); end.setHours(eh, (em || 0) - 10, 0, 0);
+            if (now >= end.getTime()) continue;
+          }
+          const sid = `${d.id}_${today}_${s}`;
+          apiClient.tokens.getState(sid)
+            .then((st) => { if (!stop) setLiveQueues((p) => ({ ...p, [sid]: st ?? null })); })
+            .catch(() => {});
+        }
+      }
+    };
+    load();
+    const timer = window.setInterval(load, 20_000);
+    const onVis = () => { if (document.visibilityState === "visible") load(); };
+    document.addEventListener("visibilitychange", onVis);
+    return () => { stop = true; window.clearInterval(timer); document.removeEventListener("visibilitychange", onVis); };
+  }, [queueKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function fmtWait(m: number) {
+    if (m < 60) return `${m} min`;
+    const h = Math.floor(m / 60), r = m % 60;
+    return r ? `${h} hr ${r} min` : `${h} hr`;
+  }
+
+  // Per-session line: booked count + estimated wait if you book now.
+  // Waiting = red/yellow (in queue) + orange (with doctor) + filled priority slots.
+  // Before the session starts, the wait is counted from the start time.
+  // Once it starts (or the doctor starts early), each patient seen reduces the wait.
+  function sessionQueueInfo(doctor: Doctor, sess: SessionType, today: string): { tone: "teal" | "gray" | "red"; text: string } | null {
+    const t = resolveSessionTiming(today, sess, (doctor as any).scheduleConfig, (doctor as any).sessionTimings);
+    if (!t) return null;
+    const sid = `${doctor.id}_${today}_${sess}`;
+    const state = tokenStates[sid] ?? liveQueues[sid] ?? null;
+    const [y, mo, d] = today.split("-").map(Number);
+    const [sh, sm] = t.start.split(":").map(Number);
+    const [eh, em] = t.end.split(":").map(Number);
+    const startMs = new Date(y, mo - 1, d, sh, sm || 0, 0, 0).getTime();
+    const closeMs = new Date(y, mo - 1, d, eh, (em || 0) - 10, 0, 0).getTime();
+    const statuses = Object.values(state?.tokenStatuses || {});
+    const booked = statuses.length;
+    const seen = statuses.filter((s) => s === "green").length;
+    const waiting = statuses.filter((s) => s === "red" || s === "yellow" || s === "orange").length
+      + Object.values(state?.prioritySlots || {}).filter((p) => !!p && !!p.patientName && p.status !== "completed").length;
+    const cfg = (doctor as any).scheduleConfig;
+    const dow = new Date(y, mo - 1, d).getDay();
+    const entry = cfg?.[dow === 0 || dow === 6 ? "weekend" : "weekday"]?.[sess];
+    const cnt = typeof entry === "object" ? entry?.count : entry;
+    const capacity = cnt !== undefined && cnt !== null && Number.isFinite(Number(cnt)) ? Number(cnt) : doctor.tokensPerSession;
+    const avg = Math.max(1, Math.round(Number((doctor as any).avgMinutesPerPatient) || 5));
+    const wait = waiting * avg;
+    const started = nowTick >= startMs || seen > 0 || (state?.currentToken ?? null) !== null;
+
+    if (isSessionCancelled(doctor.id, today, sess)) return { tone: "red", text: "Cancelled today" };
+    if (state?.isClosed || nowTick >= closeMs) return { tone: "gray", text: "Booking closed for today" };
+    if (capacity && booked >= capacity) return { tone: "red", text: `Full \u00b7 ${booked}/${capacity} booked` };
+    if (!started) {
+      return waiting === 0
+        ? { tone: "teal", text: "No bookings yet \u00b7 you'd be first" }
+        : { tone: "teal", text: `${booked} booked \u00b7 ~${fmtWait(wait)} wait after it starts` };
+    }
+    return waiting === 0
+      ? { tone: "teal", text: `In progress \u00b7 no one waiting${seen ? ` \u00b7 ${seen} seen` : ""}` }
+      : { tone: "teal", text: `In progress \u00b7 ${waiting} waiting \u00b7 ~${fmtWait(wait)} wait if you book now` };
+  }
 
   if (!hospital)
     return lookup === "checking" ? (
@@ -345,10 +427,15 @@ export default function HospitalDoctorsPage({ id }: Props) {
                               const { name, time } = splitSessionLabel(
                                 getSessionLabelForDate(today, sess as SessionType, (doctor as any).scheduleConfig, doctor.sessionTimings),
                               );
+                              const q = sessionQueueInfo(doctor, sess as SessionType, today);
+                              const qTone = q?.tone === "red" ? "text-red-600" : q?.tone === "gray" ? "text-gray-400" : "text-teal-700";
                               return (
-                                <div key={sess} className="flex items-center justify-between py-1.5">
-                                  <span className="text-sm text-gray-800">{name}</span>
-                                  <span className="text-xs text-gray-500">{time}</span>
+                                <div key={sess} className="py-1.5">
+                                  <div className="flex items-center justify-between">
+                                    <span className="text-sm text-gray-800">{name}</span>
+                                    <span className="text-xs text-gray-500">{time}</span>
+                                  </div>
+                                  {q && <p className={`mt-0.5 text-xs ${qTone}`} data-ocid="doctor.session_wait">{q.text}</p>}
                                 </div>
                               );
                             })}
