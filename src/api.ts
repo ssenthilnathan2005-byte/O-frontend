@@ -766,6 +766,12 @@ export const accessRequests = {
     patch<{ ok: boolean }>(`/access-requests/${encodeURIComponent(id)}`, b),
 };
 
+// -- Hospital reviews (founder Ratings page)
+export const reviews = {
+  founderSummary: () => get<any>("/reviews/founder/summary"),
+  founderHospital: (id: string) => get<any>(`/reviews/founder/hospital/${encodeURIComponent(id)}`),
+};
+
 // -- Patient password (Google users set one; others change it)
 export const setPatientPassword = (newPassword: string) =>
   post<{ success: boolean }>("/auth/patient/set-password", { newPassword });
