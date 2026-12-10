@@ -12,7 +12,7 @@ import { useStore } from "../../context/StoreContext";
 import { useRouter } from "../../router/RouterContext";
 import {
   getAvailableDates, getSessionLabel, getSessionLabelForDate,
-  isSessionAvailable, isSessionAvailableForDate, makeSessionId,
+  isSessionAvailable, isSessionAvailableForDate, makeSessionId, resolveSessionTiming,
 } from "../../data/seed";
 import { getSymptomsForSpecialty } from "../../data/doctorSymptoms";
 import type { Doctor, Hospital, FamilyMember } from "../../api";
@@ -200,6 +200,71 @@ export default function BookingDialog({ doctor, hospital, open, onClose, maxDate
     const state = tokenStates[sid];
     if (state) return Object.keys(state.tokenStatuses).length;
     return bookings.filter(b => b.sessionId === sid && b.paymentDone && b.status !== "cancelled").length;
+  }
+
+  // -- Estimated wait ----------------------------------------------------------
+  // Clock tick so the estimate stays fresh while the dialog is open.
+  const [nowTick, setNowTick] = useState(() => Date.now());
+  useEffect(() => {
+    if (!open) return;
+    setNowTick(Date.now());
+    const t = window.setInterval(() => setNowTick(Date.now()), 30_000);
+    return () => window.clearInterval(t);
+  }, [open]);
+
+  // Load the live queue for the chosen date (the preload above only covers today).
+  useEffect(() => {
+    if (!open || !selectedDate) return;
+    for (const s of doctor.sessions as SessionType[]) {
+      getOrCreateTokenState(makeSessionId(doctor.id, selectedDate, s), doctor.id, selectedDate, s);
+    }
+  }, [open, selectedDate, doctor.id, doctor.sessions]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Patients still waiting = red/yellow (waiting) + orange (with doctor now) + filled priority slots.
+  // Before the session starts the wait is counted from the start time; during the session, from now.
+  function getWaitInfo(date: string, session: string) {
+    if (!date || !session) return null;
+    const avg = Math.max(1, Math.round(Number((doctor as any).avgMinutesPerPatient) || 5));
+    const state = tokenStates[makeSessionId(doctor.id, date, session)];
+    let ahead: number;
+    if (state) {
+      ahead = Object.values(state.tokenStatuses || {})
+        .filter((s) => s === "red" || s === "yellow" || s === "orange").length;
+      ahead += Object.values(state.prioritySlots || {})
+        .filter((p) => !!p && !!p.patientName && p.status !== "completed").length;
+    } else {
+      ahead = getBookedCount(date, session);
+    }
+    const times = resolveSessionTiming(date, session as SessionType, (doctor as any).scheduleConfig, (doctor as any).sessionTimings);
+    let startMs: number | null = null;
+    if (times) {
+      const [y, mo, d] = date.split("-").map(Number);
+      const [h, m] = times.start.split(":").map(Number);
+      startMs = new Date(y, mo - 1, d, h, m || 0, 0, 0).getTime();
+    }
+    const beforeStart = startMs !== null && nowTick < startMs;
+    const waitMins = ahead * avg;
+    const fmt = (ms: number) => new Date(ms).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true }).toUpperCase();
+    const turnAt = fmt((beforeStart ? (startMs as number) : nowTick) + waitMins * 60_000);
+    const startsAt = startMs !== null ? fmt(startMs) : "";
+    return { ahead, avg, waitMins, beforeStart, turnAt, startsAt };
+  }
+  function fmtMins(m: number) {
+    if (m < 60) return `${m} min`;
+    const h = Math.floor(m / 60), r = m % 60;
+    return r ? `${h} hr ${r} min` : `${h} hr`;
+  }
+  function waitShort(w: NonNullable<ReturnType<typeof getWaitInfo>>) {
+    const ahead = `${w.ahead} ahead`;
+    if (w.ahead === 0) return w.beforeStart ? "No wait \u00b7 first in line" : "No wait \u00b7 you're next";
+    return w.beforeStart
+      ? `~${fmtMins(w.waitMins)} after session starts \u00b7 ${ahead}`
+      : `~${fmtMins(w.waitMins)} wait \u00b7 ${ahead}`;
+  }
+  function waitDetail(w: NonNullable<ReturnType<typeof getWaitInfo>>) {
+    const who = `${w.ahead} patient${w.ahead === 1 ? "" : "s"} ahead of you`;
+    if (w.beforeStart) return `${who} \u00b7 session starts ${w.startsAt} \u00b7 your turn around ${w.turnAt}`;
+    return `${who} \u00b7 your turn around ${w.turnAt}`;
   }
 
   // Same patient already booked in the chosen session (server rejects this at the last step).
@@ -632,6 +697,10 @@ export default function BookingDialog({ doctor, hospital, open, onClose, maxDate
                            : `${booked} / ${sessionCapacity} Booked`}
                         </span>
                       </div>
+                      {!unavailable && (() => {
+                        const w = getWaitInfo(selectedDate, session);
+                        return w ? <p className="mt-1.5 pl-6 text-xs text-gray-500">{waitShort(w)}</p> : null;
+                      })()}
                     </button>
                   );
                 })}
@@ -662,6 +731,23 @@ export default function BookingDialog({ doctor, hospital, open, onClose, maxDate
               <p className="text-sm text-gray-500">Your Token Number</p>
               <p className="text-6xl font-bold text-teal-600 mt-1">{tokenNumber}</p>
             </div>
+            {(() => {
+              const w = getWaitInfo(selectedDate, selectedSession);
+              if (!w) return null;
+              return (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 flex items-start gap-3" data-ocid="booking.wait_estimate">
+                  <Clock className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-xs font-semibold text-amber-700 uppercase tracking-wide">Estimated Wait</p>
+                    <p className="text-lg font-bold text-gray-900">
+                      {w.ahead === 0 ? (w.beforeStart ? "First in line" : "You're next") : `~${fmtMins(w.waitMins)}${w.beforeStart ? " after session starts" : ""}`}
+                    </p>
+                    <p className="text-xs text-gray-600 mt-0.5">{waitDetail(w)}</p>
+                    <p className="text-[11px] text-gray-500 mt-1">Based on about {w.avg} min per patient. Actual time may vary.</p>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         )}
 
@@ -952,6 +1038,18 @@ export default function BookingDialog({ doctor, hospital, open, onClose, maxDate
                 <span className="text-gray-500">Token</span>
                 <span className="font-bold text-teal-600">#{tokenNumber}</span>
               </div>
+              {(() => {
+                const w = getWaitInfo(selectedDate, selectedSession);
+                if (!w) return null;
+                return (
+                  <div className="flex justify-between gap-3 text-sm">
+                    <span className="text-gray-500 shrink-0">Est. wait</span>
+                    <span className="font-medium text-gray-900 text-right">
+                      {w.ahead === 0 ? "No wait" : `~${fmtMins(w.waitMins)}`} (around {w.turnAt})
+                    </span>
+                  </div>
+                );
+              })()}
               <div className="border-t border-gray-200 mt-2 pt-2 flex justify-between">
                 <span className="font-semibold text-gray-900">Booking Fee</span>
                 {hospital.isFree ? (
