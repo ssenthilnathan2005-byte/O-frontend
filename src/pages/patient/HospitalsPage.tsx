@@ -1,5 +1,5 @@
 import { Input } from "@/components/ui/input";
-import { ChevronLeft, MapPin, Search, Users, Navigation, Loader2, XCircle, HeartPulse, Baby, Bone, Brain, Eye, Ear, Smile, Stethoscope, BriefcaseMedical, Sparkles, Flower2, Droplets, Droplet, Activity, Wind, Ribbon, Scan, Microscope, Scissors, Syringe, Dumbbell, Salad, Moon, Siren, Bug, ShieldPlus, Hand, Footprints, Accessibility } from "lucide-react";
+import { ChevronLeft, MapPin, Search, Users, Navigation, Loader2, XCircle, HeartPulse, Baby, Bone, Brain, Eye, Ear, Smile, Stethoscope, BriefcaseMedical, Sparkles, Flower2, Droplets, Droplet, Activity, Wind, Ribbon, Scan, Microscope, Scissors, Syringe, Dumbbell, Salad, Moon, Siren, Bug, ShieldPlus, Hand, Footprints, Accessibility, Star } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { Fragment, useState } from "react";
 import { useStore } from "../../context/StoreContext";
@@ -22,6 +22,11 @@ function formatDistance(km: number): string {
 
 function norm(s: string | null | undefined): string { return (s || "").trim().toLowerCase(); }
 
+// Average of real patient reviews (backend: reviewRating). Null when the hospital has no reviews yet.
+const ratingOf = (h: object): number | null => {
+  const v = (h as { reviewRating?: number | null }).reviewRating;
+  return v != null && Number(v) > 0 ? Number(v) : null;
+};
 const TYPE_LABELS: Record<string, string> = { general: "General Hospital", eye: "Eye Hospital", ent: "ENT Hospital", dental: "Dental Clinic", pediatrics: "Children's Hospital", gynecology: "Women's Hospital", orthopedics: "Orthopedic Hospital", dermatology: "Skin Clinic", cardiology: "Heart Hospital", diabetology: "Diabetes Centre", clinic: "Clinic" };
 const typeOf = (h: any): string => h?.hospitalType || "general";
 
@@ -303,7 +308,15 @@ export default function HospitalsPage({ city, q }: { city?: string; q?: string }
                         </div>
                       )}
                       <div className="min-w-0 flex-1">
-                        <p className="font-semibold text-gray-900 text-[15px] leading-snug truncate">{hospital.name}</p>
+                        <div className="flex items-center gap-2 min-w-0">
+                          <p className="font-semibold text-gray-900 text-[15px] leading-snug truncate">{hospital.name}</p>
+                          {ratingOf(hospital) !== null && (
+                            <span className="shrink-0 inline-flex items-center gap-0.5 rounded-full bg-amber-50 px-1.5 py-0.5 text-xs font-semibold text-amber-700">
+                              <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                              {ratingOf(hospital)!.toFixed(1)}
+                            </span>
+                          )}
+                        </div>
                         <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5 truncate">
                           <MapPin className="w-3 h-3 shrink-0" />
                           <span className="truncate">{hospital.area}</span>
