@@ -50,7 +50,7 @@ export default function ReviewDialog({ enabled }: { enabled: boolean }) {
   const check = useCallback(async () => {
     if (openRef.current || document.hidden) return;
     if (Date.now() - lastAction.current < COOLDOWN_MS) return;
-    if (Date.now() - lastCheck.current < 30_000) return;
+    if (Date.now() - lastCheck.current < 20_000) return;
     lastCheck.current = Date.now();
     try {
       const r = await call<{ pending: Pending | null }>("GET", "/reviews/pending");
@@ -63,7 +63,7 @@ export default function ReviewDialog({ enabled }: { enabled: boolean }) {
     const t = window.setTimeout(check, 3000); // let the home screen settle first
     const onVisible = () => { if (!document.hidden) void check(); };
     document.addEventListener("visibilitychange", onVisible);
-    return () => { window.clearTimeout(t); document.removeEventListener("visibilitychange", onVisible); };
+    return () => { window.clearTimeout(t); window.clearInterval(iv); document.removeEventListener("visibilitychange", onVisible); };
   }, [enabled, user, check]);
 
   async function act(kind: "submit" | "later" | "skip") {
