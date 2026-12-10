@@ -1,3 +1,4 @@
+import HospitalRating from "@/components/HospitalRating";
 import FollowUpNavIcon from "@/components/FollowUpNavIcon";
 import { Calendar, ChevronRight, Clock, FileText, FlaskConical, Building2, MapPin, Search, Navigation, Loader2, XCircle, Bell, Hospital, BookOpen, Pill, Ambulance, Maximize2, Minimize2 } from "lucide-react";
 import { motion } from "motion/react";
@@ -463,7 +464,7 @@ useEffect(() => {
                         <span className="absolute top-1.5 left-1.5 bg-green-500 text-white text-[9px] lg:text-[10px] font-bold px-1.5 py-0.5 rounded-full">Open</span>
                       </div>
                       <div className="p-2 lg:p-2.5">
-                        <p className="font-semibold text-gray-900 text-[10px] lg:text-xs leading-tight line-clamp-2">{hospital.name}</p>
+                        <div className="flex items-start gap-1"><p className="font-semibold text-gray-900 text-[10px] lg:text-xs leading-tight line-clamp-2 min-w-0">{hospital.name}</p><HospitalRating hospital={hospital} size="sm" /></div>
                         <p className="text-gray-500 text-[9px] lg:text-[11px] mt-0.5 flex items-center gap-0.5 truncate">
                           <MapPin className="w-2.5 h-2.5 shrink-0" />{hospital.area}
                         </p>
@@ -687,7 +688,7 @@ useEffect(() => {
                           : <div className={`w-full h-full bg-gradient-to-br ${hospital.gradient}`} />}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className={`font-semibold text-gray-900 truncate leading-tight ${big ? "text-base" : "text-sm"}`}>{hospital.name}</p>
+                        <div className="flex items-center gap-1.5 min-w-0"><p className={`font-semibold text-gray-900 truncate leading-tight ${big ? "text-base" : "text-sm"}`}>{hospital.name}</p><HospitalRating hospital={hospital} size="sm" /></div>
                         <p className={`text-gray-500 flex items-center gap-0.5 truncate ${big ? "text-xs" : "text-[11px]"}`}><MapPin className="w-3 h-3 shrink-0" />{hospital.area}</p>
                       </div>
                       <span className="bg-green-50 text-green-700 text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0">Open</span>
