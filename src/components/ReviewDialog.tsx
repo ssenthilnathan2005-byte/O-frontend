@@ -63,7 +63,7 @@ export default function ReviewDialog({ enabled }: { enabled: boolean }) {
     const t = window.setTimeout(check, 3000); // let the home screen settle first
     const onVisible = () => { if (!document.hidden) void check(); };
     document.addEventListener("visibilitychange", onVisible);
-    return () => { window.clearTimeout(t); window.clearInterval(iv); document.removeEventListener("visibilitychange", onVisible); };
+    return () => { window.clearTimeout(t); document.removeEventListener("visibilitychange", onVisible); };
   }, [enabled, user, check]);
 
   async function act(kind: "submit" | "later" | "skip") {
