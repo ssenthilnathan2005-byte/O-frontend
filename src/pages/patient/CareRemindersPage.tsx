@@ -117,12 +117,12 @@ export default function CareRemindersPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-100 via-pink-50 to-rose-100 pb-24">
-      <div className="bg-gradient-to-r from-emerald-600 via-teal-500 to-pink-500 text-white px-4 pt-8 pb-8 rounded-b-3xl">
+      <div className="text-white px-4 pt-8 pb-8 rounded-b-3xl" style={{ background: "linear-gradient(110deg, #059669 0%, #34d399 40%, #f9a8d4 70%, #ec4899 100%)" }}>
         <div className="flex items-center gap-3">
           <HeartPulse className="w-8 h-8" />
           <div>
             <h1 className="text-xl font-bold">Care reminders</h1>
-            <p className="text-sm text-teal-100">We only remind you. Follow your doctor's advice.</p>
+            <p className="text-sm text-white/90">We only remind you. Follow your doctor's advice.</p>
           </div>
         </div>
       </div>
@@ -130,14 +130,14 @@ export default function CareRemindersPage() {
       <div className="px-4 -mt-4 space-y-4">
         {loading && (
           <div className="bg-white rounded-2xl border border-gray-200 p-6 flex justify-center">
-            <Loader2 className="w-6 h-6 animate-spin text-teal-600" />
+            <Loader2 className="w-6 h-6 animate-spin text-emerald-600" />
           </div>
         )}
 
         {!loading && err && (
           <div className="bg-white rounded-2xl border border-red-200 p-4 text-sm text-red-600">
             {err}
-            <button type="button" onClick={() => { setLoading(true); void load(); }} className="block mt-2 text-teal-700 font-medium">
+            <button type="button" onClick={() => { setLoading(true); void load(); }} className="block mt-2 text-emerald-700 font-medium">
               Try again
             </button>
           </div>
@@ -153,7 +153,7 @@ export default function CareRemindersPage() {
               type="button"
               disabled={busy}
               onClick={() => void agree()}
-              className="w-full bg-teal-600 text-white rounded-xl py-3 text-sm font-semibold disabled:opacity-60"
+              className="w-full bg-emerald-600 text-white rounded-xl py-3 text-sm font-semibold disabled:opacity-60"
             >
               {busy ? "Please wait..." : "I agree"}
             </button>
@@ -167,7 +167,7 @@ export default function CareRemindersPage() {
                 <div className="flex items-center justify-between">
                   <p className="font-semibold text-gray-900">{it.condition}</p>
                   <div className="flex items-center gap-3">
-                    <button type="button" onClick={() => openEdit(it.condition)} className="text-sm text-teal-700 font-medium">
+                    <button type="button" onClick={() => openEdit(it.condition)} className="text-sm text-emerald-700 font-medium">
                       Edit
                     </button>
                     <button type="button" onClick={() => void remove(it)} aria-label="Remove">
@@ -178,27 +178,27 @@ export default function CareRemindersPage() {
 
                 {it.medicine && (
                   <p className="flex items-center gap-2 text-sm text-gray-700">
-                    <Pill className="w-4 h-4 text-teal-600" /> {it.medicine}
+                    <Pill className="w-4 h-4 text-emerald-600" /> {it.medicine}
                     {it.frequency !== "none" ? " (" + it.frequency + ")" : ""}
                   </p>
                 )}
 
                 {it.frequency !== "none" && (
-                  <div className="rounded-xl bg-teal-50 p-3 space-y-2">
-                    <p className="text-sm font-medium text-teal-900">
+                  <div className="rounded-xl bg-emerald-50 p-3 space-y-2">
+                    <p className="text-sm font-medium text-emerald-900">
                       Did you take your {it.condition} medicine {PERIOD[it.frequency]}?
                     </p>
                     {it.takenThisPeriod === null ? (
                       <div className="flex gap-2">
-                        <button type="button" onClick={() => void answer(it, true)} className="flex-1 bg-teal-600 text-white rounded-lg py-2 text-sm font-semibold">
+                        <button type="button" onClick={() => void answer(it, true)} className="flex-1 bg-emerald-600 text-white rounded-lg py-2 text-sm font-semibold">
                           Yes
                         </button>
-                        <button type="button" onClick={() => void answer(it, false)} className="flex-1 border border-teal-600 text-teal-700 rounded-lg py-2 text-sm font-semibold">
+                        <button type="button" onClick={() => void answer(it, false)} className="flex-1 border border-emerald-600 text-emerald-700 rounded-lg py-2 text-sm font-semibold">
                           Not yet
                         </button>
                       </div>
                     ) : (
-                      <p className="text-sm text-teal-800 flex items-center gap-1">
+                      <p className="text-sm text-emerald-800 flex items-center gap-1">
                         {it.takenThisPeriod ? (
                           <>
                             <Check className="w-4 h-4" /> Done {PERIOD[it.frequency]}
@@ -214,7 +214,7 @@ export default function CareRemindersPage() {
                       </p>
                     )}
                     {it.last4 && (
-                      <p className="text-xs text-teal-700">
+                      <p className="text-xs text-emerald-700">
                         Last 4 {it.frequency === "daily" ? "days" : it.frequency === "weekly" ? "weeks" : "months"}: taken {it.last4.taken} of {it.last4.total}
                       </p>
                     )}
@@ -223,7 +223,7 @@ export default function CareRemindersPage() {
 
                 {it.lastCheck && (
                   <p className="flex items-center gap-2 text-sm text-gray-700">
-                    <CalendarClock className="w-4 h-4 text-teal-600" /> Last check: {it.lastCheck}
+                    <CalendarClock className="w-4 h-4 text-emerald-600" /> Last check: {it.lastCheck}
                   </p>
                 )}
                 {it.checkStatus && it.daysToCheck !== null && (
@@ -244,7 +244,7 @@ export default function CareRemindersPage() {
             ))}
 
             {editing && (
-              <div className="bg-white rounded-2xl border-2 border-teal-500 p-4 shadow-sm space-y-3">
+              <div className="bg-white rounded-2xl border-2 border-emerald-500 p-4 shadow-sm space-y-3">
                 <p className="font-semibold text-gray-900">{editing}</p>
                 <div>
                   <label className="text-xs text-gray-600">Medicine you take (optional)</label>
@@ -295,7 +295,7 @@ export default function CareRemindersPage() {
                     type="button"
                     disabled={busy}
                     onClick={() => void save()}
-                    className="flex-1 bg-teal-600 text-white rounded-lg py-2 text-sm font-semibold disabled:opacity-60"
+                    className="flex-1 bg-emerald-600 text-white rounded-lg py-2 text-sm font-semibold disabled:opacity-60"
                   >
                     {busy ? "Saving..." : "Save"}
                   </button>
