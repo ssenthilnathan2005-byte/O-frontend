@@ -116,13 +116,13 @@ export default function CareRemindersPage() {
   const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-rose-100 via-rose-50 to-emerald-50 pb-24">
-      <div className="text-white px-4 pt-8 pb-8 rounded-b-3xl" style={{ background: "linear-gradient(110deg, #2f7d62 0%, #4f9a7e 38%, #d98aa0 72%, #c8667f 100%)" }}>
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-rose-50 to-pink-100 pb-24">
+      <div className="text-emerald-900 px-4 pt-8 pb-8 rounded-b-3xl" style={{ background: "linear-gradient(110deg, #a7f3d0 0%, #c9f1e0 35%, #fbcfe8 72%, #fecdd3 100%)" }}>
         <div className="flex items-center gap-3">
           <HeartPulse className="w-8 h-8" />
           <div>
             <h1 className="text-xl font-bold">Care reminders</h1>
-            <p className="text-sm text-white/90">We only remind you. Follow your doctor's advice.</p>
+            <p className="text-sm text-emerald-800">We only remind you. Follow your doctor's advice.</p>
           </div>
         </div>
       </div>
