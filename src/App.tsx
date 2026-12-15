@@ -53,6 +53,7 @@ import LabDashboard from "./pages/LabDashboard";
 import AmbulancePage from "./pages/patient/AmbulancePage";
 import PatientHomePage from "./pages/patient/PatientHomePage";
 import ProfilePage from "./pages/patient/ProfilePage";
+import CareRemindersPage from "./pages/patient/CareRemindersPage";
 import PhoneRequestPopup from "@/components/PhoneRequestPopup";
 import ErrorBoundary from "./components/ErrorBoundary";
 import ChatbotWidget from "./components/ChatbotWidget";
@@ -558,6 +559,7 @@ function AppRoutes() {
     if (p === "/labs/track") return <LabTrackingPage bookingId={r.bookingId} />;
     if (p === "/ambulance") return <ComingSoonPage title="Ambulance" />; // was: <AmbulancePage />
     if (p === "/patient/profile") return <ProfilePage />;
+    if (p === "/patient/care") return <CareRemindersPage />;
     if (p === "/patient/tokens") return <MyTokensPage />;
     if (p === "/patient/admission") return <MyAdmissionPage />;
     if (p === "/patient/prescriptions") return <MyPrescriptionsPage />;

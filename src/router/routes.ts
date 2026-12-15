@@ -180,7 +180,8 @@ export type Route =
         | "/patient/tokens"
         | "/patient/admission"
         | "/patient/prescriptions"
-        | "/patient/profile";
+        | "/patient/profile"
+  | "/patient/care";
     }
   | { path: "/patient/track"; sessionId: string; tokenNumber: number }
   // staff dashboards with pages inside (path is the dashboard base, tab the page)
@@ -193,7 +194,7 @@ const SIMPLE = new Set<string>([
   "/terms", "/privacy", "/about", "/delete-account", "/cookies", "/mobile-preview",
   "/ambulance", "/pharmacies", "/labs",
   "/patient/dashboard", "/patient/tokens", "/patient/admission",
-  "/patient/prescriptions", "/patient/profile",
+  "/patient/prescriptions", "/patient/profile", "/patient/care",
   "/hospital-admin/login", "/pharmacy/login", "/front-office/login", "/nurse/login",
   "/lab-admin/login", "/hospital-lab/login", "/insurance-desk/login", "/pharmacy-owner/login", "/pharmacy-owner/register",
 ]);

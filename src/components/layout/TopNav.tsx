@@ -1,4 +1,5 @@
 import FollowUpNavIcon from "@/components/FollowUpNavIcon";
+import { HeartPulse } from "lucide-react";
 import { Ambulance, BedDouble, BookOpen, Home, FlaskConical, Hospital, LogOut, Mail, Phone, Pill, User, UserCog, X, Menu as MenuIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -361,6 +362,16 @@ export default function TopNav() {
                   <Pill className="w-4 h-4 text-teal-600" />
                 </div>
                 Pharmacies
+              </button>
+              <button
+                type="button"
+                className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-gray-700 hover:bg-teal-50 transition-colors text-sm font-medium"
+                onClick={() => { setShowProfileMenu(false); navigate({ path: "/patient/care" }); }}
+              >
+                <div className="w-9 h-9 rounded-full bg-teal-50 flex items-center justify-center">
+                  <HeartPulse className="w-4 h-4 text-teal-600" />
+                </div>
+                Care reminders
               </button>
               <button
                 type="button"
