@@ -1,14 +1,12 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, HeartPulse, Check, Loader2, Trash2, Pill, CalendarClock } from "lucide-react";
+import { HeartPulse, Check, Loader2, Trash2, Pill, CalendarClock } from "lucide-react";
 import { toast } from "sonner";
-import { useRouter } from "../../router/RouterContext";
 import { careApi, CareItem, CareState } from "../../careApi";
 
 const CONDITIONS = ["BP", "Sugar", "Cholesterol", "Thyroid", "Heart", "Other"];
 const PERIOD: Record<string, string> = { daily: "today", weekly: "this week", monthly: "this month" };
 
 export default function CareRemindersPage() {
-  const { navigate } = useRouter();
   const [state, setState] = useState<CareState | null>(null);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
@@ -56,6 +54,10 @@ export default function CareRemindersPage() {
 
   async function save() {
     if (!editing) return;
+    if (form.lastCheck && form.lastCheck > today) {
+      toast.error("Last check date cannot be in the future");
+      return;
+    }
     setBusy(true);
     try {
       await careApi.saveItem({
@@ -111,18 +113,11 @@ export default function CareRemindersPage() {
 
   const items = state?.items || [];
   const addable = CONDITIONS.filter((c) => !items.some((i) => i.condition === c));
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-teal-50 to-white pb-24">
-      <div className="bg-teal-600 text-white px-4 pt-6 pb-8 rounded-b-3xl">
-        <button
-          type="button"
-          onClick={() => navigate({ path: "/patient/hospitals" })}
-          className="flex items-center gap-1 text-sm mb-4"
-        >
-          <ArrowLeft className="w-4 h-4" /> Back
-        </button>
+    <div className="min-h-screen bg-gradient-to-br from-emerald-100 via-pink-50 to-rose-100 pb-24">
+      <div className="bg-gradient-to-r from-emerald-600 via-teal-500 to-pink-500 text-white px-4 pt-8 pb-8 rounded-b-3xl">
         <div className="flex items-center gap-3">
           <HeartPulse className="w-8 h-8" />
           <div>
