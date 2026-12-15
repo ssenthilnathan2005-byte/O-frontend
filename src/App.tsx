@@ -64,6 +64,7 @@ import { RouterProvider, useRouter } from "./router/RouterContext";
 import { ownerOf, rememberNext, resolveAccess, takeNext } from "./router/routes";
 import PrescriptionAlert from "./components/PrescriptionAlert";
 import ReviewDialog from "./components/ReviewDialog";
+import RecoveryCheckinDialog from "./components/RecoveryCheckinDialog";
 
 function resolvePhotoUrl(url: string | null | undefined): string | null {
   if (!url) return null;
@@ -615,6 +616,7 @@ function AppRoutes() {
       <LocationAlwaysPrompt enabled={user?.role === "patient"} />
       <PrescriptionAlert enabled={user?.role === "patient"} />
       <ReviewDialog enabled={user?.role === "patient"} />
+      <RecoveryCheckinDialog enabled={user?.role === "patient"} />
     </div>
   );
 }
