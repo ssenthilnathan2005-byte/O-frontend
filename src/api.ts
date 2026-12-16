@@ -290,7 +290,11 @@ export const auth = {
 
 // ── Hospitals ─────────────────────────────────────────────────────────────────
 export const hospitals = {
-  list:   (bust = false) => get<Hospital[]>(bust ? `/hospitals?_=${Date.now()}` : "/hospitals"),
+  list:   async (bust = false) => {
+    const data = await get<Hospital[]>(bust ? `/hospitals?_=${Date.now()}` : "/hospitals");
+    if (!Array.isArray(data)) throw new Error("Invalid hospital list response");
+    return data;
+  },
   get:    (id: string)                          => get<Hospital>(`/hospitals/${id}`),
   create: (data: Partial<Hospital>)             => post<Hospital>("/hospitals", data),
   update: (id: string, data: Partial<Hospital>) => patch<Hospital>(`/hospitals/${id}`, data),
@@ -309,8 +313,11 @@ export const hospitals = {
 
 // ── Doctors ───────────────────────────────────────────────────────────────────
 export const doctors = {
-  list:   (hospitalId?: string) =>
-    get<Doctor[]>(hospitalId ? `/doctors?hospitalId=${hospitalId}` : "/doctors"),
+  list:   async (hospitalId?: string) => {
+    const data = await get<Doctor[]>(hospitalId ? `/doctors?hospitalId=${hospitalId}` : "/doctors");
+    if (!Array.isArray(data)) throw new Error("Invalid doctor list response");
+    return data;
+  },
   get:    (id: string)                        => get<Doctor>(`/doctors/${id}`),
   create: (data: Partial<Doctor>)             => post<Doctor>("/doctors", data),
   update: (id: string, data: Partial<Doctor>) => patch<Doctor>(`/doctors/${id}`, data),
