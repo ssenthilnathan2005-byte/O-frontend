@@ -1,0 +1,10 @@
+# Doctor Booked
+
+> Book appointments, get a real-time token number, and know exactly when it's your turn.
+
+Healthcare booking and real-time queue management for independent clinics and small hospitals.
+
+- [Find hospitals](https://www.doctorbooked.in/patient/hospitals)
+- [About us](https://www.doctorbooked.in/about)
+- [Privacy](https://www.doctorbooked.in/privacy)
+- [Terms](https://www.doctorbooked.in/terms)
