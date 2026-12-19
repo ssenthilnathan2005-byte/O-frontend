@@ -1,3 +1,4 @@
+import ThemeToggle from "@/components/ThemeToggle";
 import { useBodyScrollLock } from "../../lib/useBodyScrollLock";
 import {
   Ambulance,
@@ -167,6 +168,7 @@ export default function AdminPanel() {
         </nav>
 
         <div className="px-3 py-4 border-t border-white/10">
+          <ThemeToggle className="w-full mb-2" />
           <button
             type="button"
             onClick={logout}
@@ -265,6 +267,7 @@ export default function AdminPanel() {
             </nav>
 
             <div className="px-3 py-4 border-t border-white/10">
+              <ThemeToggle className="w-full mb-2" />
               <button
                 type="button"
                 onClick={logout}

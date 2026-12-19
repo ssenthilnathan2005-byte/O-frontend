@@ -1,3 +1,4 @@
+import ThemeToggle from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -38,6 +39,7 @@ export default function LabDashboard() {
             <p className="text-xs text-gray-500">Lab Staff Dashboard</p>
           </div>
         </div>
+        <ThemeToggle />
         <Button variant="outline" size="sm" onClick={logout} className="gap-1.5">
           <LogOut className="w-3.5 h-3.5" /> Logout
         </Button>

@@ -1,3 +1,4 @@
+import ThemeToggle from "@/components/ThemeToggle";
 import DoctorLoginPassword from "./DoctorLoginPassword";
 import FollowUpMark from "../../components/FollowUpMark";
 import { ClipboardList, Bell, Stethoscope } from "lucide-react";
@@ -1446,6 +1447,7 @@ export default function DoctorDashboard() {
             <User className="w-4 h-4 text-white/50 shrink-0" />
             <span className="text-sm text-white/80 truncate">{doctor?.name}</span>
           </div>
+          <ThemeToggle className="w-full mb-2" />
           <button
             type="button"
             data-ocid="nav.logout_button"

@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import "./index.css";
+import { initTheme } from "./lib/theme";
 import { initTranslate } from "./lib/translate";
 import { initNavHeight } from "./lib/navHeight";
 import { registerOfflineSW } from "./lib/offlineSW";
@@ -14,7 +15,9 @@ import { registerOfflineSW } from "./lib/offlineSW";
 const APP_VERSION = "1.2.0";
 const storedVersion = localStorage.getItem("app_version");
 if (storedVersion !== APP_VERSION) {
+  const _keepTheme = localStorage.getItem("db_theme");
   localStorage.clear();
+  if (_keepTheme) localStorage.setItem("db_theme", _keepTheme);
   sessionStorage.clear();
   localStorage.setItem("app_version", APP_VERSION);
 }
@@ -30,6 +33,7 @@ declare global {
   }
 }
 
+initTheme();
 initTranslate();
 initNavHeight();
 registerOfflineSW();

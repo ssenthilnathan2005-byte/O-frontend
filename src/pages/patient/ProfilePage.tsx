@@ -15,6 +15,7 @@ import { setPatientPassword, changePatientPassword } from "../../api";
 import FamilyMembersSection from "@/components/FamilyMembersSection";
 import PhoneRequestsCard from "@/components/PhoneRequestsCard";
 import DeleteAccountCard from "@/components/DeleteAccountCard";
+import AppearanceCard from "@/components/AppearanceCard";
 
 type PermStatus = "granted" | "denied" | "prompt" | "gps-off" | "unknown";
 
@@ -660,6 +661,7 @@ export default function ProfilePage() {
 
       <PhoneRequestsSection />
 
+      <AppearanceCard />
       <FamilyMembersSection />
 
       {/* Permissions */}

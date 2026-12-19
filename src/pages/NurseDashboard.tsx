@@ -1,3 +1,4 @@
+import ThemeToggle from "@/components/ThemeToggle";
 import { useBodyScrollLock } from "../lib/useBodyScrollLock";
 import { useState } from "react";
 import { useTabRoute } from "../router/RouterContext";
@@ -80,7 +81,7 @@ export default function NurseDashboard() {
           </div>
         </div>
         <nav className="flex-1 px-3 py-4 space-y-1">{navButtons}</nav>
-        <div className="px-3 py-4 border-t border-white/10">{logoutButton}</div>
+        <div className="px-3 py-4 border-t border-white/10"><ThemeToggle className="w-full mb-2" />{logoutButton}</div>
       </aside>
 
       {/* Mobile top bar */}
@@ -114,7 +115,7 @@ export default function NurseDashboard() {
               </button>
             </div>
             <nav className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y px-3 py-4 space-y-1">{navButtons}</nav>
-            <div className="px-3 py-4 border-t border-white/10">{logoutButton}</div>
+            <div className="px-3 py-4 border-t border-white/10"><ThemeToggle className="w-full mb-2" />{logoutButton}</div>
           </div>
         </>
       )}

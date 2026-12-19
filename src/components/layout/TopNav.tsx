@@ -8,6 +8,7 @@ import { useRouter } from "../../router/RouterContext";
 import { enablePushNotifications } from "../../lib/push";
 import { bedBookings, patients } from "../../api";
 import LanguageSwitcher from "../LanguageSwitcher";
+import ThemeToggle from "../ThemeToggle";
 import { Copy as CopyIcon } from "lucide-react";
 import { syncWithServer } from "../../lib/translate";
 
@@ -230,6 +231,7 @@ export default function TopNav() {
           <div className="flex items-center gap-2">
             {user ? (
               <>
+                <ThemeToggle />
                 <span className="hidden sm:flex items-center gap-1.5 text-sm text-gray-600 border border-gray-200 rounded-full px-3 py-1.5">
                   <User className="w-3.5 h-3.5" />
                   {displayName}
@@ -332,6 +334,10 @@ export default function TopNav() {
               <div className="flex items-center justify-between px-3 py-2">
                 <span className="text-sm font-medium text-gray-700">Language</span>
                 <LanguageSwitcher />
+              </div>
+              <div className="flex items-center justify-between px-3 py-2">
+                <span className="text-sm font-medium text-gray-700">Theme</span>
+                <ThemeToggle />
               </div>
               <button
                 type="button"
@@ -538,6 +544,10 @@ export default function TopNav() {
                 <div className="flex items-center justify-between px-3 py-2">
                   <span className="text-sm text-gray-700">Language</span>
                   <LanguageSwitcher />
+                </div>
+                <div className="flex items-center justify-between px-3 py-2">
+                  <span className="text-sm text-gray-700">Theme</span>
+                  <ThemeToggle />
                 </div>
                 <button
                   type="button"

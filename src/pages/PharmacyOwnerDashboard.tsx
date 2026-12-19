@@ -1,3 +1,4 @@
+import ThemeToggle from "@/components/ThemeToggle";
 import { useEffect, useState } from "react";
 import { Pill, LogOut, Edit2, MessageSquare, Loader2, Save, Phone, MapPin, Clock } from "lucide-react";
 import { toast } from "sonner";
@@ -52,6 +53,7 @@ export default function PharmacyOwnerDashboard() {
             </div>
             <span className="font-bold text-gray-900">{pharmacy?.name || "My Pharmacy"}</span>
           </div>
+          <ThemeToggle />
           <button type="button" onClick={() => { logout(); }}
             className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-red-500 transition-colors">
             <LogOut className="w-4 h-4" /> Logout

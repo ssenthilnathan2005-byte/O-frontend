@@ -1,3 +1,4 @@
+import ThemeToggle from "@/components/ThemeToggle";
 import { useBodyScrollLock } from "../../lib/useBodyScrollLock";
 import { ShieldCheck, HeartPulse, Activity, BarChart3, ChevronDown, ShoppingCart, Fingerprint, BedDouble, Building2, ClipboardList, FlaskConical, LayoutDashboard, LogOut, Menu, Package, Pill, Receipt, Stethoscope, UserCog, Users2, Users, X, Settings2, KeyRound, FileCheck2 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -192,6 +193,7 @@ export default function HospitalAdminPanel() {
         </nav>
 
         <div className="px-3 pt-4 pb-6 border-t border-white/10 shrink-0">
+          <ThemeToggle className="w-full mb-2" />
           <button
             type="button"
             onClick={logout}
@@ -248,6 +250,7 @@ export default function HospitalAdminPanel() {
               ))}
             </nav>
             <div className="px-3 pt-4 pb-6 border-t border-white/10 shrink-0">
+              <ThemeToggle className="w-full mb-2" />
               <button
                 type="button"
                 onClick={logout}

@@ -1,3 +1,4 @@
+import ThemeToggle from "@/components/ThemeToggle";
 import { shortPhone } from "../lib/utils";
 import { hasSessionEndedForDate, getSessionLabelForDate, isSessionEndingSoon } from "../data/seed";
 import VitalsScanAll from "@/components/VitalsScanAll";
@@ -896,6 +897,7 @@ export default function FrontOfficeDashboard() {
           {navList()}
         </nav>
         <div className="px-3 pt-4 pb-6 border-t border-white/10 shrink-0">
+          <ThemeToggle className="w-full mb-2" />
           <button
             type="button"
             onClick={() => logout()}
@@ -941,6 +943,7 @@ export default function FrontOfficeDashboard() {
               {navList(() => setDrawerOpen(false))}
             </nav>
             <div className="px-3 pt-4 pb-6 border-t border-white/10 shrink-0">
+              <ThemeToggle className="w-full mb-2" />
               <button
                 type="button"
                 onClick={() => logout()}

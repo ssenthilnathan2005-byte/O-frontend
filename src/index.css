@@ -179,3 +179,127 @@ html.lang-ta header > div > button { white-space: nowrap; flex-shrink: 0; }
 /* Sidebar menu: scrolls with wheel/touch but shows no scrollbar */
 .violet-scroll-dark { scrollbar-width: none; -ms-overflow-style: none; }
 .violet-scroll-dark::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+
+/* ===== Themes (dark / high contrast) ===== */
+html.dark { color-scheme: dark; }
+
+html[data-theme="dark"] {
+  --background: 0.17 0.02 240;
+  --foreground: 0.95 0.01 200;
+  --card: 0.22 0.025 240;
+  --card-foreground: 0.95 0.01 200;
+  --popover: 0.22 0.025 240;
+  --popover-foreground: 0.95 0.01 200;
+  --primary: 0.72 0.13 185;
+  --primary-foreground: 0.15 0.03 240;
+  --secondary: 0.28 0.03 220;
+  --secondary-foreground: 0.9 0.03 185;
+  --muted: 0.26 0.02 230;
+  --muted-foreground: 0.72 0.02 220;
+  --accent: 0.3 0.04 190;
+  --accent-foreground: 0.9 0.04 185;
+  --destructive: 0.62 0.21 25;
+  --destructive-foreground: 0.99 0 0;
+  --border: 0.32 0.02 230;
+  --input: 0.3 0.02 230;
+  --ring: 0.72 0.13 185;
+  --sidebar: 0.2 0.025 240;
+  --sidebar-foreground: 0.95 0.01 200;
+  --sidebar-primary: 0.72 0.13 185;
+  --sidebar-primary-foreground: 0.15 0.03 240;
+  --sidebar-accent: 0.3 0.04 190;
+  --sidebar-accent-foreground: 0.9 0.04 185;
+  --sidebar-border: 0.32 0.02 230;
+  --sidebar-ring: 0.72 0.13 185;
+  --admin-sidebar: 0.13 0.03 240;
+}
+
+html[data-theme="hc-light"] {
+  --background: 1 0 0;
+  --foreground: 0 0 0;
+  --card: 1 0 0;
+  --card-foreground: 0 0 0;
+  --popover: 1 0 0;
+  --popover-foreground: 0 0 0;
+  --primary: 0.4 0.11 185;
+  --primary-foreground: 1 0 0;
+  --secondary: 0.93 0 0;
+  --secondary-foreground: 0 0 0;
+  --muted: 0.95 0 0;
+  --muted-foreground: 0.35 0.02 220;
+  --accent: 0.9 0.05 185;
+  --accent-foreground: 0 0 0;
+  --destructive: 0.45 0.2 25;
+  --destructive-foreground: 1 0 0;
+  --border: 0.25 0 0;
+  --input: 0.25 0 0;
+  --ring: 0.3 0.15 260;
+  --sidebar: 1 0 0;
+  --sidebar-foreground: 0 0 0;
+  --sidebar-primary: 0.4 0.11 185;
+  --sidebar-primary-foreground: 1 0 0;
+  --sidebar-accent: 0.9 0.05 185;
+  --sidebar-accent-foreground: 0 0 0;
+  --sidebar-border: 0.25 0 0;
+  --sidebar-ring: 0.3 0.15 260;
+  --admin-sidebar: 0 0 0;
+}
+
+html[data-theme="hc-dark"] {
+  --background: 0 0 0;
+  --foreground: 1 0 0;
+  --card: 0.1 0 0;
+  --card-foreground: 1 0 0;
+  --popover: 0.1 0 0;
+  --popover-foreground: 1 0 0;
+  --primary: 0.85 0.15 185;
+  --primary-foreground: 0 0 0;
+  --secondary: 0.18 0 0;
+  --secondary-foreground: 1 0 0;
+  --muted: 0.15 0 0;
+  --muted-foreground: 0.88 0 0;
+  --accent: 0.25 0.05 185;
+  --accent-foreground: 1 0 0;
+  --destructive: 0.72 0.2 25;
+  --destructive-foreground: 0 0 0;
+  --border: 0.85 0 0;
+  --input: 0.85 0 0;
+  --ring: 0.9 0.15 95;
+  --sidebar: 0 0 0;
+  --sidebar-foreground: 1 0 0;
+  --sidebar-primary: 0.85 0.15 185;
+  --sidebar-primary-foreground: 0 0 0;
+  --sidebar-accent: 0.25 0.05 185;
+  --sidebar-accent-foreground: 1 0 0;
+  --sidebar-border: 0.85 0 0;
+  --sidebar-ring: 0.9 0.15 95;
+  --admin-sidebar: 0.1 0 0;
+}
+
+/* Remap hard-coded light classes while dark */
+html.dark .bg-white { background-color: oklch(var(--card)); }
+html.dark .bg-gray-50, html.dark .bg-slate-50 { background-color: oklch(var(--background)); }
+html.dark .bg-gray-100, html.dark .bg-slate-100 { background-color: oklch(var(--muted)); }
+html.dark .bg-gray-200, html.dark .bg-slate-200 { background-color: oklch(var(--secondary)); }
+html.dark .hover\:bg-gray-50:hover, html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-gray-100:hover, html.dark .hover\:bg-slate-100:hover { background-color: oklch(var(--muted)); }
+html.dark .text-black, html.dark .text-gray-900, html.dark .text-slate-900,
+html.dark .text-gray-800, html.dark .text-slate-800 { color: oklch(var(--foreground)); }
+html.dark .text-gray-700, html.dark .text-slate-700,
+html.dark .text-gray-600, html.dark .text-slate-600 { color: oklch(0.85 0.01 220); }
+html.dark .text-gray-500, html.dark .text-slate-500,
+html.dark .text-gray-400, html.dark .text-slate-400 { color: oklch(var(--muted-foreground)); }
+html.dark .border-gray-100, html.dark .border-gray-200, html.dark .border-gray-300,
+html.dark .border-slate-100, html.dark .border-slate-200, html.dark .border-slate-300 { border-color: oklch(var(--border)); }
+html.dark .mobile-design *, html.dark .mobile-design ::before, html.dark .mobile-design ::after { border-color: oklch(var(--border)); }
+html.dark .token-white { background-color: oklch(var(--card)); border-color: oklch(var(--border)); color: oklch(var(--muted-foreground)); }
+
+/* High contrast light: darker greys, stronger borders */
+html[data-theme="hc-light"] .text-gray-400, html[data-theme="hc-light"] .text-gray-500, html[data-theme="hc-light"] .text-gray-600,
+html[data-theme="hc-light"] .text-slate-400, html[data-theme="hc-light"] .text-slate-500, html[data-theme="hc-light"] .text-slate-600 { color: oklch(0.3 0 0); }
+html[data-theme="hc-light"] .border-gray-100, html[data-theme="hc-light"] .border-gray-200, html[data-theme="hc-light"] .border-gray-300,
+html[data-theme="hc-light"] .border-slate-100, html[data-theme="hc-light"] .border-slate-200, html[data-theme="hc-light"] .border-slate-300 { border-color: oklch(0.35 0 0); }
+
+/* Both high contrast modes: strong keyboard focus */
+html[data-theme^="hc-"] :focus-visible { outline: 3px solid oklch(var(--ring)); outline-offset: 2px; }

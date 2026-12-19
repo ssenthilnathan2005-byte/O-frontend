@@ -1,3 +1,4 @@
+import ThemeToggle from "@/components/ThemeToggle";
 import RoundOffToggle from "@/components/RoundOffToggle";
 import { roundToRupee } from "@/lib/roundOff";
 import StockSearchSelect from "@/components/StockSearchSelect";
@@ -865,6 +866,7 @@ export default function PharmacyDashboard() {
         ))}
       </nav>
       <div className="px-3 py-4 border-t border-white/10">
+        <ThemeToggle className="w-full mb-2" />
         <button type="button" onClick={logout}
           className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-white/60 hover:bg-white/8 hover:text-white transition-colors">
           <LogOut className="w-4 h-4" />
@@ -897,6 +899,7 @@ export default function PharmacyDashboard() {
           ))}
         </nav>
         <div className="px-3 py-4 border-t border-white/10">
+          <ThemeToggle className="w-full mb-2" />
           <button type="button" onClick={logout}
             className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-white/60 hover:bg-white/8 hover:text-white transition-colors">
             <LogOut className="w-4 h-4" />
@@ -937,6 +940,7 @@ export default function PharmacyDashboard() {
           <button onClick={() => { fetchPrescriptions(); fetchStock(); }} className="text-gray-500 hover:text-gray-600">
             <RefreshCw className="w-4 h-4" />
           </button>
+          <ThemeToggle />
           <button onClick={logout} className="text-gray-500 hover:text-red-500">
             <LogOut className="w-4 h-4" />
           </button>

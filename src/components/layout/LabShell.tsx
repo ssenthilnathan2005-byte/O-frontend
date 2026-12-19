@@ -1,3 +1,4 @@
+import ThemeToggle from "@/components/ThemeToggle";
 import { useEffect, useState } from "react";
 import type { ComponentType, ReactNode } from "react";
 import { LogOut, Menu, X } from "lucide-react";
@@ -74,6 +75,7 @@ export default function LabShell({ title, subtitle, logo: Logo, items, active, o
           {navList()}
         </nav>
         <div className="px-3 pt-4 pb-6 border-t border-white/10 shrink-0">
+          <ThemeToggle className="w-full mb-2" />
           <button type="button" onClick={onLogout} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-white/60 hover:bg-white/8 hover:text-white transition-colors">
             <LogOut className="w-4 h-4" />
             Logout
@@ -110,6 +112,7 @@ export default function LabShell({ title, subtitle, logo: Logo, items, active, o
               {navList(() => setDrawerOpen(false))}
             </nav>
             <div className="px-3 pt-4 pb-6 border-t border-white/10 shrink-0">
+              <ThemeToggle className="w-full mb-2" />
               <button type="button" onClick={onLogout} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-white/60 hover:bg-white/10 hover:text-white transition-colors">
                 <LogOut className="w-4 h-4" />
                 Logout
