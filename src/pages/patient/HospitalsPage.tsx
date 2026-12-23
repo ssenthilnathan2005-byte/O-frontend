@@ -5,6 +5,7 @@ import { Fragment, useState } from "react";
 import { useStore } from "../../context/StoreContext";
 import { useRouter } from "../../router/RouterContext";
 import HospitalMapModal from "../../components/hospital/HospitalMapModal";
+import SmartFinder from "../../components/SmartFinder";
 import { useNearMe } from "../../hooks/useNearMe";
 
 function resolvePhotoUrl(url: string | null | undefined): string | null {
@@ -190,6 +191,9 @@ export default function HospitalsPage({ city, q }: { city?: string; q?: string }
         <button type="button" onClick={() => { setMode("hospitals"); setSearch(""); }} className={"px-4 py-1.5 rounded-full " + (mode === "hospitals" ? "bg-teal-700 text-white" : "text-gray-600")}>Hospitals</button>
         <button type="button" onClick={() => { setMode("specialty"); setSearch(""); }} className={"px-4 py-1.5 rounded-full " + (mode === "specialty" ? "bg-teal-700 text-white" : "text-gray-600")}>Doctors by specialty</button>
       </div>
+
+      {/* Hidden until a doctor approves the symptom list */}
+      {localStorage.getItem("smartFinder") === "1" && <SmartFinder />}
 
       {showSpecGrid && (() => {
         const spCounts = new Map<string, number>();
