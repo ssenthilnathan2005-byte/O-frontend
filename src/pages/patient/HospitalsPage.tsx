@@ -106,8 +106,10 @@ export default function HospitalsPage({ city, q }: { city?: string; q?: string }
   const isNearMeActive = nearState.status === "done";
   // One search box: hospital names and areas work as before; other words are treated as a health problem.
   const typed = search.trim();
-  const urgentWords = typed !== "" && matchSymptom(typed).kind === "emergency";
-  const finderOn = mode === "hospitals" && typed.length >= 3 && filtered.length === 0;
+  const match = matchSymptom(typed);
+  // Typing the start of a hospital or area name keeps the normal hospital list.
+  const nameHit = filtered.some((h) => `${h.name} ${h.area}`.toLowerCase().split(/\s+/).some((w) => w.startsWith(typed.toLowerCase())));
+  const finderOn = mode === "hospitals" && typed.length >= 3 && !nameHit && (match.known || filtered.length === 0);
   const showSpecGrid = mode === "specialty" && !search.trim();
 
   const keyOf = (h: { area: string }) => norm(h.area) || "other";
@@ -197,7 +199,7 @@ export default function HospitalsPage({ city, q }: { city?: string; q?: string }
         <button type="button" onClick={() => { setMode("specialty"); setSearch(""); }} className={"px-4 py-1.5 rounded-full " + (mode === "specialty" ? "bg-teal-700 text-white" : "text-gray-600")}>Doctors by specialty</button>
       </div>
 
-      {(finderOn || urgentWords) && <SmartFinder query={typed} hospitals={cityScoped} />}
+      {finderOn && <SmartFinder query={typed} hospitals={cityScoped} />}
 
       {showSpecGrid && (() => {
         const spCounts = new Map<string, number>();

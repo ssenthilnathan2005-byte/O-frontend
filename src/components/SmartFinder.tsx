@@ -18,7 +18,6 @@ export default function SmartFinder({ query, hospitals }: { query: string; hospi
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ specialty: string; note: string; rows: Row[] } | null>(null);
   const match = matchSymptom(query);
-  const urgent = match.kind === "emergency" ? match : null;
 
   // Patients waiting in the doctor's current or next session today (same count as the booking screen).
   async function waitFor(d: any): Promise<Wait> {
@@ -48,10 +47,9 @@ export default function SmartFinder({ query, hospitals }: { query: string; hospi
 
   async function search(isStale: () => boolean) {
     const m = matchSymptom(query);
-    if (m.kind === "emergency") return;
     setBusy(true);
     let specialty = m.specialty;
-    let note = m.sure ? "" : "I was not sure from your words, so start with a general doctor.";
+    let note = m.known ? "" : "I could not identify the symptom, so start with a general doctor.";
     const active = (doctors as any[]).filter((d) => d.isAvailable !== false && !/leave|unavailable|left/i.test(d.statusOverride || ""));
     let found = active.filter((d) => doctorMatches(d.specialty, specialty));
     if (!found.length && specialty !== "General Medicine") {
@@ -59,6 +57,7 @@ export default function SmartFinder({ query, hospitals }: { query: string; hospi
       specialty = "General Medicine";
       found = active.filter((d) => doctorMatches(d.specialty, specialty));
     }
+    if (!found.length) found = active;
     const withWait = await Promise.all(found.map(async (d) => ({ hid: d.hospitalId, name: d.name, wait: await waitFor(d) })));
     const rows: Row[] = hospitals.flatMap((h) => {
       const list = withWait.filter((d) => d.hid === h.id).sort((a, b) => (a.wait?.minutes ?? 1e9) - (b.wait?.minutes ?? 1e9));
@@ -68,7 +67,7 @@ export default function SmartFinder({ query, hospitals }: { query: string; hospi
     const rated = rows.filter((r) => r.rating);
     const mean = rated.reduce((a, r) => a + r.rating!, 0) / (rated.length || 1);
     const score = (r: Row) => (r.reviews * (r.rating ?? 0) + 5 * mean) / (r.reviews + 5);
-    rows.sort((a, b) => band(a.wait) - band(b.wait) || score(b) - score(a) || (a.km ?? 1e9) - (b.km ?? 1e9));
+    rows.sort((a, b) => (m.urgent ? (a.km ?? 1e9) - (b.km ?? 1e9) : 0) || band(a.wait) - band(b.wait) || score(b) - score(a) || (a.km ?? 1e9) - (b.km ?? 1e9));
     if (isStale()) return;
     setResult({ specialty, note, rows });
     setBusy(false);
@@ -86,23 +85,23 @@ export default function SmartFinder({ query, hospitals }: { query: string; hospi
   const best = result?.rows[0];
   return (
     <section className="mt-4 text-gray-900">
-      {urgent && (
-        <div role="alert" className="mt-3 rounded-xl bg-red-50 p-4 font-semibold text-red-800">
-          This may be urgent. Call <a className="underline" href="tel:108">108</a> or go to the nearest emergency department now.
-          {urgent.selfHarm && <div className="mt-2">You can also call Tele-MANAS on <a className="underline" href="tel:14416">14416</a>. Please tell someone near you.</div>}
+      {match.urgent && (
+        <div role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-800">
+          {match.label}: if this is happening now, call <a className="underline" href="tel:108">108</a>.
+          {match.selfHarm && <> You can also call Tele-MANAS <a className="underline" href="tel:14416">14416</a>.</>}
         </div>
       )}
 
-      {!urgent && busy && !result && <p className="text-sm text-gray-500">Finding the best hospital…</p>}
+      {busy && !result && <p className="mt-2 text-sm text-gray-500">Finding the best hospital…</p>}
 
-      {!urgent && result && (
+      {result && (
         <div className="mt-3 space-y-3">
           <div className="text-sm font-bold text-teal-800">✦ Suggestion</div>
           <p className="leading-relaxed">
-            {result.note} For this, you can see a <b>{result.specialty}</b> doctor.{" "}
+            {match.known && <>{match.corrected ? "Showing results for " : ""}<b>{match.label}</b>. </>}{result.note} For this, you can see a <b>{result.specialty}</b> doctor.{" "}
             {best ? <>I suggest <mark className="font-bold">{best.name}</mark>{best.km != null && <>, {best.km.toFixed(1)} km away</>}. <mark className="font-bold">{waitText(best.wait)}</mark>.{best.rating != null && <> Rating {best.rating} ({best.reviews} reviews).</>}</> : "No matching hospital is listed now."}
           </p>
-          <p className="text-xs text-gray-600">This is not a diagnosis. If it is severe, call 108.</p>
+          <p className="text-xs text-gray-600">This is not a diagnosis.</p>
           {result.rows.map((r, i) => (
             <div key={r.id} className={"rounded-xl p-3 " + (i === 0 ? "border-2 border-teal-700" : "border border-gray-200")}>
               <div className="font-bold">{i + 1}. {r.name}</div>
