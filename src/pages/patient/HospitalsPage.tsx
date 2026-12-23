@@ -155,7 +155,7 @@ export default function HospitalsPage({ city, q }: { city?: string; q?: string }
         <div className="relative flex gap-2 mt-4">
           <div className="relative flex-1 min-w-0">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
-            <Input className="h-11 pl-10 pr-9 rounded-xl bg-white border-0 text-base text-gray-900 shadow-md placeholder:text-gray-400" placeholder={mode === "specialty" ? "Search specialty, e.g. Cardiology..." : "Hospital or your problem..."} value={search} onChange={(e) => setSearch(e.target.value)} data-ocid="hospitals.search_input" />
+            <Input className="h-11 pl-10 pr-9 rounded-xl bg-white border-0 text-base text-gray-900 shadow-md placeholder:text-gray-400" placeholder={mode === "specialty" ? "Search specialty, e.g. Cardiology..." : "Hospital, city or symptom"} value={search} onChange={(e) => setSearch(e.target.value)} data-ocid="hospitals.search_input" />
             {search && (
               <button type="button" onClick={() => setSearch("")} aria-label="Clear search" className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-gray-500 hover:text-gray-600">
                 <XCircle className="w-4 h-4" />

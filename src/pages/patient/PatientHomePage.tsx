@@ -735,8 +735,8 @@ function HeaderSearch() {
         enterKeyHint="search"
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Search hospital name or city"
-        aria-label="Search hospitals by name or city"
+        placeholder="Search hospital, city or symptom"
+        aria-label="Search hospitals by name, city or symptom"
         className="flex-1 min-w-0 bg-transparent py-1.5 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none"
       />
       <button type="submit" className="shrink-0 rounded-lg bg-teal-700 px-3.5 py-2 text-sm font-semibold text-white active:scale-95 transition-transform">
