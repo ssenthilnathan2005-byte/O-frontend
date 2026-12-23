@@ -366,15 +366,15 @@ export default function HospitalDoctorsPage({ id, specialty }: Props) {
       </button>
 
       {/* Doctors header */}
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 mb-4">
+        <div className="flex items-center gap-2 min-w-0">
           <h2 className="text-lg font-bold text-gray-900">{filtered && !typedName ? `${specialty} doctors` : "Doctors"}</h2>
-          <span className="bg-teal-100 text-teal-700 text-xs font-semibold px-2.5 py-0.5 rounded-full">
+          <span className="bg-teal-100 text-teal-700 whitespace-nowrap shrink-0 text-xs font-semibold px-2.5 py-0.5 rounded-full">
             {shownDoctors.length} available
           </span>
         </div>
-        <div className="flex items-center gap-1.5 text-xs text-green-600">
-          <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+        <div className="flex items-center gap-1.5 text-xs text-green-600 whitespace-nowrap">
+          <span className="w-2 h-2 shrink-0 bg-green-500 rounded-full animate-pulse" />
           Availability updates live
         </div>
       </div>
