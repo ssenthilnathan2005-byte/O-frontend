@@ -4,14 +4,12 @@ import { useStore } from "../context/StoreContext";
 import { useRouter } from "../router/RouterContext";
 import { resolveSessionTiming, makeSessionId } from "../data/seed";
 import { matchSymptom, doctorMatches } from "../lib/symptomFinder";
-import { fetchLiveWait } from "../lib/liveWait";
 
-// minutes = what the patient sees (same as every other screen); rank also counts the time until the session opens.
-type Wait = { waiting: number; minutes: number; rank: number; startsAt: string } | null;
+type Wait = { waiting: number; minutes: number } | null;
 type Row = { id: string; name: string; km: number | null; rating: number | null; reviews: number; doctors: { name: string; wait: Wait }[]; wait: Wait };
 
-const band = (w: Wait) => (!w ? 4 : w.rank <= 15 ? 0 : w.rank <= 30 ? 1 : w.rank <= 60 ? 2 : 3);
-const waitText = (w: Wait) => (w ? `${w.waiting} waiting · about ${w.minutes} min${w.startsAt ? ` after ${w.startsAt} start` : ""}` : "Wait not available");
+const band = (w: Wait) => (!w ? 4 : w.minutes <= 15 ? 0 : w.minutes <= 30 ? 1 : w.minutes <= 60 ? 2 : 3);
+const waitText = (w: Wait) => (w ? `${w.waiting} waiting · about ${w.minutes} min` : "Wait not available");
 
 // Works from the page's own search box: it gets the typed words and the hospitals in the chosen city or "Near me" list.
 export default function SmartFinder({ query, hospitals }: { query: string; hospitals: any[] }) {
@@ -31,13 +29,6 @@ export default function SmartFinder({ query, hospitals }: { query: string; hospi
       const at = (hm: string) => new Date(`${date}T${hm.padStart(5, "0")}:00`).getTime();
       if (at(t.end) <= now.getTime()) continue;
       try {
-        const untilStart = Math.max(0, Math.round((at(t.start) - now.getTime()) / 60000));
-        const make = (waiting: number, minutes: number): Wait => ({ waiting, minutes, rank: untilStart + minutes, startsAt: untilStart ? t.start : "" });
-        // Same server estimate (average consultation time) as the token tracker and the booking screen.
-        const live = await fetchLiveWait(d.id, date, s);
-        if (live?.closed) continue;
-        if (typeof live?.waitMinutes === "number") return make(live.patientsAhead, live.waitMinutes);
-        // Fallback only if the server cannot answer: the doctor's set minutes per patient.
         const sid = makeSessionId(d.id, date, s);
         const st: any = await tokens.getState(sid);
         if (st?.isClosed) continue;
@@ -45,7 +36,8 @@ export default function SmartFinder({ query, hospitals }: { query: string; hospi
           ? Object.values(st.tokenStatuses || {}).filter((x) => x === "red" || x === "yellow" || x === "orange").length +
             Object.values(st.prioritySlots || {}).filter((p: any) => p?.patientName && p.status !== "completed").length
           : (await bookingsApi.forSession(sid)).length;
-        return make(waiting, waiting * Math.max(1, Number(d.avgMinutesPerPatient) || 5));
+        const untilStart = Math.max(0, Math.round((at(t.start) - now.getTime()) / 60000));
+        return { waiting, minutes: untilStart + waiting * Math.max(1, Number(d.avgMinutesPerPatient) || 5) };
       } catch {
         return null;
       }
@@ -68,7 +60,7 @@ export default function SmartFinder({ query, hospitals }: { query: string; hospi
     if (!found.length) found = active;
     const withWait = await Promise.all(found.map(async (d) => ({ hid: d.hospitalId, name: d.name, wait: await waitFor(d) })));
     const rows: Row[] = hospitals.flatMap((h) => {
-      const list = withWait.filter((d) => d.hid === h.id).sort((a, b) => (a.wait?.rank ?? 1e9) - (b.wait?.rank ?? 1e9));
+      const list = withWait.filter((d) => d.hid === h.id).sort((a, b) => (a.wait?.minutes ?? 1e9) - (b.wait?.minutes ?? 1e9));
       if (!list.length) return [];
       return [{ id: h.id, name: h.name, km: h.distanceKm ?? null, rating: h.reviewRating ?? null, reviews: h.reviewCount ?? 0, doctors: list, wait: list[0].wait }];
     });
@@ -87,9 +79,7 @@ export default function SmartFinder({ query, hospitals }: { query: string; hospi
     let stale = false;
     setResult(null);
     const timer = window.setTimeout(() => search(() => stale), 600);
-    // Refresh like the token tracker does.
-    const refresh = window.setInterval(() => search(() => stale), 15_000);
-    return () => { stale = true; window.clearTimeout(timer); window.clearInterval(refresh); };
+    return () => { stale = true; window.clearTimeout(timer); };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const best = result?.rows[0];
