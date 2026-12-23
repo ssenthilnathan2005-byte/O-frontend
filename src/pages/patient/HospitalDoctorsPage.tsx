@@ -20,6 +20,7 @@ import { useRouter } from "../../router/RouterContext";
 import type { Doctor, Hospital } from "../../api";
 import * as apiClient from "../../api";
 import { fetchLiveWait } from "../../lib/liveWait";
+import { doctorMatches } from "../../lib/symptomFinder";
 import type { LiveWait } from "../../lib/liveWait";
 import type { SessionType } from "../../types";
 
@@ -37,9 +38,13 @@ function formatExperience(v?: string | null): string {
 
 interface Props {
   id: string;
+  /** Set when the patient came from a symptom search: show only these doctors first. */
+  specialty?: string;
 }
 
-export default function HospitalDoctorsPage({ id }: Props) {
+export default function HospitalDoctorsPage({ id, specialty }: Props) {
+  const [showAll, setShowAll] = useState(false);
+  const [nameQuery, setNameQuery] = useState("");
   const { goBack, navigate } = useRouter();
   const { hospitals, doctors, user, tokenStates, isSessionCancelled } = useStore();
   const [bookingDoctor, setBookingDoctor] = useState<Doctor | null>(null);
@@ -89,6 +94,15 @@ export default function HospitalDoctorsPage({ id }: Props) {
     return () => { stop = true; };
   }, [id, !!storeHospital]); // eslint-disable-line
   const hospitalDoctors = doctors.filter((d) => d.hospitalId === id && d.isAvailable !== false);
+
+  // A typed name searches every doctor here; otherwise a symptom search narrows the list.
+  const specialtyDoctors = specialty ? hospitalDoctors.filter((d) => doctorMatches(d.specialty, specialty)) : [];
+  const filtered = specialtyDoctors.length > 0 && !showAll;
+  const plainName = (v: string) => v.toLowerCase().replace(/^\s*dr\b\.?/, "").replace(/[^\p{L}\p{M}\p{N}]/gu, "");
+  const typedName = plainName(nameQuery);
+  const shownDoctors = typedName
+    ? hospitalDoctors.filter((d) => plainName(d.name).includes(typedName))
+    : filtered ? specialtyDoctors : hospitalDoctors;
 
   // -- Live queue for today's sessions (drives the wait estimate on each card) --
   // Polls every 20s while the page is visible; skips sessions whose booking has closed.
@@ -354,9 +368,9 @@ export default function HospitalDoctorsPage({ id }: Props) {
       {/* Doctors header */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <h2 className="text-lg font-bold text-gray-900">Doctors</h2>
+          <h2 className="text-lg font-bold text-gray-900">{filtered && !typedName ? `${specialty} doctors` : "Doctors"}</h2>
           <span className="bg-teal-100 text-teal-700 text-xs font-semibold px-2.5 py-0.5 rounded-full">
-            {hospitalDoctors.length} available
+            {shownDoctors.length} available
           </span>
         </div>
         <div className="flex items-center gap-1.5 text-xs text-green-600">
@@ -365,8 +379,23 @@ export default function HospitalDoctorsPage({ id }: Props) {
         </div>
       </div>
 
+      <input
+        type="search"
+        value={nameQuery}
+        onChange={(e) => setNameQuery(e.target.value)}
+        placeholder="Search doctor by name"
+        aria-label="Search doctor by name"
+        className="w-full h-11 mb-3 rounded-xl border border-gray-300 bg-white px-4 text-sm text-gray-900 focus:outline-none focus:border-teal-600"
+      />
+      {specialtyDoctors.length > 0 && !typedName && specialtyDoctors.length < hospitalDoctors.length && (
+        <button type="button" className="mb-3 text-sm font-semibold text-teal-700 underline" onClick={() => setShowAll(!showAll)}>
+          {showAll ? `Show only ${specialty} doctors` : `Show all ${hospitalDoctors.length} doctors`}
+        </button>
+      )}
+      {typedName && shownDoctors.length === 0 && <p className="mb-3 text-sm text-gray-600">No doctor with that name in this hospital.</p>}
+
       <div className="space-y-4">
-        {hospitalDoctors.map((doctor, idx) => {
+        {shownDoctors.map((doctor, idx) => {
           const status = getDoctorStatus(doctor);
           const statusColors = {
             yellow: { bg: "bg-amber-50", border: "border-amber-200", dot: "bg-amber-400", label: "text-amber-700", detail: "text-amber-600" },

@@ -117,7 +117,7 @@ export default function SmartFinder({ query, hospitals }: { query: string; hospi
               <div className="font-bold">{i + 1}. {r.name}</div>
               <div className="text-sm text-gray-600">{r.km != null ? `${r.km.toFixed(1)} km · ` : ""}{r.rating != null ? `★ ${r.rating} (${r.reviews})` : "No reviews yet"}</div>
               {r.doctors.map((d) => <div key={d.name} className="mt-1 text-sm">{d.name}: <b>{waitText(d.wait)}</b></div>)}
-              <button type="button" className="mt-2 h-11 w-full rounded-xl bg-teal-700 font-semibold text-white" onClick={() => navigate({ path: "/patient/hospital", id: r.id })}>Book token</button>
+              <button type="button" className="mt-2 h-11 w-full rounded-xl bg-teal-700 font-semibold text-white" onClick={() => navigate({ path: "/patient/hospital", id: r.id, specialty: result.specialty })}>Book token</button>
             </div>
           ))}
         </div>

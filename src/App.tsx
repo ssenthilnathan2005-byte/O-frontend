@@ -518,7 +518,7 @@ function AppRoutes() {
       if (p === "/pharmacy-owner/login") return <PharmacyOwnerLogin />;
       if (p === "/pharmacy-owner/register") return <PharmacyOwnerRegister />;
       if (p === "/patient/hospitals") return <HospitalsPage city={r.city} q={r.q} />;
-      if (p === "/patient/hospital") return <HospitalDoctorsPage id={r.id} />;
+      if (p === "/patient/hospital") return <HospitalDoctorsPage id={r.id} specialty={r.specialty} />;
       if (p === "/pharmacies") return <ComingSoonPage title="Pharmacies" />; // was: <PharmaciesPage />
       if (p === "/pharmacy/detail") return <PharmacyDetailPage id={r.id} />;
       if (p === "/labs") return <LabsPage />;
@@ -552,7 +552,7 @@ function AppRoutes() {
 
     // Patient
     if (p === "/patient/hospitals") return <HospitalsPage city={r.city} q={r.q} />;
-    if (p === "/patient/hospital") return <HospitalDoctorsPage id={r.id} />;
+    if (p === "/patient/hospital") return <HospitalDoctorsPage id={r.id} specialty={r.specialty} />;
     if (p === "/pharmacies") return <ComingSoonPage title="Pharmacies" />; // was: <PharmaciesPage />
     if (p === "/pharmacy/detail") return <PharmacyDetailPage id={r.id} />;
     if (p === "/labs") return <LabsPage />;

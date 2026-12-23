@@ -168,7 +168,7 @@ export type Route =
     }
   // patient: public browsing
   | { path: "/patient/hospitals"; city?: string; q?: string }
-  | { path: "/patient/hospital"; id: string }
+  | { path: "/patient/hospital"; id: string; specialty?: string }
   | { path: "/labs" | "/pharmacies" | "/ambulance" }
   | { path: "/labs/detail"; id: string }
   | { path: "/labs/track"; bookingId: string }
@@ -257,7 +257,10 @@ export function parseUrl(pathname: string, search = ""): Route {
 
   // patient: browsing with ids in the URL
   if (low[0] === "patient" && low[1] === "hospitals") {
-    if (low.length === 3) return { path: "/patient/hospital", id: dec(segs[2]) };
+    if (low.length === 3) {
+      const specialty = q.get("specialty");
+      return { path: "/patient/hospital", id: dec(segs[2]), ...(specialty ? { specialty } : {}) };
+    }
     if (low.length === 2) {
       const city = q.get("city");
       return city ? { path: "/patient/hospitals", city } : { path: "/patient/hospitals" };
@@ -310,7 +313,9 @@ export function toUrl(r: Route): string {
     case "/patient/hospitals":
       return r.city ? "/patient/hospitals?city=" + enc(r.city) : "/patient/hospitals";
     case "/patient/hospital":
-      return r.id ? "/patient/hospitals/" + enc(r.id) : "/patient/hospitals";
+      return r.id
+        ? "/patient/hospitals/" + enc(r.id) + (r.specialty ? "?specialty=" + enc(r.specialty) : "")
+        : "/patient/hospitals";
     case "/patient/track":
       return r.sessionId ? `/patient/track/${enc(r.sessionId)}/${Number(r.tokenNumber) || 0}` : "/patient/tokens";
     case "/labs/detail":
