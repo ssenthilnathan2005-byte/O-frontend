@@ -15,6 +15,8 @@ import {
   isSessionAvailable, isSessionAvailableForDate, makeSessionId, resolveSessionTiming,
 } from "../../data/seed";
 import { getSymptomsForSpecialty } from "../../data/doctorSymptoms";
+import { fetchLiveWait } from "../../lib/liveWait";
+import type { LiveWait } from "../../lib/liveWait";
 import type { Doctor, Hospital, FamilyMember } from "../../api";
 import type { SessionType } from "../../types";
 
@@ -220,11 +222,29 @@ export default function BookingDialog({ doctor, hospital, open, onClose, maxDate
     }
   }, [open, selectedDate, doctor.id, doctor.sessions]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Server wait estimate (average consultation time), the same one the token tracker and the finder show.
+  const [liveWaits, setLiveWaits] = useState<Record<string, LiveWait | null>>({});
+  useEffect(() => {
+    if (!open || !selectedDate) return;
+    let stop = false;
+    const load = () => {
+      for (const s of doctor.sessions as SessionType[]) {
+        fetchLiveWait(doctor.id, selectedDate, s).then((w) => {
+          if (!stop) setLiveWaits((p) => ({ ...p, [`${selectedDate}|${s}`]: w && !w.closed && typeof w.waitMinutes === "number" ? w : null }));
+        });
+      }
+    };
+    load();
+    const t = window.setInterval(load, 30_000);
+    return () => { stop = true; window.clearInterval(t); };
+  }, [open, selectedDate, doctor.id, doctor.sessions]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Patients still waiting = red/yellow (waiting) + orange (with doctor now) + filled priority slots.
   // Before the session starts the wait is counted from the start time; during the session, from now.
   function getWaitInfo(date: string, session: string) {
     if (!date || !session) return null;
-    const avg = Math.max(1, Math.round(Number((doctor as any).avgMinutesPerPatient) || 5));
+    const live = liveWaits[`${date}|${session}`];
+    const avg = live ? Math.max(1, Math.round(live.avgMinutes)) : Math.max(1, Math.round(Number((doctor as any).avgMinutesPerPatient) || 5));
     const state = tokenStates[makeSessionId(doctor.id, date, session)];
     let ahead: number;
     if (state) {
@@ -243,7 +263,7 @@ export default function BookingDialog({ doctor, hospital, open, onClose, maxDate
       startMs = new Date(y, mo - 1, d, h, m || 0, 0, 0).getTime();
     }
     const beforeStart = startMs !== null && nowTick < startMs;
-    const waitMins = ahead * avg;
+    const waitMins = ahead === 0 ? 0 : live ? Math.max(1, live.waitMinutes ?? 0) : ahead * avg;
     const fmt = (ms: number) => new Date(ms).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true }).toUpperCase();
     const turnAt = fmt((beforeStart ? (startMs as number) : nowTick) + waitMins * 60_000);
     const startsAt = startMs !== null ? fmt(startMs) : "";

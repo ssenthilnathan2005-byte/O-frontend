@@ -3,6 +3,7 @@ import { useRouter } from "@tanstack/react-router";
 import { useStore } from "@/context/StoreContext";
 import { SESSION_TIMES, resolveSessionTiming } from "@/data/seed";
 import { isLiveBookingStatus } from "@/lib/bookingStatus";
+import { fetchLiveWait } from "@/lib/liveWait";
 
 interface ActiveBooking {
   id: string;
@@ -21,6 +22,7 @@ export default function TokenStatusBar() {
   const [activeBooking, setActiveBooking] = useState<ActiveBooking | null>(null);
   const [currentToken, setCurrentToken] = useState<number>(0);
   const [now, setNow] = useState<Date>(new Date());
+  const [liveWait, setLiveWait] = useState<number | null>(null);
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 1000);
@@ -79,6 +81,19 @@ export default function TokenStatusBar() {
     return () => ws?.close();
   }, [activeBooking?.sessionId]);
 
+  // Same estimate as the token tracker: asked from the server for this patient's token.
+  useEffect(() => {
+    const b = activeBooking;
+    if (!b) { setLiveWait(null); return; }
+    let stop = false;
+    const doctorId = b.sessionId.split("_")[0];
+    const load = () => fetchLiveWait(doctorId, b.date, b.session, b.tokenNumber)
+      .then((w) => { if (!stop) setLiveWait(w && typeof w.waitMinutes === "number" ? w.waitMinutes : null); });
+    load();
+    const timer = window.setInterval(load, 15_000);
+    return () => { stop = true; window.clearInterval(timer); };
+  }, [activeBooking?.sessionId, activeBooking?.tokenNumber, currentToken]);
+
   if (!activeBooking) return null;
 
   // Only show after session has started
@@ -111,7 +126,7 @@ export default function TokenStatusBar() {
   const sessionEndsIn = Math.max(0, sessionEnd.getTime() - now.getTime());
 
   const tokensAhead = Math.max(0, activeBooking.tokenNumber - currentToken - 1);
-  const waitMinutes = tokensAhead * activeBooking.avgMinutesPerPatient;
+  const waitMinutes = liveWait ?? tokensAhead * activeBooking.avgMinutesPerPatient;
   const waitMs = waitMinutes * 60 * 1000;
 
   const isYourTurn = currentToken + 1 === activeBooking.tokenNumber;
