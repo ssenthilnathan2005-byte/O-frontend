@@ -143,7 +143,32 @@ export default function TokenTrackerPage({ sessionId, tokenNumber }: Props) {
 
   // Estimated wait time based on avg minutes per patient
   const avgMins = (doctor as any)?.avgMinutesPerPatient ?? 5;
-  const estimatedWaitMins = myStatus === "green" || myStatus === "orange" ? 0 : tokensAhead * avgMins;
+  // Live estimate from the server (actual consultation times); set time is the fallback
+  const [liveWait, setLiveWait] = useState<{ waitMinutes: number; started: boolean } | null>(null);
+  const waitDoctorId = booking?.doctorId;
+  const waitDate = booking?.date;
+  const waitSession = booking?.session;
+  useEffect(() => {
+    setLiveWait(null);
+    if (!waitDoctorId || !waitDate || !waitSession || isPastSession) return;
+    let stopped = false;
+    const base = (import.meta.env.VITE_API_URL as string) || "http://localhost:4000/api";
+    const url = `${base}/doctors/${waitDoctorId}/wait?date=${waitDate}&session=${waitSession}&token=${tokenNumber}`;
+    const load = () =>
+      fetch(url)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (!stopped) setLiveWait(typeof d?.waitMinutes === "number" ? d : null);
+        })
+        .catch(() => {});
+    load();
+    const id = setInterval(load, 15_000);
+    return () => { stopped = true; clearInterval(id); };
+  }, [waitDoctorId, waitDate, waitSession, tokenNumber, isPastSession]);
+
+  const estimatedWaitMins = myStatus === "green" || myStatus === "orange"
+    ? 0
+    : (liveWait?.waitMinutes ?? tokensAhead * avgMins);
   const estimatedWaitLabel = myStatus === "orange"
     ? "Now"
     : estimatedWaitMins === 0
