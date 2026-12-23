@@ -19,6 +19,8 @@ import { getSessionLabelForDate, resolveSessionTiming } from "../../data/seed";
 import { useRouter } from "../../router/RouterContext";
 import type { Doctor, Hospital } from "../../api";
 import * as apiClient from "../../api";
+import { fetchLiveWait } from "../../lib/liveWait";
+import type { LiveWait } from "../../lib/liveWait";
 import type { SessionType } from "../../types";
 
 // "Morning (9:00 AM - 10:00 AM)" -> { name: "Morning", time: "9:00 AM - 10:00 AM" }
@@ -91,6 +93,8 @@ export default function HospitalDoctorsPage({ id }: Props) {
   // -- Live queue for today's sessions (drives the wait estimate on each card) --
   // Polls every 20s while the page is visible; skips sessions whose booking has closed.
   const [liveQueues, setLiveQueues] = useState<Record<string, apiClient.SessionTokenState | null>>({});
+  // Server wait estimate (average consultation time), the same one the token tracker and the finder show.
+  const [liveWaits, setLiveWaits] = useState<Record<string, LiveWait | null>>({});
   const [nowTick, setNowTick] = useState(() => Date.now());
   const queueKey = hospitalDoctors.map((d) => `${d.id}:${(d.sessions || []).join(",")}`).join("|");
   useEffect(() => {
@@ -113,6 +117,7 @@ export default function HospitalDoctorsPage({ id }: Props) {
           apiClient.tokens.getState(sid)
             .then((st) => { if (!stop) setLiveQueues((p) => ({ ...p, [sid]: st ?? null })); })
             .catch(() => {});
+          fetchLiveWait(d.id, today, s).then((w) => { if (!stop) setLiveWaits((p) => ({ ...p, [sid]: w })); });
         }
       }
     };
@@ -155,7 +160,8 @@ export default function HospitalDoctorsPage({ id }: Props) {
     const cnt = typeof entry === "object" ? entry?.count : entry;
     const capacity = cnt !== undefined && cnt !== null && Number.isFinite(Number(cnt)) ? Number(cnt) : doctor.tokensPerSession;
     const avg = Math.max(1, Math.round(Number((doctor as any).avgMinutesPerPatient) || 5));
-    const wait = waiting * avg;
+    const liveMin = liveWaits[sid]?.waitMinutes;
+    const wait = typeof liveMin === "number" ? (waiting > 0 ? Math.max(1, liveMin) : liveMin) : waiting * avg;
     const started = nowTick >= startMs || seen > 0 || (state?.currentToken ?? null) !== null;
 
     // Short badge + one small note. Badge colour: up to 15 min green, up to 45 min amber, more orange.
