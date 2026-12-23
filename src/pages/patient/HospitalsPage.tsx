@@ -6,6 +6,7 @@ import { useStore } from "../../context/StoreContext";
 import { useRouter } from "../../router/RouterContext";
 import HospitalMapModal from "../../components/hospital/HospitalMapModal";
 import SmartFinder from "../../components/SmartFinder";
+import { matchSymptom } from "../../lib/symptomFinder";
 import { useNearMe } from "../../hooks/useNearMe";
 
 function resolvePhotoUrl(url: string | null | undefined): string | null {
@@ -103,6 +104,10 @@ export default function HospitalsPage({ city, q }: { city?: string; q?: string }
   );
 
   const isNearMeActive = nearState.status === "done";
+  // One search box: hospital names and areas work as before; other words are treated as a health problem.
+  const typed = search.trim();
+  const urgentWords = typed !== "" && matchSymptom(typed).kind === "emergency";
+  const finderOn = mode === "hospitals" && typed.length >= 3 && filtered.length === 0;
   const showSpecGrid = mode === "specialty" && !search.trim();
 
   const keyOf = (h: { area: string }) => norm(h.area) || "other";
@@ -148,7 +153,7 @@ export default function HospitalsPage({ city, q }: { city?: string; q?: string }
         <div className="relative flex gap-2 mt-4">
           <div className="relative flex-1 min-w-0">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
-            <Input className="h-11 pl-10 pr-9 rounded-xl bg-white border-0 text-base text-gray-900 shadow-md placeholder:text-gray-400" placeholder={mode === "specialty" ? "Search specialty, e.g. Cardiology..." : "Search hospital or area..."} value={search} onChange={(e) => setSearch(e.target.value)} data-ocid="hospitals.search_input" />
+            <Input className="h-11 pl-10 pr-9 rounded-xl bg-white border-0 text-base text-gray-900 shadow-md placeholder:text-gray-400" placeholder={mode === "specialty" ? "Search specialty, e.g. Cardiology..." : "Hospital or your problem..."} value={search} onChange={(e) => setSearch(e.target.value)} data-ocid="hospitals.search_input" />
             {search && (
               <button type="button" onClick={() => setSearch("")} aria-label="Clear search" className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-gray-500 hover:text-gray-600">
                 <XCircle className="w-4 h-4" />
@@ -192,8 +197,7 @@ export default function HospitalsPage({ city, q }: { city?: string; q?: string }
         <button type="button" onClick={() => { setMode("specialty"); setSearch(""); }} className={"px-4 py-1.5 rounded-full " + (mode === "specialty" ? "bg-teal-700 text-white" : "text-gray-600")}>Doctors by specialty</button>
       </div>
 
-      {/* Hidden until a doctor approves the symptom list */}
-      {localStorage.getItem("smartFinder") === "1" && <SmartFinder />}
+      {(finderOn || urgentWords) && <SmartFinder query={typed} hospitals={cityScoped} />}
 
       {showSpecGrid && (() => {
         const spCounts = new Map<string, number>();
@@ -227,7 +231,7 @@ export default function HospitalsPage({ city, q }: { city?: string; q?: string }
         );
       })()}
 
-      {mode === "hospitals" && !city && !isNearMeActive && (() => {
+      {mode === "hospitals" && !city && !isNearMeActive && !finderOn && (() => {
         const cityCounts = new Map<string, number>();
         for (const h of hospitals) {
           const c = (h.area || "").trim();
@@ -255,7 +259,7 @@ export default function HospitalsPage({ city, q }: { city?: string; q?: string }
         );
       })()}
 
-      {!showSpecGrid && typeList.length > 1 && (
+      {!showSpecGrid && !finderOn && typeList.length > 1 && (
         <div className="mt-4 flex gap-2 overflow-x-auto -mx-4 px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {["all", ...typeList].map((tp) => (
             <button key={tp} type="button" onClick={() => setTypeFilter(tp)} className={"shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors " + (typeFilter === tp ? "bg-teal-700 text-white border-teal-700" : "bg-white text-gray-600 border-gray-200")}>
@@ -271,11 +275,11 @@ export default function HospitalsPage({ city, q }: { city?: string; q?: string }
           All specialties
         </button>
       )}
-      {!showSpecGrid && <p className="mt-3 mb-3 text-sm text-gray-500" aria-live="polite">
+      {!showSpecGrid && !finderOn && <p className="mt-3 mb-3 text-sm text-gray-500" aria-live="polite">
         <span className="font-semibold text-gray-800">{filtered.length}</span> hospital{filtered.length === 1 ? "" : "s"} found{search.trim() ? ` for "${search.trim()}"` : ""}
       </p>}
 
-      {showSpecGrid ? null : filtered.length === 0 ? (
+      {showSpecGrid || finderOn ? null : filtered.length === 0 ? (
         <div className="text-center py-16 text-gray-500" data-ocid="hospitals.empty_state">
           <Search className="w-12 h-12 mx-auto mb-3 opacity-30" />
           <p className="text-lg font-medium">No hospitals found</p>
