@@ -1,0 +1,109 @@
+# DoctorBooked symptom library. DRAFT: needs review by a doctor.
+# One line:  Specialty|Name shown|words patients type (English; Tanglish; Tamil), separated by ;
+# "!" before the specialty marks a danger symptom (the app shows the 108 warning).
+# "ache/pain" words: "vali" forms (valikuthu, valikudhu, noguthu) and joined words (palvali) are handled by the finder.
+
+# Emergencies
+!Cardiology|Chest pain|chest pain;heart pain;heart attack;chest tightness;chest pressure;nenju vali;nenjil vali;marbu vali;nenju adaippu;maradaippu;நெஞ்சு வலி;மார்பு வலி;மாரடைப்பு;நெஞ்சு அடைப்பு
+!General Medicine|Breathing difficulty|breathing difficulty;breathing problem;breathlessness;shortness of breath;cant breathe;suffocation;moochu thinaral;muchu thinaral;moochu vida mudiyala;moochu vanguthu;moochu adaippu;மூச்சுத் திணறல்;மூச்சு விட முடியவில்லை;மூச்சு அடைப்பு
+!General Medicine|Choking|choking;thondaiyil sikki;தொண்டையில் சிக்கி
+!Neurology|Possible stroke|stroke;paralysis;face drooping;slurred speech;pakkavatham;pakka vatham;kai kaal varala;vaai konal;பக்கவாதம்;கை கால் வரவில்லை;வாய் கோணல்;செயலிழப்பு
+!General Medicine|Fainting or fits|unconscious;fainted;fainting;fits;seizure;convulsion;epilepsy;valippu;kakka valippu;mayakkam pottu;suya ninaivu illa;வலிப்பு;காக்கா வலிப்பு;சுயநினைவு;மயங்கி விழுந்தார்
+!General Medicine|Injury or heavy bleeding|heavy bleeding;bleeding a lot;head injury;accident;deep cut;niraya ratham;ratham nikkala;thalaila adi;vibathu;adi pattu;விபத்து;ரத்தப்போக்கு;தலையில் அடி;அடிபட்டது
+!General Medicine|Burn or electric shock|burn;burns;burnt;electric shock;theekayam;thee kayam;current adi;shock adichiruchu;தீக்காயம்;மின்சாரம் தாக்கியது
+!General Medicine|Snake, scorpion or animal bite|snake bite;scorpion sting;dog bite;cat bite;monkey bite;paambu kadi;pambu kadi;thel kadi;theal kottiruchu;naai kadi;nai kadi;poonai kadi;பாம்புக்கடி;பாம்பு கடி;தேள் கடி;நாய் கடி;பூனை கடி
+!General Medicine|Poisoning|poison;poisoning;overdose;visham;vesham kudichitanga;விஷம்
+!General Medicine|Blood in vomit or stool|blood vomiting;vomiting blood;blood in stool;black stool;ratha vaanthi;malathil ratham;ரத்த வாந்தி;மலத்தில் ரத்தம்
+!General Medicine|Severe allergic reaction|face swelling;lip swelling;tongue swelling;throat swelling;anaphylaxis;mugam veekkam;naakku veekkam;முகம் வீக்கம்;நாக்கு வீக்கம்
+!Gynaecology|Pregnancy emergency|pregnancy bleeding;water broke;labour pain;delivery pain;prasava vali;pani kudam udanjiruchu;பிரசவ வலி;பனிக்குடம் உடைந்தது;கர்ப்பத்தில் ரத்தப்போக்கு
+!Eye|Eye injury or sudden vision loss|eye injury;sudden vision loss;chemical in eye;kannula adi;thidirnu kannu theriyala;கண்ணில் அடி;திடீர் பார்வை இழப்பு
+!Psychiatry|Thoughts of self-harm|suicide;suicidal;kill myself;end my life;want to die;self harm;saaganum;sagaporen;tharkolai;தற்கொலை;சாக வேண்டும்
+
+# General medicine
+General Medicine|Fever|fever;feverish;high temperature;kaichal;kaaichal;kachal;juram;joram;jwaram;udambu soodu;kulir juram;காய்ச்சல்;ஜுரம்;உடம்பு சூடு;குளிர் காய்ச்சல்
+General Medicine|Dengue, malaria or typhoid|dengue;malaria;typhoid;chikungunya;viral fever;platelet low;டெங்கு;மலேரியா;டைபாய்டு;வைரஸ் காய்ச்சல்
+General Medicine|Cold and cough|cold;cough;cof;running nose;runny nose;sneezing;phlegm;mucus;sali;chali;irumal;erumal;thummal;mookku olugudhu;kabam;சளி;இருமல்;தும்மல்;மூக்கு ஒழுகுதல்;கபம்
+General Medicine|Headache|headache;head ache;head pain;thalai vali;thala vali;mandai vali;thalai baaram;தலைவலி;தலை வலி;தலை பாரம்
+General Medicine|Body pain or tiredness|body pain;body ache;weakness;tiredness;fatigue;udambu vali;udambu asathi;sorvu;asathi;kalaippu;balaveenam;உடம்பு வலி;சோர்வு;அசதி;களைப்பு;பலவீனம்
+General Medicine|Anaemia|anemia;anaemia;low blood;hemoglobin low;ratha sogai;ratham kammi;ரத்த சோகை
+General Medicine|Weight or appetite change|weight loss;weight gain;obesity;no appetite;loss of appetite;pasi illa;pasi edukala;edai kuraivu;udal edai;பசியின்மை;பசி இல்லை;எடை குறைவு;உடல் பருமன்
+General Medicine|Swelling|body swelling;leg swelling;swelling;veekkam;kaal veekkam;வீக்கம்;கால் வீக்கம்
+General Medicine|Routine check-up or vaccine|checkup;health check;master health;vaccination;vaccine;injection;thadupoosi;udal parisothanai;தடுப்பூசி;உடல் பரிசோதனை
+
+# Stomach and liver
+Gastroenterology|Stomach pain|stomach pain;stomach ache;tummy pain;abdominal pain;vayiru vali;vayitru vali;vayithu vali;vayathu vali;வயிற்று வலி;வயிறு வலி
+Gastroenterology|Acidity, gas or indigestion|acidity;gas trouble;gastric;heartburn;indigestion;bloating;ulcer;nenju erichal;vayiru erichal;vayiru uppusam;ajeeranam;seriman aagala;வயிறு எரிச்சல்;நெஞ்செரிச்சல்;அஜீரணம்;வயிறு உப்புசம்;வாயு
+General Medicine|Vomiting or loose motion|vomiting;vomit;nausea;loose motion;diarrhea;diarrhoea;food poisoning;vaanthi;vanthi;kumattal;bedhi;bedi;vayitru pokku;வாந்தி;குமட்டல்;வயிற்றுப்போக்கு;பேதி
+Gastroenterology|Constipation|constipation;motion problem;motion pogala;malachikkal;மலச்சிக்கல்
+Gastroenterology|Liver problem or jaundice|jaundice;liver;fatty liver;hepatitis;manjal kamalai;kamalai;kalleeral;மஞ்சள் காமாலை;காமாலை;கல்லீரல்
+General Surgeon|Piles or fistula|piles;hemorrhoids;fissure;fistula;moolam;aasanavaai vali;மூலம்;ஆசனவாய் வலி
+General Surgeon|Hernia, appendix or lump|hernia;appendix;appendicitis;gall stone;lump;katti;kudal irakkam;கட்டி;குடல் இறக்கம்;பித்தப்பை கல்
+General Medicine|Worms|worms;stomach worms;poochi;kudal puzhu;வயிற்றுப் பூச்சி;குடல் புழு
+
+# Bones, joints and muscles
+Orthopaedics|Knee or leg pain|knee pain;leg pain;ankle pain;heel pain;foot pain;muttu vali;kaal vali;kuthikaal vali;paatham vali;முழங்கால் வலி;முட்டி வலி;கால் வலி;குதிகால் வலி
+Orthopaedics|Back or neck pain|back pain;neck pain;spine pain;disc problem;sciatica;hip pain;muthugu vali;mudhugu vali;iduppu vali;kazhuthu vali;முதுகு வலி;இடுப்பு வலி;கழுத்து வலி
+Orthopaedics|Shoulder, arm or hand pain|shoulder pain;elbow pain;wrist pain;hand pain;arm pain;finger pain;thol pattai vali;thol vali;kai vali;viral vali;தோள்பட்டை வலி;கை வலி;விரல் வலி
+Orthopaedics|Fracture or sprain|fracture;broken bone;sprain;dislocation;ligament;elumbu murivu;elumbu udanjiruchu;sulukku;suluku;எலும்பு முறிவு;சுளுக்கு
+Rheumatology|Joint pain or arthritis|joint pain;arthritis;rheumatism;gout;moottu vali;moodu vali;vaatham;mudakku vatham;மூட்டு வலி;வாதம்;முடக்கு வாதம்
+Physiotherapy|Physiotherapy or rehabilitation|physiotherapy;physio;rehabilitation;stiffness;muscle cramp;cramps;pidippu;narambu pidippu;தசைப்பிடிப்பு;பிடிப்பு
+
+# Ear, nose, throat
+ENT|Ear problem|ear pain;ear discharge;hearing loss;ringing in ear;ear wax;kaadhu vali;kathu vali;kadhu vali;kaadhu kekala;kaadhu seel;காது வலி;காது கேட்கவில்லை;காதில் சீழ்;காது இரைச்சல்
+ENT|Throat problem|throat pain;sore throat;tonsil;tonsillitis;hoarseness;voice change;swallowing problem;thondai vali;thonda vali;thondai kattu;thondai karakarappu;தொண்டை வலி;தொண்டை கட்டு;குரல் மாற்றம்
+ENT|Nose or sinus problem|nose block;blocked nose;sinus;sinusitis;nose bleed;snoring;mookadaippu;mooku adaippu;mookil ratham;kurattai;மூக்கடைப்பு;மூக்கில் ரத்தம்;சைனஸ்;குறட்டை
+
+# Teeth and mouth
+Dental|Tooth problem|tooth pain;toothache;tooth ache;teeth;tooth;dental;cavity;pal vali;pallu vali;pall vali;pal sothai;pallu sothai;pal koocham;pal aattam;பல் வலி;பல்லு வலி;பல் சொத்தை;பல் கூச்சம்;பல் ஆட்டம்
+Dental|Gum or mouth problem|gum;gum pain;gum bleeding;bad breath;mouth ulcer;eeru vali;eeru veekkam;vaai pun;vai pun;vai natram;ஈறு வலி;ஈறு வீக்கம்;வாய்ப்புண்;வாய் துர்நாற்றம்
+
+# Eyes
+Eye|Eye pain or redness|eye pain;eye redness;red eye;eye itching;watery eyes;madras eye;eye infection;kannu vali;kan vali;kannu sivappu;kannu erichal;kannil thanni;கண் வலி;கண் சிவப்பு;கண் எரிச்சல்
+Eye|Vision problem|blurred vision;vision problem;cataract;spectacles;eye test;glaucoma;kannu theriyala;parvai manguthu;kan purai;kannadi;பார்வை மங்கல்;கண்புரை;கண்ணாடி பரிசோதனை
+
+# Skin and hair
+Dermatology|Itching, rash or allergy|skin;skin problem;itching;rash;allergy;skin allergy;hives;eczema;psoriasis;arippu;namaichal;thadippu;thol noi;அரிப்பு;தடிப்பு;அலர்ஜி;தோல் நோய்
+Dermatology|Fungal infection or boils|fungal infection;ringworm;scabies;boil;abscess;padarthamarai;sori;sirangu;punn;seel katti;படர்தாமரை;சொறி;சிரங்கு;புண்;சீழ்க்கட்டி
+Dermatology|Pimples, pigmentation or nails|pimples;acne;pigmentation;white patches;vitiligo;nail problem;wart;mugaparu;paru;venkushtam;maru;முகப்பரு;வெண்புள்ளி;மரு;நகச்சுத்தி
+Dermatology|Hair or scalp problem|hair fall;hair loss;dandruff;baldness;mudi kottudhu;mudi uthirdhal;podugu;vazhukkai;முடி உதிர்தல்;முடி கொட்டுதல்;பொடுகு;வழுக்கை
+
+# Heart and blood pressure
+Cardiology|Palpitations or heartbeat|palpitation;irregular heartbeat;fast heartbeat;heart problem;padapadappu;pada padappu;nenju padapadappu;idhaya noi;படபடப்பு;இதய நோய்
+Cardiology|Blood pressure or cholesterol|blood pressure;high bp;low bp;bp;hypertension;cholesterol;ratha azhutham;kozhuppu;ரத்த அழுத்தம்;கொழுப்பு
+
+# Hormones
+Diabetology|Sugar (diabetes)|diabetes;diabetic;sugar;blood sugar;high sugar;low sugar;sakkarai;sarkarai noi;neerizhivu;சர்க்கரை;சர்க்கரை நோய்;நீரிழிவு
+Endocrinology|Thyroid or hormone problem|thyroid;goitre;hormone problem;kazhuthu katti;தைராய்டு;ஹார்மோன்
+
+# Lungs
+Pulmonology|Asthma or wheezing|asthma;wheezing;wheeze;copd;bronchitis;pneumonia;lung;aasthuma;elaippu;moochu ilaippu;iraippu;ஆஸ்துமா;இளைப்பு;இரைப்பு;நுரையீரல்
+Pulmonology|Long cough or TB|tb;tuberculosis;long cough;blood in cough;kasa noi;irumalil ratham;காசநோய்;இருமலில் ரத்தம்
+
+# Kidney and urine
+Urology|Urine problem|urine problem;burning urine;urine infection;uti;frequent urination;urine blocked;prostate;neer kaduppu;neer erichal;moothiram;siruneer;சிறுநீர்;நீர் கடுப்பு;நீர் எரிச்சல்
+Urology|Kidney stone|kidney stone;siruneeraga kal;kidney kal;சிறுநீரகக் கல்
+Nephrology|Kidney disease|kidney;kidney failure;kidney problem;dialysis;creatinine;siruneeragam;சிறுநீரகம்;டயாலிசிஸ்
+
+# Women, men and fertility
+Gynaecology|Periods problem|periods;period pain;irregular periods;heavy periods;missed period;menopause;pcod;pcos;mathavidai;maadha vidai;theetu vali;மாதவிடாய்;மாதவிலக்கு
+Gynaecology|Pregnancy|pregnancy;pregnant;scan pregnancy;antenatal;delivery;karpam;garbam;karuvutral;masama irukken;கர்ப்பம்;கர்ப்பிணி;பிரசவம்
+Gynaecology|Women's health|white discharge;vellai paduthal;uterus;ovary;breast pain;karpapai;karuppai;வெள்ளைப்படுதல்;கர்ப்பப்பை;கருப்பை;மார்பக வலி
+Gynaecology|Fertility|infertility;no child;kuzhanthai illa;kulandhai pakkiyam;குழந்தையின்மை;குழந்தை பாக்கியம்
+Urology|Men's health|erectile;testicle pain;male infertility;aanmai kuraivu;விரை வலி;ஆண்மை குறைவு
+
+# Brain and nerves
+Neurology|Migraine or dizziness|migraine;dizziness;giddiness;giddy;vertigo;ottrai thalaivali;thalai suthu;thala suthuthu;kirukiruppu;mayakkam;ஒற்றைத் தலைவலி;தலை சுற்றல்;தலைச்சுற்று;கிறுகிறுப்பு;மயக்கம்
+Neurology|Numbness, tremor or nerve problem|numbness;tingling;tremor;shaking hands;nerve problem;parkinson;marathu;marathu poguthu;kai nadukkam;narambu;மரத்துப்போதல்;கை நடுக்கம்;நரம்பு
+Neurology|Memory problem|memory loss;forgetfulness;dementia;alzheimer;gnabaga maradhi;maradhi;ஞாபக மறதி;மறதி
+
+# Mind and sleep
+Psychiatry|Stress, anxiety or depression|stress;anxiety;depression;tension;panic;mood;fear;mana azhutham;mana ulaichal;bayam;kavalai;மன அழுத்தம்;மன உளைச்சல்;பயம்;கவலை
+Psychiatry|Sleep problem|sleep;insomnia;no sleep;thookam;thukkam varala;urakkam;தூக்கம்;தூக்கமின்மை;உறக்கம்
+Psychiatry|Addiction|addiction;alcohol;drinking problem;smoking;drug abuse;kudi pazhakkam;pugai pazhakkam;குடிப்பழக்கம்;புகைப்பழக்கம்;மது
+
+# Cancer and blood
+Oncology|Cancer or tumour|cancer;tumor;tumour;chemotherapy;putru noi;pudhu noi;புற்றுநோய்
+Hematology|Blood disorder|blood disorder;leukemia;thalassemia;easy bruising;ratha putru;ரத்தப் புற்றுநோய்
+
+# Children
+Paediatrics|Child health|child doctor;baby problem;newborn;child not growing;bed wetting;kulandhai doctor;குழந்தை மருத்துவர்;பிறந்த குழந்தை
