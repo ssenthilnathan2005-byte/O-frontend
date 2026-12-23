@@ -16,21 +16,23 @@ function words(s: string): string[] {
   return s.toLowerCase().replace(/[^a-z0-9\u0B80-\u0BFF ]+/g, " ")
     .replace(/zh/g, "l").replace(/th/g, "t").replace(/dh/g, "d").replace(/([a-z])\1+/g, "$1")
     .split(" ").filter(Boolean)
-    .map((w) => (/^(pain|paining|pains|ache|aching)$/.test(w) ? "vali" : w))
+    .map((w) => (w === "headache" ? w : w.replace(/(paining|pains|pain|aching|ache)$/, "vali")))
     .map((w) => w.replace(/(vali(k|c)[a-z]*|valkuu?[a-z]*|nogu[a-z]*|வலிக்[\u0B80-\u0BFF]*)$/, (m) => (m.startsWith("வ") ? "வலி" : "vali")))
     .flatMap((w) => {
       const m = w.match(/^(.{2,}?)(vali|வலி)$/);
-      return m ? [m[1].replace(/u?v?$/, "") || m[1], m[2]] : [w];
+      return m ? [m[1], m[2]] : [w];
     });
 }
 
 // Words too common to identify a symptom on their own.
 const COMMON = new Set(("pain vali ache problem severe high low blood head kai kaal thalai thala speech injury bite face loose motion heavy kill end life my pressure " +
   "body leg hand arm eye ear nose throat mouth tooth skin hair stone infection loss change doctor child baby sudden deep long water health check " +
-  "swelling discharge bleeding kan kannu pal pallu nenju vayiru udambu mudi mooku thondai kadhu narambu irukken illa varala no not want die self bp " +
+  "food swelling discharge bleeding kan kannu pal pallu nenju vayiru udambu mudi mooku thondai kadhu narambu irukken illa varala no not want die self bp " +
   "kadi veekam erichal adaipu katti noi test scan pudhu kal mana dog cat shock current drug master electric white black period stomach heart " +
   "கை கால் தலை கண் பல் காது நெஞ்சு வயிறு உடம்பு வலி ரத்தம் நோய் குழந்தை வீக்கம் எரிச்சல் கடி வாய் மூக்கு தொண்டை").split(" ").map((w) => words(w)[0]));
-const SKIP = new Set("la le i a am is in on of the and have has got having my me with for very enaku irukku iruku romba".split(" "));
+const SKIP = new Set(words("la le i a am is in on of the and have has got having my me with for very enaku irukku iruku romba"));
+// Everyday words: only an exact library word may match them, never a guess.
+const NEVER_GUESS = new Set(words("money food bank ball card sagar movie power phone water house road book skinny heartfelt"));
 
 // Number of typing mistakes between two words (swapped letters count as one).
 function edits(a: string, b: string) {
@@ -43,41 +45,63 @@ function edits(a: string, b: string) {
   return d[a.length][b.length];
 }
 
-// 1 = exact, 0.8 = unfinished word, 0.7 = spelling mistake, 0 = no match.
-function wordScore(typed: string, term: string) {
+// 1 = exact or plural/-ing form, 0.8 = unfinished word, 0.7 = spelling mistake, 0 = no match.
+// Danger symptoms need more letters before a guess counts, so "pak" never means stroke.
+function wordScore(typed: string, term: string, urgent: boolean) {
   if (typed === term) return 1;
-  if (typed.length < 3 || typed[0] !== term[0] || COMMON.has(typed)) return 0;
-  if (term.startsWith(typed)) return 0.8;
-  if (typed.length < 4) return 0;
-  return term.length >= 4 && edits(typed, term) <= (term.length >= 8 ? 2 : 1) ? 0.7 : 0;
+  const [short, long] = typed.length < term.length ? [typed, term] : [term, typed];
+  // "-u" is the Tanglish ending (pal / pallu). "-ing" is ignored for danger words: "burning urine" is not a burn.
+  if (short.length >= 3 && [short + "s", short + "es", short + "u", ...(urgent ? [] : [short + "ing"])].includes(long)) return 1;
+  if (typed.length < 3 || typed[0] !== term[0] || COMMON.has(typed) || NEVER_GUESS.has(typed)) return 0;
+  const tamil = /[\u0B80-\u0BFF]/.test(typed);
+  if (term.startsWith(typed)) return typed.length >= (tamil ? 3 : urgent ? 5 : 4) ? 0.8 : 0;
+  if (typed.length < 4 || term.length < 4) return 0;
+  return edits(typed, term) <= (term.length >= 8 ? 2 : 1) ? 0.7 : 0;
 }
 
 const SYMPTOMS = LIBRARY.split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#")).map((line) => {
   const [spec, label, terms] = line.split("|");
-  return { specialty: spec.replace("!", ""), urgent: spec.startsWith("!"), label, terms: terms.split(";").map((t) => words(t).filter((w) => !SKIP.has(w))) };
+  return { specialty: spec.replace(/[!?]/g, ""), urgent: spec.includes("!"), bodyOnly: spec.includes("?"), label, terms: terms.split(";").map((t) => words(t).filter((w) => !SKIP.has(w))) };
 });
 
 export type Match = { specialty: string; label: string; urgent: boolean; selfHarm: boolean; known: boolean; corrected: boolean };
+
+const CHILD = new Set(words("child children kid kids baby infant son daughter papa paapa magan magal மகன் மகள் பாப்பா"));
+// "5 year old", "8 month old", "6 vayasu": under 15 is a child. "cough for 2 years" is not an age.
+function childAge(text: string) {
+  const t = text.toLowerCase();
+  const years = t.match(/(\d{1,3})\s*(?:(?:years?|yrs?)[\s-]*old|vayas|வயது)/);
+  return /\d+\s*months?[\s-]*old/.test(t) || (!!years && Number(years[1]) < 15);
+}
 
 export function matchSymptom(text: string): Match {
   const typed = words(text).filter((w) => !SKIP.has(w));
   let best: (typeof SYMPTOMS)[number] | null = null;
   let top = 0, exact = false;
+  // Longer everyday phrases typed exactly ("food poisoning") outrank the danger word inside them.
+  const phrases = SYMPTOMS.filter((s) => !s.urgent).flatMap((s) => s.terms).filter((t) => t.length > 1 && t.every((w) => typed.includes(w)));
   for (const s of SYMPTOMS) {
+    if (s.bodyOnly) continue;
     for (const term of s.terms) {
-      const scores = term.map((t) => Math.max(0, ...typed.map((w) => wordScore(w, t))));
+      if (s.urgent && phrases.some((p) => p.length > term.length && term.every((w) => p.some((x) => x.startsWith(w))))) continue;
+      const scores = term.map((t) => Math.max(0, ...typed.map((w) => wordScore(w, t, s.urgent))));
       const full = scores.every((x) => x > 0);
       // Half a phrase counts only when the word found is distinctive, e.g. "chest".
-      const partial = !full && term.some((t, i) => scores[i] > 0 && !COMMON.has(t));
+      // A guessed or unfinished word is not enough for half a phrase when the symptom is dangerous.
+      const partial = !full && term.some((t, i) => !COMMON.has(t) && (scores[i] === 1 || (!s.urgent && scores[i] === 0.7 && t.length >= 5)));
       if (!full && !partial) continue;
       const sum = scores.reduce((a, b) => a + b, 0);
-      // Whole phrases beat half phrases; then danger symptoms; then closer spelling.
-      const rank = (full ? 100 : 0) + (20 * sum) / term.length + (s.urgent ? 3 : 0) + 4 * sum;
+      // Whole phrases beat half phrases; an exactly typed danger symptom beats everything else.
+      const rank = (full ? 100 : 0) + (20 * sum) / term.length + (s.urgent ? (full && sum === term.length ? 50 : 3) : 0) + 4 * sum;
       if (rank > top) { top = rank; best = s; exact = full && sum === term.length; }
     }
   }
+  // Nothing else matched: a body part typed by itself ("pallu", "thala", "knee").
+  if (!best) best = SYMPTOMS.find((s) => s.bodyOnly && s.terms.some((term) => term.every((t) => typed.includes(t)))) ?? null;
   if (!best) return { specialty: "General Medicine", label: "", urgent: false, selfHarm: false, known: false, corrected: false };
-  const child = typed.some((w) => ["child", "baby", "kulandai", "குழந்தை"].includes(w));
+  // Fertility words contain "child" but are about the parents.
+  const child = !["Gynaecology", "Urology"].includes(best.specialty) &&
+    (typed.some((w) => CHILD.has(w) || w.startsWith("kulanda") || w.startsWith("குழந்தை")) || childAge(text));
   return {
     specialty: child && !best.urgent ? "Paediatrics" : best.specialty,
     label: best.label, urgent: best.urgent, selfHarm: best.label.includes("self-harm"), known: true, corrected: !exact,

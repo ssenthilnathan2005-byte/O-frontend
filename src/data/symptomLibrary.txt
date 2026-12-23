@@ -33,7 +33,7 @@ General Medicine|Routine check-up or vaccine|checkup;health check;master health;
 # Stomach and liver
 Gastroenterology|Stomach pain|stomach pain;stomach ache;tummy pain;abdominal pain;vayiru vali;vayitru vali;vayithu vali;vayathu vali;வயிற்று வலி;வயிறு வலி
 Gastroenterology|Acidity, gas or indigestion|acidity;gas trouble;gastric;heartburn;indigestion;bloating;ulcer;nenju erichal;vayiru erichal;vayiru uppusam;ajeeranam;seriman aagala;வயிறு எரிச்சல்;நெஞ்செரிச்சல்;அஜீரணம்;வயிறு உப்புசம்;வாயு
-General Medicine|Vomiting or loose motion|vomiting;vomit;nausea;loose motion;diarrhea;diarrhoea;food poisoning;vaanthi;vanthi;kumattal;bedhi;bedi;vayitru pokku;வாந்தி;குமட்டல்;வயிற்றுப்போக்கு;பேதி
+General Medicine|Vomiting or loose motion|vomiting;vomit;nausea;loose motion;diarrhea;diarrhoea;food poisoning;vaanthi;vanthi;kumattal;bedhi;bedi;vayitru pokku;வாந்தி;குமட்டல்;வயிற்றுப்போக்கு;பேதி;loosemotion
 Gastroenterology|Constipation|constipation;motion problem;motion pogala;malachikkal;மலச்சிக்கல்
 Gastroenterology|Liver problem or jaundice|jaundice;liver;fatty liver;hepatitis;manjal kamalai;kamalai;kalleeral;மஞ்சள் காமாலை;காமாலை;கல்லீரல்
 General Surgeon|Piles or fistula|piles;hemorrhoids;fissure;fistula;moolam;aasanavaai vali;மூலம்;ஆசனவாய் வலி
@@ -54,7 +54,7 @@ ENT|Throat problem|throat pain;sore throat;tonsil;tonsillitis;hoarseness;voice c
 ENT|Nose or sinus problem|nose block;blocked nose;sinus;sinusitis;nose bleed;snoring;mookadaippu;mooku adaippu;mookil ratham;kurattai;மூக்கடைப்பு;மூக்கில் ரத்தம்;சைனஸ்;குறட்டை
 
 # Teeth and mouth
-Dental|Tooth problem|tooth pain;toothache;tooth ache;teeth;tooth;dental;cavity;pal vali;pallu vali;pall vali;pal sothai;pallu sothai;pal koocham;pal aattam;பல் வலி;பல்லு வலி;பல் சொத்தை;பல் கூச்சம்;பல் ஆட்டம்
+Dental|Tooth problem|tooth pain;toothache;tooth ache;teeth;tooth;dental;cavity;pal vali;pallu vali;pall vali;pal sothai;pallu sothai;pal koocham;pal aattam;பல் வலி;பல்லு வலி;பல் சொத்தை;பல் கூச்சம்;பல் ஆட்டம்;teath
 Dental|Gum or mouth problem|gum;gum pain;gum bleeding;bad breath;mouth ulcer;eeru vali;eeru veekkam;vaai pun;vai pun;vai natram;ஈறு வலி;ஈறு வீக்கம்;வாய்ப்புண்;வாய் துர்நாற்றம்
 
 # Eyes
@@ -62,10 +62,10 @@ Eye|Eye pain or redness|eye pain;eye redness;red eye;eye itching;watery eyes;mad
 Eye|Vision problem|blurred vision;vision problem;cataract;spectacles;eye test;glaucoma;kannu theriyala;parvai manguthu;kan purai;kannadi;பார்வை மங்கல்;கண்புரை;கண்ணாடி பரிசோதனை
 
 # Skin and hair
-Dermatology|Itching, rash or allergy|skin;skin problem;itching;rash;allergy;skin allergy;hives;eczema;psoriasis;arippu;namaichal;thadippu;thol noi;அரிப்பு;தடிப்பு;அலர்ஜி;தோல் நோய்
+Dermatology|Itching, rash or allergy|skin;skin problem;itching;itchy;rash;allergy;skin allergy;hives;eczema;psoriasis;arippu;namaichal;thadippu;thol noi;அரிப்பு;தடிப்பு;அலர்ஜி;தோல் நோய்
 Dermatology|Fungal infection or boils|fungal infection;ringworm;scabies;boil;abscess;padarthamarai;sori;sirangu;punn;seel katti;படர்தாமரை;சொறி;சிரங்கு;புண்;சீழ்க்கட்டி
 Dermatology|Pimples, pigmentation or nails|pimples;acne;pigmentation;white patches;vitiligo;nail problem;wart;mugaparu;paru;venkushtam;maru;முகப்பரு;வெண்புள்ளி;மரு;நகச்சுத்தி
-Dermatology|Hair or scalp problem|hair fall;hair loss;dandruff;baldness;mudi kottudhu;mudi uthirdhal;podugu;vazhukkai;முடி உதிர்தல்;முடி கொட்டுதல்;பொடுகு;வழுக்கை
+Dermatology|Hair or scalp problem|hair fall;hair loss;dandruff;baldness;mudi kottudhu;mudi uthirdhal;podugu;vazhukkai;முடி உதிர்தல்;முடி கொட்டுதல்;பொடுகு;வழுக்கை;hairfall
 
 # Heart and blood pressure
 Cardiology|Palpitations or heartbeat|palpitation;irregular heartbeat;fast heartbeat;heart problem;padapadappu;pada padappu;nenju padapadappu;idhaya noi;படபடப்பு;இதய நோய்
@@ -92,7 +92,7 @@ Gynaecology|Fertility|infertility;no child;kuzhanthai illa;kulandhai pakkiyam;�
 Urology|Men's health|erectile;testicle pain;male infertility;aanmai kuraivu;விரை வலி;ஆண்மை குறைவு
 
 # Brain and nerves
-Neurology|Migraine or dizziness|migraine;dizziness;giddiness;giddy;vertigo;ottrai thalaivali;thalai suthu;thala suthuthu;kirukiruppu;mayakkam;ஒற்றைத் தலைவலி;தலை சுற்றல்;தலைச்சுற்று;கிறுகிறுப்பு;மயக்கம்
+Neurology|Migraine or dizziness|migraine;dizziness;giddiness;giddy;vertigo;ottrai thalaivali;thalai suthu;thala suthuthu;kirukiruppu;mayakkam;ஒற்றைத் தலைவலி;தலை சுற்றல்;தலைச்சுற்று;கிறுகிறுப்பு;மயக்கம்;dizzy
 Neurology|Numbness, tremor or nerve problem|numbness;tingling;tremor;shaking hands;nerve problem;parkinson;marathu;marathu poguthu;kai nadukkam;narambu;மரத்துப்போதல்;கை நடுக்கம்;நரம்பு
 Neurology|Memory problem|memory loss;forgetfulness;dementia;alzheimer;gnabaga maradhi;maradhi;ஞாபக மறதி;மறதி
 
@@ -107,3 +107,19 @@ Hematology|Blood disorder|blood disorder;leukemia;thalassemia;easy bruising;rath
 
 # Children
 Paediatrics|Child health|child doctor;baby problem;newborn;child not growing;bed wetting;kulandhai doctor;குழந்தை மருத்துவர்;பிறந்த குழந்தை
+
+Pulmonology|Smoke exposure|passive smoking;second hand smoke
+
+# "?" lines: a body part typed on its own. Used only when nothing else matches.
+?Dental|Tooth problem|pal;pallu;pall;பல்;பல்லு
+?General Medicine|Headache|head;thala;thalai;mandai;தலை
+?Gastroenterology|Stomach pain|stomach;tummy;vayiru;vayitru;வயிறு
+?Eye|Eye problem|eye;eyes;kan;kannu;கண்
+?ENT|Ear problem|ear;ears;kadhu;kaadhu;kathu;காது
+?ENT|Nose or sinus problem|nose;mooku;மூக்கு
+?ENT|Throat problem|throat;thondai;தொண்டை
+?Orthopaedics|Knee or leg pain|knee;leg;muttu;kaal;கால்
+?Orthopaedics|Back or neck pain|back;neck;muthugu;iduppu;kazhuthu;முதுகு
+?Orthopaedics|Shoulder, arm or hand pain|hand;arm;shoulder;kai;கை
+?Cardiology|Palpitations or heartbeat|heart;idhayam;இதயம்
+!?Cardiology|Chest pain|nenju;marbu;நெஞ்சு;மார்பு
