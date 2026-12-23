@@ -725,6 +725,7 @@ function HeaderSearch() {
   const [q, setQ] = useState("");
   const go = () => navigate({ path: "/patient/hospitals", q: q.trim() } as any);
   return (
+    <>
     <form
       onSubmit={(e) => { e.preventDefault(); go(); }}
       className="relative mt-4 flex items-center gap-2 rounded-xl bg-white py-1.5 pl-4 pr-1.5 shadow-lg"
@@ -735,7 +736,7 @@ function HeaderSearch() {
         enterKeyHint="search"
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Search hospital, city or symptom"
+        placeholder="Hospital, city or symptom"
         aria-label="Search hospitals by name, city or symptom"
         className="flex-1 min-w-0 bg-transparent py-1.5 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none"
       />
@@ -743,5 +744,7 @@ function HeaderSearch() {
         Search
       </button>
     </form>
+    <p className="mt-2 pl-1 text-xs text-teal-50/90">Try a symptom like fever, chest pain or skin rash, or a city like Madurai</p>
+    </>
   );
 }
