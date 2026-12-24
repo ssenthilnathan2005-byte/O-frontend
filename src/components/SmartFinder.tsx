@@ -5,6 +5,7 @@ import { useRouter } from "../router/RouterContext";
 import { resolveSessionTiming, makeSessionId } from "../data/seed";
 import { matchSymptom, doctorMatches } from "../lib/symptomFinder";
 import { fetchLiveWait } from "../lib/liveWait";
+import BookingDialog from "./booking/BookingDialog";
 
 // minutes = what the patient sees (same as every other screen); rank also counts the time until the session opens.
 type Wait = { waiting: number; minutes: number; rank: number; startsAt: string } | null;
@@ -21,19 +22,22 @@ const photoSrc = (url?: string | null) => {
 };
 const years = (v: string) => (/^\d+(\.\d+)?$/.test(v) ? `${v} yrs experience` : v);
 
-function WaitPill({ wait }: { wait: Wait }) {
-  const tone = !wait ? "bg-gray-100 text-gray-600" : wait.minutes <= 15 ? "bg-green-50 text-green-800" : "bg-amber-50 text-amber-800";
-  const text = !wait ? "Wait not available" : wait.waiting === 0 ? "No one waiting" : `${wait.waiting} waiting, about ${wait.minutes} min`;
+function WaitInfo({ wait }: { wait: Wait }) {
+  if (!wait) return <span className="text-sm text-gray-500">Wait not available</span>;
   return (
-    <span className={`inline-block rounded-md px-2 py-1 text-xs font-semibold ${tone}`}>
-      {text}{wait?.startsAt ? `, starts ${wait.startsAt}` : ""}
+    <span className={`text-sm font-semibold ${wait.minutes <= 15 ? "text-green-700" : "text-amber-700"}`}>
+      {wait.waiting === 0 ? "No one waiting" : `About ${wait.minutes} min`}
+      <span className="block text-xs font-normal text-gray-500">
+        {[wait.waiting ? `${wait.waiting} waiting` : "", wait.startsAt ? `starts ${wait.startsAt}` : ""].filter(Boolean).join(", ")}
+      </span>
     </span>
   );
 }
 
 // Works from the page's own search box: it gets the typed words and the hospitals in the chosen city or "Near me" list.
 export default function SmartFinder({ query, hospitals }: { query: string; hospitals: any[] }) {
-  const { doctors, isSessionCancelled } = useStore();
+  const { doctors, hospitals: allHospitals, user, isSessionCancelled } = useStore();
+  const [booking, setBooking] = useState<{ doctorId: string; hospitalId: string } | null>(null);
   const { navigate } = useRouter();
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ specialty: string; note: string; rows: Row[] } | null>(null);
@@ -111,6 +115,11 @@ export default function SmartFinder({ query, hospitals }: { query: string; hospi
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const best = result?.rows[0];
+  const bookingDoctor = booking && (doctors as any[]).find((d) => d.id === booking.doctorId);
+  const bookingHospital = booking && allHospitals.find((h) => h.id === booking.hospitalId);
+  // Same rule as the hospital page: sign in first, then book.
+  const book = (doctorId: string, hospitalId: string) =>
+    user ? setBooking({ doctorId, hospitalId }) : navigate({ path: "/login", tab: "patient", patientMode: "login" });
   return (
     <section className="mt-4 text-gray-900">
       {match.urgent && (
@@ -123,52 +132,51 @@ export default function SmartFinder({ query, hospitals }: { query: string; hospi
       {busy && !result && <p className="mt-2 text-sm text-gray-500">Finding the best hospital…</p>}
 
       {result && (
-        <div className="mt-3 space-y-4">
-          <div className="rounded-lg border border-teal-200 bg-teal-50 px-4 py-3">
-            <p className="text-base leading-relaxed">
-              {match.known && <>{match.corrected ? "Showing results for " : ""}<b>{match.label}</b>. </>}{result.note} For this, you can see a <b>{result.specialty}</b> doctor.{" "}
-              {best ? <>We suggest <b>{best.name}</b>: {waitText(best.wait)}.</> : "No matching hospital is listed now."}
-            </p>
-            <p className="mt-1 text-xs text-gray-600">This is not a diagnosis.</p>
-          </div>
+        <div className="mt-4">
+          <h2 className="text-xl font-bold">{result.specialty} doctors{match.known && <> for {match.label.toLowerCase()}</>}</h2>
+          <p className="mt-1 text-sm text-gray-600">
+            {match.corrected && "Spelling corrected. "}{result.note} {best ? "Ranked by waiting time and rating. This is not a diagnosis." : "No matching hospital is listed now."}
+          </p>
 
-          {result.rows.map((r, i) => (
-            <article key={r.id} className="overflow-hidden rounded-lg border border-gray-200 bg-white">
-              <div className="flex gap-4 p-4">
-                {r.photo ? (
-                  <img src={r.photo} alt="" className="h-16 w-16 shrink-0 rounded-lg object-cover sm:h-24 sm:w-24" />
-                ) : (
-                  <div aria-hidden="true" className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-2xl font-bold text-teal-700 sm:h-24 sm:w-24">{r.name.charAt(0)}</div>
-                )}
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-lg font-bold leading-snug text-teal-800">{r.name}</h3>
-                  <p className="mt-0.5 text-sm text-gray-600">{[r.area, r.km != null ? `${r.km.toFixed(1)} km away` : ""].filter(Boolean).join(", ")}</p>
-                  <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-                    {r.rating != null ? (
-                      <><span className="rounded bg-green-700 px-1.5 py-0.5 font-bold text-white">★ {r.rating}</span><span className="text-gray-600">{r.reviews} reviews</span></>
-                    ) : <span className="text-gray-500">No reviews yet</span>}
-                    {i === 0 && <span className="rounded bg-teal-100 px-1.5 py-0.5 font-semibold text-teal-800">Suggested</span>}
+          <div className="mt-3 space-y-3">
+            {result.rows.map((r, i) => (
+              <article key={r.id} className={`overflow-hidden rounded-lg border bg-white ${i === 0 ? "border-teal-600" : "border-gray-200"}`}>
+                <header className="flex items-center gap-3 border-b border-gray-100 bg-gray-50 px-4 py-2.5">
+                  {r.photo ? (
+                    <img src={r.photo} alt="" className="h-9 w-9 shrink-0 rounded-md bg-white object-cover" />
+                  ) : (
+                    <div aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-teal-100 font-bold text-teal-800">{r.name.charAt(0)}</div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate text-sm font-bold">{r.name}</h3>
+                    <p className="text-xs text-gray-600">
+                      {[r.area, r.km != null ? `${r.km.toFixed(1)} km` : "", r.rating != null ? `★ ${r.rating} (${r.reviews})` : ""].filter(Boolean).join(", ")}
+                    </p>
                   </div>
-                </div>
-              </div>
-              <ul className="divide-y divide-gray-100 border-t border-gray-100">
-                {r.doctors.map((d) => (
-                  <li key={d.id} className="flex items-start justify-between gap-3 px-4 py-3">
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold">{d.name}</p>
-                      <p className="text-xs text-gray-600">{[d.specialty, years(d.experience)].filter(Boolean).join(", ")}</p>
-                      <div className="mt-1.5"><WaitPill wait={d.wait} /></div>
-                    </div>
-                    {d.fee != null && <p className="shrink-0 text-right text-sm font-bold">₹{d.fee}<span className="block text-xs font-normal text-gray-500">fee</span></p>}
-                  </li>
-                ))}
-              </ul>
-              <div className="flex justify-end border-t border-gray-100 px-4 py-3">
-                <button type="button" className="h-11 w-full rounded-md bg-teal-700 px-8 text-sm font-semibold text-white hover:bg-teal-800 sm:w-auto" onClick={() => navigate({ path: "/patient/hospital", id: r.id, specialty: result.specialty })}>Book token</button>
-              </div>
-            </article>
-          ))}
+                  {i === 0 && <span className="shrink-0 rounded bg-teal-700 px-2 py-0.5 text-xs font-semibold text-white">Suggested</span>}
+                  <button type="button" className="shrink-0 text-xs font-semibold text-teal-700 hover:underline" onClick={() => navigate({ path: "/patient/hospital", id: r.id, specialty: result.specialty })}>View hospital</button>
+                </header>
+                <ul className="divide-y divide-gray-100">
+                  {r.doctors.map((d) => (
+                    <li key={d.id} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-4 py-3 sm:grid-cols-[1fr_10rem_4rem_6rem]">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold">{d.name}</p>
+                        <p className="text-xs text-gray-600">{[d.specialty, years(d.experience)].filter(Boolean).join(", ")}</p>
+                      </div>
+                      <div className="text-right sm:text-left"><WaitInfo wait={d.wait} /></div>
+                      <p className="text-sm font-bold sm:text-right">{d.fee != null ? `₹${d.fee}` : ""}</p>
+                      <button type="button" aria-label={`Book ${d.name}`} className="h-9 w-24 justify-self-end rounded-md bg-teal-700 text-sm font-semibold text-white hover:bg-teal-800" onClick={() => book(d.id, r.id)}>Book</button>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
         </div>
+      )}
+
+      {bookingDoctor && bookingHospital && (
+        <BookingDialog doctor={bookingDoctor} hospital={bookingHospital} open onClose={() => setBooking(null)} />
       )}
     </section>
   );
