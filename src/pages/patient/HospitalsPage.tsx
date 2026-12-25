@@ -147,7 +147,7 @@ export default function HospitalsPage({ city, q }: { city?: string; q?: string }
         </h1>
         <p className="relative text-sm text-teal-50 mt-1">
           {isNearMeActive
-            ? "Showing hospitals within 20 km of your location"
+            ? "Showing hospitals within 10 km of your location"
             : city
             ? `${cityScoped.length} hospital${cityScoped.length === 1 ? "" : "s"} available for booking`
             : "Search and book appointments at top hospitals near you"}
@@ -291,7 +291,7 @@ export default function HospitalsPage({ city, q }: { city?: string; q?: string }
           <Search className="w-12 h-12 mx-auto mb-3 opacity-30" />
           <p className="text-lg font-medium">No hospitals found</p>
           <p className="text-sm">
-            {isNearMeActive ? "No hospitals found within 20 km of your location" : city ? "No hospitals are currently available in this area. Try a nearby city or search by name." : "Try a different name or area"}
+            {isNearMeActive ? "No hospitals found within 10 km of your location" : city ? "No hospitals are currently available in this area. Try a nearby city or search by name." : "Try a different name or area"}
           </p>
         </div>
       ) : (
@@ -380,8 +380,8 @@ export default function HospitalsPage({ city, q }: { city?: string; q?: string }
         </div>
       )}
 
-      {mode === "hospitals" && !(finderOn && match.known) && (
-        <DirectorySection query={typed || city || ""} coords={nearState.status === "done" ? nearState : null} />
+      {mode === "hospitals" && !isNearMeActive && !(finderOn && match.known) && (
+        <DirectorySection query={typed || city || ""} coords={null} />
       )}
     </div>
   );
