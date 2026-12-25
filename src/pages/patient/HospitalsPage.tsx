@@ -380,8 +380,8 @@ export default function HospitalsPage({ city, q }: { city?: string; q?: string }
         </div>
       )}
 
-      {mode === "hospitals" && !(finderOn && match.known) && (
-        <DirectorySection query={isNearMeActive ? "" : typed || city || ""} coords={isNearMeActive ? { lat: (nearState as any).lat, lng: (nearState as any).lng } : null} />
+      {mode === "hospitals" && !isNearMeActive && !(finderOn && match.known) && (
+        <DirectorySection query={typed || city || ""} coords={null} />
       )}
     </div>
   );

@@ -33,7 +33,7 @@ export default function DirectorySection({ query, coords }: { query: string; coo
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<"loading" | "ok" | "error">("loading");
   const latest = useRef(0);
-  const district = coords ? "" : picked ?? (q ? "" : near); // a typed search looks in every district
+  const district = picked ?? (q ? "" : near); // a typed search looks in every district
 
   useEffect(() => { getDistricts().then((r) => setDistricts(r.districts)).catch(() => {}); }, []);
   useEffect(() => {
@@ -44,7 +44,7 @@ export default function DirectorySection({ query, coords }: { query: string; coo
     const id = ++latest.current;
     setStatus("loading");
     if (page === 1) setItems([]);
-    getDirectory({ q, district, bookable: false, page, lat: coords?.lat, lng: coords?.lng })
+    getDirectory({ q, district, bookable: false, page })
       .then((r) => {
         if (id !== latest.current) return;
         setTotal(r.total);
@@ -52,15 +52,15 @@ export default function DirectorySection({ query, coords }: { query: string; coo
         setStatus("ok");
       })
       .catch(() => { if (id === latest.current) setStatus("error"); });
-  }, [q, district, page, coords?.lat, coords?.lng]);
+  }, [q, district, page]);
 
-  const shown = items.filter((h) => !h.hospitalId && (!coords || (h.distanceKm != null && h.distanceKm <= 10))); // Doctor Booked hospitals are already listed above
+  const shown = items.filter((h) => !h.hospitalId); // Doctor Booked hospitals are already listed above
 
   return (
     <section className="mt-8">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h2 className="text-lg font-bold text-gray-900">
-          {coords ? "Other hospitals within 10 km (approx.)" : district ? `Other hospitals in ${district}` : "Other hospitals in Tamil Nadu"}
+          {district ? `Other hospitals in ${district}` : "Other hospitals in Tamil Nadu"}
         </h2>
         <select value={district} onChange={(e) => { setPicked(e.target.value); setPage(1); }} aria-label="District"
           className="h-10 rounded-full border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700">
@@ -74,7 +74,7 @@ export default function DirectorySection({ query, coords }: { query: string; coo
           <div key={h.id} className="flex flex-col bg-white rounded-2xl border border-gray-100 shadow-sm p-3">
             <p className="font-semibold text-gray-900 text-[15px] leading-snug">{h.name}</p>
             <p className="text-xs text-gray-500 mt-1 flex gap-1">
-              <MapPin className="w-3 h-3 mt-0.5 shrink-0" />{[h.address, h.district, h.pincode].filter(Boolean).join(", ")}{h.distanceKm != null && ` · approx ${h.distanceKm.toFixed(1)} km`}
+              <MapPin className="w-3 h-3 mt-0.5 shrink-0" />{[h.address, h.district, h.pincode].filter(Boolean).join(", ")}
             </p>
             <div className="flex gap-2 mt-auto pt-3">
               {h.phone && (
@@ -94,7 +94,7 @@ export default function DirectorySection({ query, coords }: { query: string; coo
       {status === "loading" && <div className="flex justify-center py-6" role="status" aria-label="Loading"><Loader2 className="w-6 h-6 animate-spin text-teal-600" /></div>}
       {status === "error" && <p className="py-6 text-center text-sm text-gray-500">Could not load these hospitals. Please refresh the page.</p>}
       {status === "ok" && shown.length === 0 && <p className="py-6 text-center text-sm text-gray-500">No other hospitals match. Try another district or name.</p>}
-      {status === "ok" && items.length < total && (!coords || (items[items.length - 1]?.distanceKm ?? 99) <= 10) && (
+      {status === "ok" && items.length < total && (
         <div className="flex justify-center mt-4">
           <button type="button" onClick={() => setPage((n) => n + 1)} className="rounded-xl border border-teal-200 bg-white text-teal-700 text-sm font-semibold px-6 py-2">Show more</button>
         </div>
