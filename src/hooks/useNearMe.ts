@@ -119,7 +119,7 @@ export function useNearMe(hospitals: Hospital[]) {
             const distanceKm = coords ? haversineKm(state.lat, state.lng, coords.lat, coords.lng) : null;
             return { ...h, distanceKm };
           })
-          .filter((h) => h.distanceKm !== null && h.distanceKm <= 10)
+          .filter((h) => h.distanceKm === null || h.distanceKm <= 20)
           .sort((a, b) => {
             if (a.distanceKm === null && b.distanceKm === null) return 0;
             if (a.distanceKm === null) return 1;
