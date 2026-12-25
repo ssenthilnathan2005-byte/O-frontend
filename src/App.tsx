@@ -53,6 +53,8 @@ import LabDashboard from "./pages/LabDashboard";
 import AmbulancePage from "./pages/patient/AmbulancePage";
 import PatientHomePage from "./pages/patient/PatientHomePage";
 import ProfilePage from "./pages/patient/ProfilePage";
+import DirectoryCard from "./components/DirectoryCard";
+import DirectoryPage from "./pages/patient/DirectoryPage";
 import CareRemindersPage from "./pages/patient/CareRemindersPage";
 import PhoneRequestPopup from "@/components/PhoneRequestPopup";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -392,6 +394,7 @@ function LandingPage() {
               <span className="text-sm text-gray-500">Search hospitals, doctors or specialty</span>
             </button>
           </div>
+          <div className="mb-3"><DirectoryCard /></div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-10 lg:mb-12">
             {quickLinks.map((card, i) => (
               <div key={i} onClick={() => navigate(card.route)} className="bg-white border border-gray-200 rounded-xl px-4 py-4 flex items-center gap-3 cursor-pointer hover:border-teal-300 hover:shadow-sm transition-all">
@@ -521,6 +524,7 @@ function AppRoutes() {
       if (p === "/patient/hospital") return <HospitalDoctorsPage id={r.id} specialty={r.specialty} />;
       if (p === "/pharmacies") return <ComingSoonPage title="Pharmacies" />; // was: <PharmaciesPage />
       if (p === "/pharmacy/detail") return <PharmacyDetailPage id={r.id} />;
+      if (p === "/patient/directory") return <DirectoryPage />;
       if (p === "/labs") return <LabsPage />;
       if (p === "/labs/detail") return <LabDetailPage id={r.id} />;
       if (p === "/labs/track") return <LabTrackingPage bookingId={r.bookingId} />;
@@ -555,6 +559,7 @@ function AppRoutes() {
     if (p === "/patient/hospital") return <HospitalDoctorsPage id={r.id} specialty={r.specialty} />;
     if (p === "/pharmacies") return <ComingSoonPage title="Pharmacies" />; // was: <PharmaciesPage />
     if (p === "/pharmacy/detail") return <PharmacyDetailPage id={r.id} />;
+      if (p === "/patient/directory") return <DirectoryPage />;
     if (p === "/labs") return <LabsPage />;
     if (p === "/labs/detail") return <LabDetailPage id={r.id} />;
     if (p === "/labs/track") return <LabTrackingPage bookingId={r.bookingId} />;

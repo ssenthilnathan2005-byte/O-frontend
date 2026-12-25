@@ -199,6 +199,10 @@ export default function HospitalsPage({ city, q }: { city?: string; q?: string }
         <button type="button" onClick={() => { setMode("specialty"); setSearch(""); }} className={"px-4 py-1.5 rounded-full " + (mode === "specialty" ? "bg-teal-700 text-white" : "text-gray-600")}>Doctors by specialty</button>
       </div>
 
+      <button type="button" onClick={() => navigate({ path: "/patient/directory" })} className="mt-3 block text-sm font-semibold text-teal-700 underline">
+        See all hospitals in Tamil Nadu
+      </button>
+
       {finderOn && <SmartFinder query={typed} hospitals={cityScoped} />}
 
       {showSpecGrid && (() => {

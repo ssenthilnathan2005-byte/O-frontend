@@ -1,3 +1,4 @@
+import DirectoryCard from "../../components/DirectoryCard";
 import HospitalRating from "@/components/HospitalRating";
 import FollowUpNavIcon from "@/components/FollowUpNavIcon";
 import { Calendar, ChevronRight, Clock, FileText, FlaskConical, Building2, MapPin, Search, Navigation, Loader2, XCircle, Bell, Hospital, BookOpen, Pill, Ambulance, Maximize2, Minimize2 } from "lucide-react";
@@ -312,6 +313,8 @@ useEffect(() => {
               </button>
             </div>
           </motion.div>
+
+          <DirectoryCard />
 
           {/* Track token + Prescriptions */}
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-1 lg:gap-3 lg:order-3">
@@ -628,6 +631,8 @@ useEffect(() => {
                 Get Started <ChevronRight className="w-3.5 h-3.5" />
               </button>
             </div>
+
+            <DirectoryCard />
 
             {/* All services */}
             <div className={`shrink-0 grid ${big ? "grid-cols-6 gap-3" : "grid-cols-3 gap-2"}`}>
