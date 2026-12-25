@@ -1,7 +1,9 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Clock, MapPin, FileText, ChevronRight } from "lucide-react";
-import logo from "../assets/doctorbooked-logo-cropped.png";
+import normalLogo from "../assets/doctorbooked-logo-cropped.png";
+import xmasLogo from "../assets/doctorbooked-logo-cropped-xmas.png";
+const logo = new Date() < new Date("2027-01-02T00:00:00+05:30") ? xmasLogo : normalLogo;
 
 interface Props {
   onContinue: () => void;

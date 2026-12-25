@@ -3,7 +3,9 @@ import { useRouter } from "../router/RouterContext";
 import { useState } from "react";
 import { Send, CheckCircle2 } from "lucide-react";
 import { enquiries } from "../api";
-import logo from "../assets/doctorbooked-logo-cropped.png";
+import normalLogo from "../assets/doctorbooked-logo-cropped.png";
+import xmasLogo from "../assets/doctorbooked-logo-cropped-xmas.png";
+const logo = new Date() < new Date("2027-01-02T00:00:00+05:30") ? xmasLogo : normalLogo;
 
 // To add a co-founder, copy an object below and fill in the details.
 const founders = [

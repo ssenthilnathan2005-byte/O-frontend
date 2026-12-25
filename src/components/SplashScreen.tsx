@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import logo from "../assets/doctorbooked-logo.png";
+import normalLogo from "../assets/doctorbooked-logo.png";
+import xmasLogo from "../assets/doctorbooked-logo-xmas.png";
+const logo = new Date() < new Date("2027-01-02T00:00:00+05:30") ? xmasLogo : normalLogo;
 
 interface Props {
   onDone: () => void;
