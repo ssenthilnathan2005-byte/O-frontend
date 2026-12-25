@@ -6,6 +6,7 @@ import { useStore } from "../../context/StoreContext";
 import { useRouter } from "../../router/RouterContext";
 import HospitalMapModal from "../../components/hospital/HospitalMapModal";
 import SmartFinder from "../../components/SmartFinder";
+import DirectorySection from "../../components/DirectorySection";
 import { matchSymptom } from "../../lib/symptomFinder";
 import { useNearMe } from "../../hooks/useNearMe";
 
@@ -377,6 +378,10 @@ export default function HospitalsPage({ city, q }: { city?: string; q?: string }
             );
           })}
         </div>
+      )}
+
+      {mode === "hospitals" && !(finderOn && match.known) && (
+        <DirectorySection query={typed || city || ""} coords={nearState.status === "done" ? nearState : null} />
       )}
     </div>
   );
