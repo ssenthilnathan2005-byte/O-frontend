@@ -113,14 +113,14 @@ function HospitalDetail({ h, onBack }: { h: Item; onBack: () => void }) {
         ) : h.totalBeds ? (
           <p className="text-sm text-slate-700">{h.totalBeds} total beds (government data). Live availability is not known, please call to confirm.</p>
         ) : (
-          <p className="text-sm text-slate-500">Bed details are not available for this hospital.</p>
+          <p className="text-sm text-slate-500">We don't have bed information for this hospital yet.</p>
         )}
       </div>
 
       <div className="mt-3 rounded-xl border border-slate-200 bg-white p-3">
         <p className="mb-2 flex items-center gap-1 text-sm font-medium text-slate-800"><Phone className="h-4 w-4" /> Contact</p>
         {!h.phones.length && !h.emergencyPhone && !h.ambulancePhone && !h.email && !site && (
-          <p className="text-sm text-slate-500">No phone number is listed for this hospital.</p>
+          <p className="text-sm text-slate-500">We don't have a phone number for this hospital yet.</p>
         )}
         <div className="space-y-2">
           {h.phones.map((p) => (
@@ -177,6 +177,13 @@ function HospitalDetail({ h, onBack }: { h: Item; onBack: () => void }) {
           ))}
           <p className="text-xs text-slate-400">From a 2017 government list. Please call the hospital to confirm.</p>
         </div>
+      )}
+
+      {doctorsFor(h).length === 0 && (
+      <div className="mt-3 rounded-xl border border-slate-200 bg-white p-3">
+        <p className="mb-1 text-sm font-medium text-slate-800">Doctors</p>
+        <p className="text-sm text-slate-500">We don't have doctor information for this hospital yet.</p>
+      </div>
       )}
 
       {(h.specialties || h.facilities || h.systems) && (
