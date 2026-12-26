@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, Search, Phone, MapPin, BedDouble, Loader2, CheckCircle2, Navigation, Siren, Globe, Mail } from "lucide-react";
 import { useRouter } from "../../router/RouterContext";
 
@@ -27,6 +27,7 @@ interface Item {
   onPlatform: boolean;
   hospitalId: string | null;
   liveBeds: { available: number; total: number; updatedAt: string | null } | null;
+  distanceKm?: number;
 }
 interface StateRow { state: string; hospital: number; blood_bank: number }
 interface DistRow { district: string; count: number }
@@ -178,6 +179,8 @@ export default function DirectoryPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [sel, setSel] = useState<Item | null>(null);
+  const [near, setNear] = useState<{ lat: number; lng: number } | null>(null);
+  const [locMsg, setLocMsg] = useState("");
   const seq = useRef(0);
   const limit = 20;
 
@@ -197,7 +200,7 @@ export default function DirectoryPage() {
       .catch(() => {});
   }, [state]);
 
-  useEffect(() => { setPage(1); }, [state, district, q, onPlatform, hasBeds]);
+  useEffect(() => { setPage(1); }, [state, district, q, onPlatform, hasBeds, near]);
 
   useEffect(() => {
     const my = ++seq.current;
@@ -205,6 +208,15 @@ export default function DirectoryPage() {
       setLoading(true);
       setError("");
       try {
+        if (near) {
+          const rn = await fetch(BASE + "/directory/near?lat=" + near.lat + "&lng=" + near.lng + "&radius=25&limit=50");
+          if (!rn.ok) throw new Error("bad");
+          const dn = await rn.json();
+          if (my !== seq.current) return;
+          setItems(dn.items || []);
+          setTotal((dn.items || []).length);
+          return;
+        }
         const p = new URLSearchParams({ type: "hospital", limit: String(limit), page: String(page) });
         if (state) p.set("state", state);
         if (district) p.set("district", district);
@@ -224,7 +236,7 @@ export default function DirectoryPage() {
       }
     }, 300);
     return () => clearTimeout(t);
-  }, [state, district, q, onPlatform, hasBeds, page]);
+  }, [state, district, q, onPlatform, hasBeds, page, near]);
 
   // Scroll to top when a hospital is opened or closed.
   useEffect(() => { window.scrollTo(0, 0); }, [sel]);
@@ -233,6 +245,15 @@ export default function DirectoryPage() {
 
   const pages = Math.max(1, Math.ceil(total / limit));
   const sel_cls = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm";
+  const findNearMe = () => {
+    if (!navigator.geolocation) { setLocMsg("Location is not supported on this device."); return; }
+    setLocMsg("Finding your location...");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => { setLocMsg(""); setNear({ lat: pos.coords.latitude, lng: pos.coords.longitude }); },
+      () => setLocMsg("Could not get your location. Please allow location access."),
+      { enableHighAccuracy: false, timeout: 10000 }
+    );
+  };
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-4 pb-24">
@@ -242,6 +263,11 @@ export default function DirectoryPage() {
       <h1 className="text-xl font-semibold text-slate-900">Hospital Directory</h1>
       <p className="mb-3 text-sm text-slate-500">Hospitals across India. Tap a hospital for beds, phone and directions.</p>
 
+      <button type="button" onClick={near ? () => setNear(null) : findNearMe}
+        className="mb-2 flex w-full items-center justify-center gap-2 rounded-lg bg-teal-600 py-2 text-sm font-medium text-white">
+        <Navigation className="h-4 w-4" /> {near ? "Show all hospitals" : "Hospitals near me"}
+      </button>
+      {locMsg && <p className="mb-2 text-xs text-slate-500">{locMsg}</p>}
       <div className="relative mb-2">
         <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
         <input
@@ -272,7 +298,7 @@ export default function DirectoryPage() {
         </label>
       </div>
 
-      <p className="mb-2 text-xs text-slate-500">{loading ? "Searching..." : total.toLocaleString("en-IN") + " hospitals"}</p>
+      <p className="mb-2 text-xs text-slate-500">{loading ? "Searching..." : total.toLocaleString("en-IN") + (near ? " hospitals within 25 km of you" : " hospitals")}</p>
       {error && <p className="mb-2 text-sm text-red-600">{error}</p>}
 
       <div className="space-y-3">
@@ -329,6 +355,7 @@ export default function DirectoryPage() {
                   <Phone className="h-3 w-3" /> Call
                 </a>
               )}
+              {h.distanceKm != null && <span className="self-center text-xs text-slate-600">{h.distanceKm} km away</span>}
               <span className="ml-auto self-center text-xs text-teal-700">Details &gt;</span>
             </div>
           </div>
@@ -338,7 +365,7 @@ export default function DirectoryPage() {
 
       {loading && <div className="flex justify-center py-4"><Loader2 className="h-5 w-5 animate-spin text-teal-600" /></div>}
 
-      {total > limit && (
+      {!near && total > limit && (
         <div className="mt-4 flex items-center justify-between text-sm">
           <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} className="rounded-lg border px-3 py-1.5 disabled:opacity-40">Previous</button>
           <span className="text-slate-500">Page {page} of {pages}</span>
