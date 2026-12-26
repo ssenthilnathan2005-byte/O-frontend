@@ -181,6 +181,7 @@ export default function DirectoryPage() {
   const [sel, setSel] = useState<Item | null>(null);
   const [near, setNear] = useState<{ lat: number; lng: number } | null>(null);
   const [locMsg, setLocMsg] = useState("");
+  const [nearKm, setNearKm] = useState(25);
   const seq = useRef(0);
   const limit = 20;
 
@@ -209,12 +210,20 @@ export default function DirectoryPage() {
       setError("");
       try {
         if (near) {
-          const rn = await fetch(BASE + "/directory/near?lat=" + near.lat + "&lng=" + near.lng + "&radius=25&limit=50");
-          if (!rn.ok) throw new Error("bad");
-          const dn = await rn.json();
-          if (my !== seq.current) return;
-          setItems(dn.items || []);
-          setTotal((dn.items || []).length);
+          let found: Item[] = [];
+          let usedKm = 25;
+          for (const km of [25, 50, 100]) {
+            const rn = await fetch(BASE + "/directory/near?lat=" + near.lat + "&lng=" + near.lng + "&radius=" + km + "&limit=50");
+            if (!rn.ok) throw new Error("bad");
+            const dn = await rn.json();
+            if (my !== seq.current) return;
+            found = dn.items || [];
+            usedKm = km;
+            if (found.length) break;
+          }
+          setNearKm(usedKm);
+          setItems(found);
+          setTotal(found.length);
           return;
         }
         const p = new URLSearchParams({ type: "hospital", limit: String(limit), page: String(page) });
@@ -298,7 +307,7 @@ export default function DirectoryPage() {
         </label>
       </div>
 
-      <p className="mb-2 text-xs text-slate-500">{loading ? "Searching..." : total.toLocaleString("en-IN") + (near ? " hospitals within 25 km of you" : " hospitals")}</p>
+      <p className="mb-2 text-xs text-slate-500">{loading ? "Searching..." : total.toLocaleString("en-IN") + (near ? " hospitals within " + nearKm + " km of you" : " hospitals")}</p>
       {error && <p className="mb-2 text-sm text-red-600">{error}</p>}
 
       <div className="space-y-3">
