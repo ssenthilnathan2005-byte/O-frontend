@@ -1,5 +1,5 @@
 ﻿import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, Search, Phone, MapPin, BedDouble, Loader2, CheckCircle2 } from "lucide-react";
+import { ChevronLeft, Search, Phone, MapPin, BedDouble, Loader2, CheckCircle2, Navigation, Siren, Globe, Mail } from "lucide-react";
 import { useRouter } from "../../router/RouterContext";
 
 const BASE = (import.meta.env.VITE_API_URL as string) || "http://localhost:4000/api";
@@ -8,12 +8,21 @@ interface Item {
   id: string;
   name: string;
   category: string | null;
+  careType: string | null;
+  systems: string | null;
   address: string | null;
   state: string | null;
   district: string | null;
   pincode: string | null;
   phones: string[];
   emergencyPhone: string | null;
+  ambulancePhone: string | null;
+  email: string | null;
+  website: string | null;
+  lat: number | null;
+  lng: number | null;
+  specialties: string | null;
+  facilities: string | null;
   totalBeds: number | null;
   onPlatform: boolean;
   hospitalId: string | null;
@@ -22,6 +31,10 @@ interface Item {
 interface StateRow { state: string; hospital: number; blood_bank: number }
 interface DistRow { district: string; count: number }
 
+// Some government names start with a literal "\n"; remove it.
+const cleanName = (n: string) => (n || "").replace(/^(\\n|\s)+/, "").trim();
+const telHref = (p: string) => "tel:" + p.replace(/[^\d+]/g, "");
+
 function ago(iso: string | null): string {
   if (!iso) return "";
   const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
@@ -29,6 +42,125 @@ function ago(iso: string | null): string {
   if (m < 60) return m + " min ago";
   if (m < 1440) return Math.round(m / 60) + " h ago";
   return Math.round(m / 1440) + " d ago";
+}
+
+function fullAddress(h: Item): string {
+  return [h.address, h.district, h.state, h.pincode].filter(Boolean).join(", ");
+}
+
+function HospitalDetail({ h, onBack }: { h: Item; onBack: () => void }) {
+  const { navigate } = useRouter();
+  const addr = fullAddress(h);
+  const hasPoint = h.lat != null && h.lng != null;
+  const place = hasPoint ? h.lat + "," + h.lng : cleanName(h.name) + " " + addr;
+  const embed = "https://maps.google.com/maps?q=" + encodeURIComponent(place) + "&z=16&output=embed";
+  const openMap = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(place);
+  const directions = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(place);
+  const site = h.website && /^https?:\/\//i.test(h.website) ? h.website : h.website ? "https://" + h.website : null;
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-4 pb-24">
+      <button type="button" onClick={onBack} className="mb-3 flex items-center gap-1 text-sm text-teal-700">
+        <ChevronLeft className="h-4 w-4" /> Back to list
+      </button>
+
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h1 className="text-xl font-semibold text-slate-900">{cleanName(h.name)}</h1>
+          {(h.category || h.careType) && (
+            <p className="text-sm text-slate-500">{[h.category, h.careType].filter(Boolean).join(" - ")}</p>
+          )}
+        </div>
+        {h.onPlatform && (
+          <span className="flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-700">
+            <CheckCircle2 className="h-3 w-3" /> On Doctor Booked
+          </span>
+        )}
+      </div>
+
+      {h.onPlatform && h.hospitalId && (
+        <button
+          type="button"
+          onClick={() => navigate({ path: "/patient/hospital", id: h.hospitalId as string })}
+          className="mt-3 w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white"
+        >
+          Book online
+        </button>
+      )}
+
+      <div className="mt-3 rounded-xl border border-slate-200 bg-white p-3">
+        <p className="mb-1 flex items-center gap-1 text-sm font-medium text-slate-800"><BedDouble className="h-4 w-4" /> Beds</p>
+        {h.liveBeds ? (
+          <p className="text-sm text-slate-700">
+            {h.liveBeds.available} of {h.liveBeds.total} beds free now
+            {h.liveBeds.updatedAt ? " (updated " + ago(h.liveBeds.updatedAt) + ")" : ""}
+          </p>
+        ) : h.totalBeds ? (
+          <p className="text-sm text-slate-700">{h.totalBeds} total beds (government data). Live availability is not known, please call to confirm.</p>
+        ) : (
+          <p className="text-sm text-slate-500">Bed details are not available for this hospital.</p>
+        )}
+      </div>
+
+      <div className="mt-3 rounded-xl border border-slate-200 bg-white p-3">
+        <p className="mb-2 flex items-center gap-1 text-sm font-medium text-slate-800"><Phone className="h-4 w-4" /> Contact</p>
+        {!h.phones.length && !h.emergencyPhone && !h.ambulancePhone && !h.email && !site && (
+          <p className="text-sm text-slate-500">No phone number is listed for this hospital.</p>
+        )}
+        <div className="space-y-2">
+          {h.phones.map((p) => (
+            <a key={p} href={telHref(p)} className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800">
+              <span>{p}</span><span className="text-teal-700">Call</span>
+            </a>
+          ))}
+          {h.emergencyPhone && (
+            <a href={telHref(h.emergencyPhone)} className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+              <span className="flex items-center gap-1"><Siren className="h-4 w-4" /> Emergency: {h.emergencyPhone}</span><span>Call</span>
+            </a>
+          )}
+          {h.ambulancePhone && (
+            <a href={telHref(h.ambulancePhone)} className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+              <span>Ambulance: {h.ambulancePhone}</span><span>Call</span>
+            </a>
+          )}
+          {h.email && (
+            <a href={"mailto:" + h.email} className="flex items-center gap-2 text-sm text-slate-700"><Mail className="h-4 w-4" /> {h.email}</a>
+          )}
+          {site && (
+            <a href={site} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-teal-700"><Globe className="h-4 w-4" /> Website</a>
+          )}
+        </div>
+      </div>
+
+      <div className="mt-3 rounded-xl border border-slate-200 bg-white p-3">
+        <p className="mb-1 flex items-center gap-1 text-sm font-medium text-slate-800"><MapPin className="h-4 w-4" /> Address</p>
+        <p className="text-sm text-slate-700">{addr || "Address not available"}</p>
+        <div className="mt-2 overflow-hidden rounded-lg border border-slate-200">
+          <iframe title="Hospital location" src={embed} className="h-56 w-full" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+        </div>
+        {!hasPoint && <p className="mt-1 text-xs text-slate-400">Exact location is not in the government data. The map is searched by name and address.</p>}
+        <div className="mt-2 flex gap-2">
+          <a href={directions} target="_blank" rel="noopener noreferrer"
+             className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-teal-600 py-2 text-sm font-medium text-white">
+            <Navigation className="h-4 w-4" /> Directions
+          </a>
+          <a href={openMap} target="_blank" rel="noopener noreferrer"
+             className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-slate-300 py-2 text-sm text-slate-700">
+            <MapPin className="h-4 w-4" /> Open in Maps
+          </a>
+        </div>
+      </div>
+
+      {(h.specialties || h.facilities || h.systems) && (
+        <div className="mt-3 rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-700">
+          {h.specialties && <p className="mb-1"><span className="font-medium">Specialties:</span> {h.specialties}</p>}
+          {h.facilities && <p className="mb-1"><span className="font-medium">Facilities:</span> {h.facilities}</p>}
+          {h.systems && <p><span className="font-medium">Systems of medicine:</span> {h.systems}</p>}
+        </div>
+      )}
+      <p className="mt-4 text-xs text-slate-400">Details come from government open data. Please call to confirm before you travel.</p>
+    </div>
+  );
 }
 
 export default function DirectoryPage() {
@@ -45,6 +177,7 @@ export default function DirectoryPage() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [sel, setSel] = useState<Item | null>(null);
   const seq = useRef(0);
   const limit = 20;
 
@@ -93,8 +226,13 @@ export default function DirectoryPage() {
     return () => clearTimeout(t);
   }, [state, district, q, onPlatform, hasBeds, page]);
 
+  // Scroll to top when a hospital is opened or closed.
+  useEffect(() => { window.scrollTo(0, 0); }, [sel]);
+
+  if (sel) return <HospitalDetail h={sel} onBack={() => setSel(null)} />;
+
   const pages = Math.max(1, Math.ceil(total / limit));
-  const sel = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm";
+  const sel_cls = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm";
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-4 pb-24">
@@ -102,7 +240,7 @@ export default function DirectoryPage() {
         <ChevronLeft className="h-4 w-4" /> Back
       </button>
       <h1 className="text-xl font-semibold text-slate-900">Hospital Directory</h1>
-      <p className="mb-3 text-sm text-slate-500">Hospitals across India. Book online where you see the green button.</p>
+      <p className="mb-3 text-sm text-slate-500">Hospitals across India. Tap a hospital for beds, phone and directions.</p>
 
       <div className="relative mb-2">
         <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
@@ -115,11 +253,11 @@ export default function DirectoryPage() {
       </div>
 
       <div className="mb-2 grid grid-cols-2 gap-2">
-        <select className={sel} value={state} onChange={(e) => setState(e.target.value)}>
+        <select className={sel_cls} value={state} onChange={(e) => setState(e.target.value)}>
           <option value="">All states</option>
           {states.map((s) => <option key={s.state} value={s.state}>{s.state} ({s.hospital})</option>)}
         </select>
-        <select className={sel} value={district} onChange={(e) => setDistrict(e.target.value)} disabled={!state}>
+        <select className={sel_cls} value={district} onChange={(e) => setDistrict(e.target.value)} disabled={!state}>
           <option value="">All districts</option>
           {districts.map((d) => <option key={d.district} value={d.district}>{d.district} ({d.count})</option>)}
         </select>
@@ -139,10 +277,17 @@ export default function DirectoryPage() {
 
       <div className="space-y-3">
         {items.map((h) => (
-          <div key={h.id} className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+          <div
+            key={h.id}
+            role="button"
+            tabIndex={0}
+            onClick={() => setSel(h)}
+            onKeyDown={(e) => { if (e.key === "Enter") setSel(h); }}
+            className="cursor-pointer rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition-colors hover:border-teal-300"
+          >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="font-medium text-slate-900">{h.name}</p>
+                <p className="font-medium text-slate-900">{cleanName(h.name)}</p>
                 {h.category && <p className="text-xs text-slate-500">{h.category}</p>}
               </div>
               {h.onPlatform && (
@@ -153,14 +298,14 @@ export default function DirectoryPage() {
             </div>
             <p className="mt-1 flex items-start gap-1 text-xs text-slate-600">
               <MapPin className="mt-0.5 h-3 w-3 shrink-0" />
-              {[h.address, h.district, h.state, h.pincode].filter(Boolean).join(", ")}
+              {fullAddress(h)}
             </p>
 
             {h.liveBeds ? (
               <p className="mt-1 flex items-center gap-1 text-xs text-slate-700">
                 <BedDouble className="h-3 w-3" />
                 {h.liveBeds.available} of {h.liveBeds.total} beds free
-                {h.liveBeds.updatedAt ? " · updated " + ago(h.liveBeds.updatedAt) : ""}
+                {h.liveBeds.updatedAt ? " - updated " + ago(h.liveBeds.updatedAt) : ""}
               </p>
             ) : h.totalBeds ? (
               <p className="mt-1 flex items-center gap-1 text-xs text-slate-500">
@@ -172,18 +317,19 @@ export default function DirectoryPage() {
               {h.onPlatform && h.hospitalId && (
                 <button
                   type="button"
-                  onClick={() => navigate({ path: "/patient/hospital", id: h.hospitalId as string })}
+                  onClick={(e) => { e.stopPropagation(); navigate({ path: "/patient/hospital", id: h.hospitalId as string }); }}
                   className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white"
                 >
                   Book online
                 </button>
               )}
               {h.phones[0] && (
-                <a href={"tel:" + h.phones[0].replace(/[^\d+]/g, "")}
+                <a href={telHref(h.phones[0])} onClick={(e) => e.stopPropagation()}
                    className="flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-700">
                   <Phone className="h-3 w-3" /> Call
                 </a>
               )}
+              <span className="ml-auto self-center text-xs text-teal-700">Details &gt;</span>
             </div>
           </div>
         ))}
