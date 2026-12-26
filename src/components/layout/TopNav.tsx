@@ -443,6 +443,14 @@ export default function TopNav() {
             </button>
             <button
               type="button"
+              className={`flex items-center gap-1.5 transition-colors ${isActive(["/directory"])} hover:text-teal-600`}
+              onClick={() => navigate({ path: "/directory" })}
+              data-ocid="nav.link"
+            >
+              <BedDouble className="w-4 h-4" /> Directory
+            </button>
+            <button
+              type="button"
               className={`flex items-center gap-1.5 transition-colors ${isActive(["/labs", "/labs/detail", "/labs/track"])} hover:text-teal-600`}
               onClick={() => navigate({ path: "/labs" })}
               data-ocid="nav.link"
