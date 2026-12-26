@@ -179,7 +179,7 @@ export default function DirectoryPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [sel, setSel] = useState<Item | null>(null);
-  const [near, setNear] = useState<{ lat: number; lng: number } | null>(null);
+  const [near, setNear] = useState<{ lat: number; lng: number; state: string } | null>(null);
   const [locMsg, setLocMsg] = useState("");
   const [nearKm, setNearKm] = useState(25);
   const seq = useRef(0);
@@ -217,7 +217,7 @@ export default function DirectoryPage() {
             if (!rn.ok) throw new Error("bad");
             const dn = await rn.json();
             if (my !== seq.current) return;
-            found = dn.items || [];
+            found = ((dn.items || []) as Item[]).filter((x) => !near.state || (x.state || "").toLowerCase() === near.state.toLowerCase());
             usedKm = km;
             if (found.length) break;
           }
@@ -258,7 +258,16 @@ export default function DirectoryPage() {
     if (!navigator.geolocation) { setLocMsg("Location is not supported on this device."); return; }
     setLocMsg("Finding your location...");
     navigator.geolocation.getCurrentPosition(
-      (pos) => { setLocMsg(""); setNear({ lat: pos.coords.latitude, lng: pos.coords.longitude }); },
+      async (pos) => {
+        let st = "";
+        try {
+          const g = await fetch("https://nominatim.openstreetmap.org/reverse?format=json&zoom=5&lat=" + pos.coords.latitude + "&lon=" + pos.coords.longitude);
+          const gj = await g.json();
+          st = (gj && gj.address && gj.address.state) || "";
+        } catch { /* ignore */ }
+        setLocMsg("");
+        setNear({ lat: pos.coords.latitude, lng: pos.coords.longitude, state: st });
+      },
       () => setLocMsg("Could not get your location. Please allow location access."),
       { enableHighAccuracy: false, timeout: 10000 }
     );
