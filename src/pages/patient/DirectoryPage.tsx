@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, Search, Phone, MapPin, BedDouble, Loader2, CheckCircle2, Navigation, Siren, Globe, Mail } from "lucide-react";
 import { useRouter } from "../../router/RouterContext";
+import { TN_GOV_DOCTORS } from "../../data/tnGovDoctors";
 
 const BASE = (import.meta.env.VITE_API_URL as string) || "http://localhost:4000/api";
 
@@ -47,6 +48,19 @@ function ago(iso: string | null): string {
 
 function fullAddress(h: Item): string {
   return [h.address, h.district, h.state, h.pincode].filter(Boolean).join(", ");
+}
+
+// Match a government hospital to the 2017 doctor list by place name.
+const normPlace = (v: string) => (v || "").toLowerCase().replace(/[^a-z]/g, "").replace(/th/g, "t").replace(/ee/g, "i");
+function doctorsFor(h: Item) {
+  if (!/govern|govt|\bgh\b|taluk|head ?quarters/i.test(h.name) || /medical college/i.test(h.name)) return [];
+  if (h.state && h.state !== "Tamil Nadu") return [];
+  const text = normPlace(h.name + " " + (h.address || ""));
+  return TN_GOV_DOCTORS.filter((d) => {
+    const place = normPlace(d.place);
+    if (!text.includes(place)) return false;
+    return h.district ? normPlace(h.district) === normPlace(d.district) : place.length >= 5;
+  });
 }
 
 function HospitalDetail({ h, onBack }: { h: Item; onBack: () => void }) {
@@ -151,6 +165,19 @@ function HospitalDetail({ h, onBack }: { h: Item; onBack: () => void }) {
           </a>
         </div>
       </div>
+
+      {doctorsFor(h).length > 0 && (
+        <div className="mt-3 rounded-xl border border-slate-200 bg-white p-3">
+          <p className="mb-2 text-sm font-medium text-slate-800">Doctors</p>
+          {doctorsFor(h).map((d) => (
+            <div key={d.name + d.hospital} className="mb-2">
+              <p className="text-sm text-slate-800">{d.name}</p>
+              <p className="text-xs text-slate-500">{d.designation}</p>
+            </div>
+          ))}
+          <p className="text-xs text-slate-400">From a 2017 government list. Please call the hospital to confirm.</p>
+        </div>
+      )}
 
       {(h.specialties || h.facilities || h.systems) && (
         <div className="mt-3 rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-700">
