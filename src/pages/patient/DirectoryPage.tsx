@@ -159,7 +159,7 @@ function HospitalDetail({ h, onBack }: { h: Item; onBack: () => void }) {
           {h.systems && <p><span className="font-medium">Systems of medicine:</span> {h.systems}</p>}
         </div>
       )}
-      <p className="mt-4 text-xs text-slate-400">Details come from government open data. Please call to confirm before you travel.</p>
+      <p className="mt-4 text-xs text-slate-400">Details come from government open data and OpenStreetMap contributors. Please call to confirm before you travel.</p>
     </div>
   );
 }
@@ -215,18 +215,32 @@ export default function DirectoryPage() {
       setError("");
       try {
         if (near) {
-          let found: Item[] = [];
-          let usedKm = 25;
-          for (const km of [radiusKm]) {
-            const rn = await fetch(BASE + "/directory/near?lat=" + near.lat + "&lng=" + near.lng + "&radius=" + km + "&limit=50");
-            if (!rn.ok) throw new Error("bad");
-            const dn = await rn.json();
-            if (my !== seq.current) return;
-            found = ((dn.items || []) as Item[]).filter((x) => !near.state || (x.state || "").toLowerCase() === near.state.toLowerCase());
-            usedKm = km;
-            if (found.length) break;
-          }
-          setNearKm(usedKm);
+          const around = "(around:" + radiusKm * 1000 + "," + near.lat + "," + near.lng + ");";
+          const query = '[out:json][timeout:25];(nwr["amenity"="hospital"]' + around + 'nwr["healthcare"="hospital"]' + around + ');out center;';
+          const ro = await fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: new URLSearchParams({ data: query }) });
+          if (!ro.ok) throw new Error("bad");
+          const od = await ro.json();
+          if (my !== seq.current) return;
+          const rad = (x: number) => (x * Math.PI) / 180;
+          const found: Item[] = (od.elements || []).flatMap((e: any) => {
+            const t = e.tags || {};
+            const lat = e.lat ?? e.center?.lat;
+            const lng = e.lon ?? e.center?.lon;
+            if (!t.name || lat == null || lng == null) return [];
+            const h = Math.sin(rad(lat - near.lat) / 2) ** 2 + Math.cos(rad(near.lat)) * Math.cos(rad(lat)) * Math.sin(rad(lng - near.lng) / 2) ** 2;
+            const phone = t.phone || t["contact:phone"] || "";
+            return [{
+              id: "osm-" + e.type + e.id, name: t["name:en"] || t.name, category: null, careType: null, systems: null,
+              address: [t["addr:housenumber"], t["addr:street"], t["addr:suburb"], t["addr:city"]].filter(Boolean).join(", ") || null,
+              state: null, district: null, pincode: t["addr:postcode"] || null,
+              phones: phone ? phone.split(";").map((x: string) => x.trim()) : [],
+              emergencyPhone: null, ambulancePhone: null, email: t.email || null, website: t.website || null,
+              lat, lng, specialties: null, facilities: null, totalBeds: Number(t.beds) || null,
+              onPlatform: false, hospitalId: null, liveBeds: null,
+              distanceKm: Math.round(12742 * Math.asin(Math.sqrt(h)) * 10) / 10,
+            }];
+          }).sort((a: Item, b: Item) => (a.distanceKm || 0) - (b.distanceKm || 0)).slice(0, 50);
+          setNearKm(radiusKm);
           setItems(found);
           setTotal(found.length);
           return;
@@ -347,10 +361,10 @@ export default function DirectoryPage() {
 
       <div className="mb-3 flex flex-wrap gap-4 text-sm text-slate-700">
         <label className="flex items-center gap-2">
-          <input type="checkbox" checked={onPlatform} onChange={(e) => setOnPlatform(e.target.checked)} /> Book online only
+          <input type="checkbox" checked={onPlatform} onChange={(e) => { setNear(null); setOnPlatform(e.target.checked); }} /> Book online only
         </label>
         <label className="flex items-center gap-2">
-          <input type="checkbox" checked={hasBeds} onChange={(e) => setHasBeds(e.target.checked)} /> Beds available
+          <input type="checkbox" checked={hasBeds} onChange={(e) => { setNear(null); setHasBeds(e.target.checked); }} /> Beds available
         </label>
       </div>
 
@@ -428,7 +442,7 @@ export default function DirectoryPage() {
           <button type="button" disabled={page >= pages} onClick={() => setPage(page + 1)} className="rounded-lg border px-3 py-1.5 disabled:opacity-40">Next</button>
         </div>
       )}
-      <p className="mt-4 text-xs text-slate-400">Details come from government open data. Please call to confirm before you travel.</p>
+      <p className="mt-4 text-xs text-slate-400">Details come from government open data and OpenStreetMap contributors. Please call to confirm before you travel.</p>
     </div>
   );
 }
