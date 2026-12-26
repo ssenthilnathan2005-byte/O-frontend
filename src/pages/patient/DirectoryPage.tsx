@@ -183,6 +183,7 @@ export default function DirectoryPage() {
   const [locMsg, setLocMsg] = useState("");
   const [nearKm, setNearKm] = useState(25);
   const seq = useRef(0);
+  const pendingDistrict = useRef("");
   const limit = 20;
 
   useEffect(() => {
@@ -197,7 +198,10 @@ export default function DirectoryPage() {
     if (!state) return;
     fetch(BASE + "/directory/districts?state=" + encodeURIComponent(state) + "&type=hospital")
       .then((r) => r.json())
-      .then((d) => setDistricts(Array.isArray(d) ? d : []))
+      .then((d) => {
+        setDistricts(Array.isArray(d) ? d : []);
+        if (pendingDistrict.current) { setDistrict(pendingDistrict.current); pendingDistrict.current = ""; }
+      })
       .catch(() => {});
   }, [state]);
 
@@ -255,21 +259,30 @@ export default function DirectoryPage() {
   const pages = Math.max(1, Math.ceil(total / limit));
   const sel_cls = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm";
   const findNearMe = () => {
-    if (!navigator.geolocation) { setLocMsg("Location is not supported on this device."); return; }
+    if (!navigator.geolocation) { setLocMsg("Please choose your state and district below."); return; }
     setLocMsg("Finding your location...");
+    const norm = (v: string) => (v || "").toLowerCase().replace(/district/g, "").replace(/[^a-z]/g, "").replace(/th/g, "t").replace(/ee/g, "i");
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
-        let st = "";
         try {
-          const g = await fetch("https://nominatim.openstreetmap.org/reverse?format=json&zoom=5&lat=" + pos.coords.latitude + "&lon=" + pos.coords.longitude);
-          const gj = await g.json();
-          st = (gj && gj.address && gj.address.state) || "";
-        } catch { /* ignore */ }
-        setLocMsg("");
-        setNear({ lat: pos.coords.latitude, lng: pos.coords.longitude, state: st });
+          const g = await fetch("https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&lat=" + pos.coords.latitude + "&lon=" + pos.coords.longitude);
+          const a = (await g.json()).address || {};
+          const st = states.find((x) => norm(x.state) === norm(a.state));
+          if (!st) throw new Error("state");
+          const r = await fetch(BASE + "/directory/districts?state=" + encodeURIComponent(st.state) + "&type=hospital");
+          const list: DistRow[] = await r.json();
+          const names = [a.state_district, a.county, a.city, a.city_district].filter(Boolean).map((n: string) => norm(n));
+          const d = list.find((x) => names.includes(norm(x.district)));
+          setQ("");
+          if (state === st.state) setDistrict(d ? d.district : "");
+          else { pendingDistrict.current = d ? d.district : ""; setState(st.state); }
+          setLocMsg("Showing " + (d ? d.district + ", " : "") + st.state + ". Wrong place? Change it below.");
+        } catch {
+          setLocMsg("Could not find your area. Please choose your state and district below.");
+        }
       },
-      () => setLocMsg("Could not get your location. Please allow location access."),
-      { enableHighAccuracy: false, timeout: 10000 }
+      () => setLocMsg("Location is blocked. Please choose your state and district below."),
+      { enableHighAccuracy: true, timeout: 15000 }
     );
   };
 
