@@ -436,6 +436,19 @@ useEffect(() => {
           </motion.div>
           </div>
 
+          {/* Hospital Directory link */}
+          <button type="button" onClick={() => navigate({ path: "/directory" })}
+            className="w-full flex items-center justify-between bg-white border border-teal-100 rounded-2xl px-4 py-3 shadow-sm hover:border-teal-300 transition-colors">
+            <span className="flex items-center gap-3 text-left">
+              <span className="bg-teal-50 rounded-xl p-2"><Hospital className="w-5 h-5 text-teal-600" /></span>
+              <span>
+                <span className="block text-sm font-bold text-gray-900">Hospital Directory</span>
+                <span className="block text-xs text-gray-500">Search hospitals across India</span>
+              </span>
+            </span>
+            <ChevronRight className="w-4 h-4 text-teal-600" />
+          </button>
+
           {/* Hospitals near you — 3 col compact */}
           {nearbyHospitals.length > 0 && (
             <div>

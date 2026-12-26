@@ -37,6 +37,7 @@ import MyAdmissionPage from "./pages/patient/MyAdmissionPage";
 import TokenTrackerPage from "./pages/patient/TokenTrackerPage";
 import PharmaciesPage from "./pages/patient/PharmaciesPage"; // eslint-disable-line -- kept for quick revert, see ComingSoonPage swap below
 import LabsPage from "./pages/patient/LabsPage";
+import DirectoryPage from "./pages/patient/DirectoryPage";
 import LabDetailPage from "./pages/patient/LabDetailPage";
 import LabTrackingPage from "./pages/patient/LabTrackingPage";
 import LabLogin from "./pages/LabLogin";
@@ -369,6 +370,7 @@ function LandingPage() {
             <nav className="hidden lg:flex items-center gap-8 text-sm font-medium text-gray-700">
               <button onClick={() => navigate({ path: "/patient/hospitals" })} className="hover:text-teal-600 transition-colors">Find Hospitals</button>
               <button onClick={() => navigate({ path: "/patient/hospitals", q: "@doctors" })} className="hover:text-teal-600 transition-colors">Find Doctors</button>
+              <button onClick={() => navigate({ path: "/directory" })} className="hover:text-teal-600 transition-colors">Directory</button>
               <button onClick={() => navigate({ path: "/patient/tokens" })} className="hover:text-teal-600 transition-colors">My Tokens</button>
               <button onClick={() => navigate({ path: "/patient/prescriptions" })} className="hover:text-teal-600 transition-colors">My Prescriptions</button>
             </nav>
@@ -521,6 +523,7 @@ function AppRoutes() {
       if (p === "/patient/hospital") return <HospitalDoctorsPage id={r.id} specialty={r.specialty} />;
       if (p === "/pharmacies") return <ComingSoonPage title="Pharmacies" />; // was: <PharmaciesPage />
       if (p === "/pharmacy/detail") return <PharmacyDetailPage id={r.id} />;
+      if (p === "/directory") return <DirectoryPage />;
       if (p === "/labs") return <LabsPage />;
       if (p === "/labs/detail") return <LabDetailPage id={r.id} />;
       if (p === "/labs/track") return <LabTrackingPage bookingId={r.bookingId} />;
@@ -555,6 +558,7 @@ function AppRoutes() {
     if (p === "/patient/hospital") return <HospitalDoctorsPage id={r.id} specialty={r.specialty} />;
     if (p === "/pharmacies") return <ComingSoonPage title="Pharmacies" />; // was: <PharmaciesPage />
     if (p === "/pharmacy/detail") return <PharmacyDetailPage id={r.id} />;
+    if (p === "/directory") return <DirectoryPage />;
     if (p === "/labs") return <LabsPage />;
     if (p === "/labs/detail") return <LabDetailPage id={r.id} />;
     if (p === "/labs/track") return <LabTrackingPage bookingId={r.bookingId} />;

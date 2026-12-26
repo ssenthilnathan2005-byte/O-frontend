@@ -169,7 +169,7 @@ export type Route =
   // patient: public browsing
   | { path: "/patient/hospitals"; city?: string; q?: string }
   | { path: "/patient/hospital"; id: string; specialty?: string }
-  | { path: "/labs" | "/pharmacies" | "/ambulance" }
+  | { path: "/labs" | "/pharmacies" | "/ambulance" | "/directory" }
   | { path: "/labs/detail"; id: string }
   | { path: "/labs/track"; bookingId: string }
   | { path: "/pharmacy/detail"; id: string }
@@ -192,7 +192,7 @@ export type Route =
 // ── helpers ──────────────────────────────────────────────────────────────────
 const SIMPLE = new Set<string>([
   "/terms", "/privacy", "/about", "/delete-account", "/cookies", "/mobile-preview",
-  "/ambulance", "/pharmacies", "/labs",
+  "/ambulance", "/pharmacies", "/labs", "/directory",
   "/patient/dashboard", "/patient/tokens", "/patient/admission",
   "/patient/prescriptions", "/patient/profile", "/patient/care",
   "/hospital-admin/login", "/pharmacy/login", "/front-office/login", "/nurse/login",
@@ -387,6 +387,7 @@ export function ownerOf(r: Route): Owner {
       return "any";
     case "/patient/hospitals":
     case "/patient/hospital":
+    case "/directory":
     case "/labs":
     case "/labs/detail":
     case "/labs/track":
