@@ -183,6 +183,7 @@ export default function DirectoryPage() {
   const [locMsg, setLocMsg] = useState("");
   const [nearKm, setNearKm] = useState(25);
   const seq = useRef(0);
+  const [radiusKm, setRadiusKm] = useState(25);
   const pendingDistrict = useRef("");
   const limit = 20;
 
@@ -216,7 +217,7 @@ export default function DirectoryPage() {
         if (near) {
           let found: Item[] = [];
           let usedKm = 25;
-          for (const km of [25, 50, 100]) {
+          for (const km of [radiusKm]) {
             const rn = await fetch(BASE + "/directory/near?lat=" + near.lat + "&lng=" + near.lng + "&radius=" + km + "&limit=50");
             if (!rn.ok) throw new Error("bad");
             const dn = await rn.json();
@@ -249,7 +250,7 @@ export default function DirectoryPage() {
       }
     }, 300);
     return () => clearTimeout(t);
-  }, [state, district, q, onPlatform, hasBeds, page, near]);
+  }, [state, district, q, onPlatform, hasBeds, page, near, radiusKm]);
 
   // Scroll to top when a hospital is opened or closed.
   useEffect(() => { window.scrollTo(0, 0); }, [sel]);
@@ -258,6 +259,26 @@ export default function DirectoryPage() {
 
   const pages = Math.max(1, Math.ceil(total / limit));
   const sel_cls = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm";
+  const pickRadius = (km: number) => {
+    if (!km) { setNear(null); setLocMsg(""); return; }
+    setRadiusKm(km);
+    if (near) return;
+    if (!navigator.geolocation) { setLocMsg("Location is not supported on this device."); return; }
+    setLocMsg("Finding your location...");
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        let st = "";
+        try {
+          const g = await fetch("https://nominatim.openstreetmap.org/reverse?format=json&zoom=5&lat=" + pos.coords.latitude + "&lon=" + pos.coords.longitude);
+          st = (await g.json()).address?.state || "";
+        } catch { /* ignore */ }
+        setLocMsg("Only hospitals with a map point are shown here.");
+        setNear({ lat: pos.coords.latitude, lng: pos.coords.longitude, state: st });
+      },
+      () => setLocMsg("Location is blocked. Please allow location access."),
+      { enableHighAccuracy: true, timeout: 15000 }
+    );
+  };
   const findNearMe = () => {
     if (!navigator.geolocation) { setLocMsg("Please choose your state and district below."); return; }
     setLocMsg("Finding your location...");
@@ -299,22 +320,26 @@ export default function DirectoryPage() {
         <Navigation className="h-4 w-4" /> {near ? "Show all hospitals" : "Hospitals near me"}
       </button>
       {locMsg && <p className="mb-2 text-xs text-slate-500">{locMsg}</p>}
+      <select className={sel_cls + " mb-2"} value={near ? radiusKm : 0} onChange={(e) => pickRadius(Number(e.target.value))}>
+        <option value={0}>Distance: any</option>
+        {[10, 25, 50, 100].map((k) => <option key={k} value={k}>Within {k} km of me</option>)}
+      </select>
       <div className="relative mb-2">
         <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
         <input
           value={q}
-          onChange={(e) => setQ(e.target.value)}
+          onChange={(e) => { setNear(null); setQ(e.target.value); }}
           placeholder="Hospital name, area or pincode"
           className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm"
         />
       </div>
 
       <div className="mb-2 grid grid-cols-2 gap-2">
-        <select className={sel_cls} value={state} onChange={(e) => setState(e.target.value)}>
+        <select className={sel_cls} value={state} onChange={(e) => { setNear(null); setState(e.target.value); }}>
           <option value="">All states</option>
           {states.map((s) => <option key={s.state} value={s.state}>{s.state} ({s.hospital})</option>)}
         </select>
-        <select className={sel_cls} value={district} onChange={(e) => setDistrict(e.target.value)} disabled={!state}>
+        <select className={sel_cls} value={district} onChange={(e) => { setNear(null); setDistrict(e.target.value); }} disabled={!state}>
           <option value="">All districts</option>
           {districts.map((d) => <option key={d.district} value={d.district}>{d.district} ({d.count})</option>)}
         </select>
