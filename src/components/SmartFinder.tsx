@@ -257,7 +257,7 @@ export default function SmartFinder({ query, hospitals, nearPoint, nearDenied }:
             )}
           </div>
           <p className="mt-0.5 text-sm text-gray-500">
-            {match.corrected && "Spelling corrected. "}{result.note} {best ? (place?.point ? "Sorted by district, then distance, waiting time and rating." : "Sorted by waiting time and rating.") + " This is not a diagnosis." : nearOnly ? `No matching hospital within ${NEARBY_KM} km. Tap the location icon again to see all hospitals.` : "No matching hospital is listed now."}
+            {match.corrected && "Spelling corrected. "}{result.note} {best ? (place?.point ? "Sorted by district, then distance, waiting time and rating." : "Sorted by waiting time and rating.") + " This is not a diagnosis." : nearOnly ? `No matching hospital within ${NEARBY_KM} km. Tap Clear Near Me to see all hospitals.` : "No matching hospital is listed now."}
           </p>
 
           <div className="mt-4 space-y-3">
