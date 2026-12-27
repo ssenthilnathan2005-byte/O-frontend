@@ -155,27 +155,16 @@ export default function HospitalsPage({ city, q }: { city?: string; q?: string }
         <div className="relative flex gap-2 mt-4">
           <div className="relative flex-1 min-w-0">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
-            <Input className="h-11 pl-10 pr-9 rounded-xl bg-white border-0 text-base text-gray-900 shadow-md placeholder:text-gray-400" placeholder={mode === "specialty" ? "Search specialty, e.g. Cardiology..." : "Hospital, city or symptom"} value={search} onChange={(e) => setSearch(e.target.value)} data-ocid="hospitals.search_input" />
+            <Input className="h-11 pl-10 pr-20 rounded-xl bg-white border-0 text-base text-gray-900 shadow-md placeholder:text-gray-400" placeholder={mode === "specialty" ? "Search specialty, e.g. Cardiology..." : "Hospital, city or symptom"} value={search} onChange={(e) => setSearch(e.target.value)} data-ocid="hospitals.search_input" />
             {search && (
-              <button type="button" onClick={() => setSearch("")} aria-label="Clear search" className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-gray-500 hover:text-gray-600">
+              <button type="button" onClick={() => setSearch("")} aria-label="Clear search" className="absolute right-12 top-1/2 -translate-y-1/2 p-1 text-gray-500 hover:text-gray-600">
                 <XCircle className="w-4 h-4" />
               </button>
             )}
-          </div>
-
-          {isNearMeActive ? (
-            <button type="button" onClick={clear} className="shrink-0 h-11 flex items-center justify-center gap-1.5 px-3.5 rounded-xl bg-white text-teal-800 text-sm font-semibold shadow-md active:scale-95 transition-transform whitespace-nowrap" data-ocid="hospitals.near_me_clear">
-              <XCircle className="w-4 h-4" />
-              <span className="sm:hidden">Clear</span>
-              <span className="hidden sm:inline">Clear Near Me</span>
-            </button>
-          ) : (
-            <button type="button" onClick={locate} disabled={nearState.status === "loading"} className="shrink-0 h-11 flex items-center justify-center gap-1.5 px-3.5 rounded-xl bg-white/15 border border-white/30 text-white text-sm font-semibold hover:bg-white/25 active:scale-95 transition-all whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed" data-ocid="hospitals.near_me_button">
+            <button type="button" onClick={isNearMeActive || nearState.status === "denied" || nearState.status === "gps-off" ? clear : locate} disabled={nearState.status === "loading"} aria-pressed={isNearMeActive} aria-label="Hospitals near me" title="Hospitals near me" className={`absolute right-1.5 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-lg ${isNearMeActive ? "bg-teal-700 text-white" : "text-teal-700 hover:bg-teal-50"}`} data-ocid="hospitals.near_me_button">
               {nearState.status === "loading" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Navigation className="w-4 h-4" />}
-              <span className="sm:hidden">{nearState.status === "loading" ? "Locating…" : "Near me"}</span>
-              <span className="hidden sm:inline">{nearState.status === "loading" ? "Locating…" : "Hospitals Near Me"}</span>
             </button>
-          )}
+          </div>
         </div>
 
         <AnimatePresence>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { tokens, bookings as bookingsApi } from "@/api";
 import { useStore } from "../context/StoreContext";
 import { useRouter } from "../router/RouterContext";
@@ -16,7 +16,7 @@ const WEIGHT = { distance: 0.4, wait: 0.4, rating: 0.2 };
 // minutes = what the patient sees (same as every other screen); rank also counts the time until the session opens.
 type Wait = { waiting: number; minutes: number; rank: number; startsAt: string } | null;
 type Doc = { id: string; name: string; specialty: string; experience: string; fee: number | null; wait: Wait };
-type Row = { id: string; name: string; km: number | null; rating: number | null; reviews: number; area: string; photo: string; doctors: Doc[]; wait: Wait };
+type Row = { district: string; districtKm: number; id: string; name: string; km: number | null; rating: number | null; reviews: number; area: string; photo: string; doctors: Doc[]; wait: Wait };
 
 const band = (w: Wait) => (!w ? 4 : w.rank <= 15 ? 0 : w.rank <= 30 ? 1 : w.rank <= 60 ? 2 : 3);
 const waitText = (w: Wait) => (w ? `${w.waiting} waiting · about ${w.minutes} min${w.startsAt ? ` after ${w.startsAt} start` : ""}` : "Wait not available");
@@ -53,7 +53,8 @@ export default function SmartFinder({ query, hospitals, nearPoint, nearDenied }:
   const [manual, setManual] = useState(false);
   const [area, setArea] = useState("");
   const [locError, setLocError] = useState("");
-  const [nearOnly, setNearOnly] = useState(false);
+  // 20 km view only while the location icon in the search bar is on.
+  const nearOnly = !!nearPoint || nearDenied;
 
   const choose = (p: Place | null) => {
     savePlace(p);
@@ -87,9 +88,8 @@ export default function SmartFinder({ query, hospitals, nearPoint, nearDenied }:
 
   // The page's own "Near me" button switches the finder to the 20 km view too.
   useEffect(() => {
-    if (nearPoint) { setNearOnly(true); choose({ point: nearPoint, label: "" }); }
-    else if (nearDenied) { setNearOnly(true); setManual(true); }
-    else setNearOnly(false);
+    if (nearPoint) choose({ point: nearPoint, label: "" });
+    else setManual(nearDenied);
   }, [nearPoint?.lat, nearPoint?.lng, nearDenied]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // No need to ask again if the patient has already allowed location.
@@ -157,10 +157,17 @@ export default function SmartFinder({ query, hospitals, nearPoint, nearDenied }:
     const nearIds = new Set(near.map((x) => x.h.id));
     found = found.filter((d) => nearIds.has(d.hospitalId));
     const withWait = await Promise.all(found.map(async (d) => ({ hid: d.hospitalId, id: d.id, name: d.name, specialty: d.specialty || "", experience: String(d.yearsOfExperience || "").trim(), fee: d.doctorFee ?? null, wait: await waitFor(d) })));
+    // A district is as far away as its closest hospital. The typed district always comes first.
+    const districtOf = (h: any) => String(h.area || "").trim() || "Other";
+    const districtKm = new Map<string, number>();
+    for (const x of withDoctors) {
+      const k = districtOf(x.h).toLowerCase();
+      districtKm.set(k, Math.min(districtKm.get(k) ?? 1e9, x.named ? -1 : x.km ?? 1e9));
+    }
     const rows: Row[] = near.flatMap(({ h, km }) => {
       const list = withWait.filter((d) => d.hid === h.id).sort((a, b) => (a.wait?.rank ?? 1e9) - (b.wait?.rank ?? 1e9));
       if (!list.length) return [];
-      return [{ id: h.id, name: h.name, area: h.area || "", photo: photoSrc(h.photoUrl), km, rating: h.reviewRating ?? null, reviews: h.reviewCount ?? 0, doctors: list, wait: list[0].wait }];
+      return [{ district: districtOf(h), districtKm: districtKm.get(districtOf(h).toLowerCase())!, id: h.id, name: h.name, area: h.area || "", photo: photoSrc(h.photoUrl), km, rating: h.reviewRating ?? null, reviews: h.reviewCount ?? 0, doctors: list, wait: list[0].wait }];
     });
     const rated = rows.filter((r) => r.rating);
     const mean = rated.reduce((a, r) => a + r.rating!, 0) / (rated.length || 1);
@@ -170,7 +177,8 @@ export default function SmartFinder({ query, hospitals, nearPoint, nearDenied }:
       (place?.point && r.km != null ? WEIGHT.distance / (1 + r.km / 10) : 0) +
       (r.wait ? WEIGHT.wait / (1 + r.wait.rank / 30) : 0) +
       (WEIGHT.rating * score(r)) / 5;
-    rows.sort((a, b) => total(b) - total(a) || (a.km ?? 1e9) - (b.km ?? 1e9));
+    // District by district, nearest first; inside a district, best score first.
+    rows.sort((a, b) => a.districtKm - b.districtKm || a.district.localeCompare(b.district) || total(b) - total(a) || (a.km ?? 1e9) - (b.km ?? 1e9));
     if (isStale()) return;
     setResult({ specialty, note, rows });
     setBusy(false);
@@ -202,17 +210,9 @@ export default function SmartFinder({ query, hospitals, nearPoint, nearDenied }:
         </div>
       )}
 
-      <div className="mt-3 inline-flex rounded-full border border-gray-200 bg-white p-1 text-sm font-medium">
-        {[false, true].map((near) => (
-          <button key={String(near)} type="button" aria-pressed={nearOnly === near} onClick={() => { setResult(null); setNearOnly(near); if (!near) setManual(false); }} className={`rounded-full px-4 py-1.5 ${nearOnly === near ? "bg-teal-700 text-white" : "text-gray-600"}`}>
-            {near ? `Near me (${NEARBY_KM} km)` : "All hospitals"}
-          </button>
-        ))}
-      </div>
-
-      {((nearOnly && !place) || manual) && (
+      {(!place || manual) && (
         <div className="mt-3 rounded-lg border border-teal-600 bg-white p-4">
-          <p className="text-sm font-semibold">Where are you? We will show hospitals within 20 km.</p>
+          <p className="text-sm font-semibold">{nearOnly ? "Where are you? We will show hospitals within 20 km." : "Turn on location to see hospitals in your district first."}</p>
           <button type="button" onClick={turnOn} disabled={locating} className="mt-3 h-10 rounded-md bg-teal-700 px-4 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-60">
             {locating ? "Finding you…" : "Turn on location"}
           </button>
@@ -228,7 +228,7 @@ export default function SmartFinder({ query, hospitals, nearPoint, nearDenied }:
         </div>
       )}
 
-      {nearOnly && place && !manual && (
+      {place && !manual && (
         <p className="mt-3 text-sm text-gray-600">
           {place.label ? `Near ${place.label}` : "Near your location"}
           <button type="button" onClick={() => { choose(null); setManual(true); }} className="ml-3 font-semibold text-teal-700 hover:underline">Change</button>
@@ -241,12 +241,14 @@ export default function SmartFinder({ query, hospitals, nearPoint, nearDenied }:
         <div className="mt-4">
           <h2 className="text-xl font-bold">{result.specialty} doctors{match.known && <> for {match.label.toLowerCase()}</>}</h2>
           <p className="mt-1 text-sm text-gray-600">
-            {match.corrected && "Spelling corrected. "}{result.note} {best ? (place?.point ? "Ranked by distance, waiting time and rating." : "Ranked by waiting time and rating.") + " This is not a diagnosis." : nearOnly ? `No matching hospital within ${NEARBY_KM} km. Choose All hospitals to see others.` : "No matching hospital is listed now."}
+            {match.corrected && "Spelling corrected. "}{result.note} {best ? (place?.point ? "Your nearest district first, ranked by distance, waiting time and rating." : "Ranked by waiting time and rating.") + " This is not a diagnosis." : nearOnly ? `No matching hospital within ${NEARBY_KM} km. Tap the location icon again to see all hospitals.` : "No matching hospital is listed now."}
           </p>
 
           <div className="mt-3 space-y-3">
             {result.rows.map((r, i) => (
-              <article key={r.id} className={`overflow-hidden rounded-lg border bg-white ${i === 0 ? "border-teal-600" : "border-gray-200"}`}>
+              <Fragment key={r.id}>
+              {r.district.toLowerCase() !== result.rows[i - 1]?.district.toLowerCase() && <h3 className="pt-2 text-base font-bold">{r.district}</h3>}
+              <article className={`overflow-hidden rounded-lg border bg-white ${i === 0 ? "border-teal-600" : "border-gray-200"}`}>
                 <header className="flex items-center gap-3 border-b border-gray-100 bg-gray-50 px-4 py-2.5">
                   {r.photo ? (
                     <img src={r.photo} alt="" className="h-9 w-9 shrink-0 rounded-md bg-white object-cover" />
@@ -276,6 +278,7 @@ export default function SmartFinder({ query, hospitals, nearPoint, nearDenied }:
                   ))}
                 </ul>
               </article>
+              </Fragment>
             ))}
           </div>
         </div>
