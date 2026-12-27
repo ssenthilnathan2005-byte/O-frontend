@@ -1,5 +1,6 @@
 import { Capacitor } from "@capacitor/core";
 import { downloadFile } from "./downloadFile";
+import { attachTaxForm } from "./billTax";
 
 export type InvoiceData = {
   patientCopy?: boolean;
@@ -62,16 +63,6 @@ const placeOf = (g: string) => { const c = String(g || "").trim().slice(0, 2); r
 const money = (n: number) => (Math.round(n * 100) / 100).toFixed(2);
 const qtyOf = (l: { name: string; tablets: number; manual?: boolean }) => { const pk = l.manual ? 1 : packMl(l.name); return pk > 1 ? r2(l.tablets / pk) + " " + packWordOf(l.name) + "(s)" : String(l.tablets); };
 
-// Red notice on a normal bill when it cannot be issued as a tax invoice yet.
-function taxWarn(inv: InvoiceData): string {
-  // The note is for pharmacy staff to fix; patients never see it.
-  if (inv.patientCopy || inv.gstType !== "registered" || inv.taxInvoiceNo || inv.status !== "Billed") return "";
-  if ((Number(inv.cgstPct) || 0) + (Number(inv.sgstPct) || 0) > 0) return "";
-  const bad = inv.lines.filter(l => !l.adjustment && (!l.hsn || l.gstPercent == null)).map(l => l.name);
-  const msg = !(inv.seller && inv.seller.gstin) ? "GSTIN is not saved (GST Invoice page > Pharmacy details)" : bad.length ? "HSN code / GST % missing for: " + bad.join(", ") + ". Add them in Pharmacy > Inventory Management" : "";
-  return msg ? '<p style="color:#b91c1c;font-size:12px;font-weight:bold">Not a tax invoice - ' + esc(msg) + ", then print again.</p>" : "";
-}
-
 function taxView(inv: InvoiceData) {
   if (inv.gstType !== "registered" || !inv.taxInvoiceNo) return null;
   if ((Number(inv.cgstPct) || 0) + (Number(inv.sgstPct) || 0) > 0) return null;
@@ -107,6 +98,7 @@ function taxHtml(inv: InvoiceData, tv: NonNullable<ReturnType<typeof taxView>>):
   const dirs = tv.lines.filter(l => l.note).map(l => '<div class="dir"><b>' + esc(l.name) + "</b>" + intakeHtml(l.note) + "</div>").join("");
   return `<!doctype html><html><head><meta charset="utf-8"><title>Tax Invoice ${esc(inv.taxInvoiceNo)}</title>
 <style>
+@page{margin:0}html,body{background:#fff}@media print{body{padding:10mm}}
 body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:24px;max-width:720px;font-size:13px}
 h1{font-size:18px;margin:0}h2{font-size:15px;margin:0;text-align:right}.muted{color:#555;font-size:12px;margin:2px 0}
 .top{display:flex;justify-content:space-between;gap:12px}
@@ -117,7 +109,7 @@ td{border-bottom:1px solid #ddd;padding:5px 3px;font-size:12px}.r{text-align:rig
 .total{display:flex;justify-content:space-between;font-size:16px;font-weight:bold;border-top:2px solid #111;margin-top:8px;padding-top:6px}
 .dir{margin-top:8px}
 table.ik{width:100%;margin:2px 0 0 0;table-layout:fixed;border-collapse:collapse;font-size:11px;border:1px solid #bbb}
-table.ik th{font-size:9px;text-transform:uppercase;color:#444;background:#f1f1f1;border:1px solid #ccc;padding:3px 5px;text-align:center}
+table.ik th{font-size:9px;text-transform:uppercase;color:#444;background:#fff;border:1px solid #ccc;padding:3px 5px;text-align:center}
 table.ik td{border:1px solid #ccc;padding:3px 5px;text-align:center}table.ik .l{text-align:left}table.ik .off{color:#aaa}
 </style></head><body>
 <div class="top"><div><h1>${esc(s.name || inv.hospitalName)}</h1><p class="muted">${esc(s.address)}</p><p class="muted">GSTIN: <b>${esc(s.gstin)}</b>${s.drugLicence ? " &nbsp; Drug Licence: " + esc(s.drugLicence) : ""}</p></div>
@@ -167,6 +159,7 @@ export function printInvoice(inv: InvoiceData): boolean {
   const billLabel = inv.billNo != null ? String(inv.billNo) : "-";
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Bill No ${esc(billLabel)}</title>
 <style>
+@page{margin:0}html,body{background:#fff}@media print{body{padding:10mm}}
 body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:28px;max-width:680px}
 h1{font-size:20px;margin:0}.muted{color:#666;font-size:12px}.billno{font-size:20px;font-weight:bold;margin:10px 0 2px}
 table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
@@ -175,7 +168,7 @@ td{border-bottom:1px solid #ddd;padding:6px 4px}.r{text-align:right}.note{color:
 tr.m td{border-bottom:none;padding-bottom:2px}
 tr.d td{padding:0 0 8px 0}
 table.ik{width:100%;margin:0;table-layout:fixed;border-collapse:collapse;font-size:12px;border:1px solid #bbb}
-table.ik th{font-size:9px;text-transform:uppercase;letter-spacing:.04em;color:#444;background:#f1f1f1;border:1px solid #ccc;padding:3px 6px;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+table.ik th{font-size:9px;text-transform:uppercase;letter-spacing:.04em;color:#444;background:#fff;border:1px solid #ccc;padding:3px 6px;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 table.ik td{border:1px solid #ccc;padding:4px 6px;text-align:center}
 table.ik .l{text-align:left}
 table.ik .off{color:#aaa}
@@ -186,7 +179,6 @@ table.ik b{font-size:14px}
 <h1>${esc(billTitle(inv))}</h1>
 <p class="billno">Bill No: ${esc(billLabel)}</p>
 <p class="muted">${esc(when)}</p>
-${taxWarn(inv)}
 <p>Patient: <b>${esc(inv.patientName)}</b><br>Prescribed by: Dr. ${esc(inv.doctorName)}</p>
 <table><thead><tr><th>Medicine</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Amount</th></tr></thead><tbody>${rows}</tbody></table>
 ${invoiceSummary(inv).map(r => `<div class="sum"><span>${esc(r.label)}</span><span>${r.amount}</span></div>`).join("")}<div class="total"><span>Amount payable (${esc(inv.paymentMode || "cash")})</span><span>${inr(inv.total)}</span></div>
@@ -221,7 +213,8 @@ export function showInvoicePopup(inv: InvoiceData, opts?: { heading?: string }):
 <button id="inv-x" style="border:none;background:none;font-size:22px;cursor:pointer;color:#666;line-height:1">&times;</button></div>
 <div style="margin-top:10px;font-size:13px;line-height:1.6">
 <div><b>Bill No:</b> ${esc(billLabel)}</div>
-${inv.taxInvoiceNo ? "<div><b>Tax Invoice No:</b> " + esc(inv.taxInvoiceNo) + "</div>" : ""}${taxWarn(inv)}
+${inv.taxInvoiceNo ? "<div><b>Tax Invoice No:</b> " + esc(inv.taxInvoiceNo) + "</div>" : ""}
+<div id="inv-tax"></div>
 <div><b>Date:</b> ${esc(when)}</div>
 <div><b>Patient:</b> ${esc(inv.patientName)}</div>
 <div><b>Prescribed by:</b> Dr. ${esc(inv.doctorName)}</div>
@@ -235,6 +228,7 @@ ${invoiceSummary(inv).map(r => `<div style="display:flex;justify-content:space-b
 <button id="inv-print" style="flex:2;padding:10px;border:none;background:#0d9488;color:#fff;border-radius:8px;cursor:pointer;font-size:14px;font-weight:bold">${inv.patientCopy ? "Print bill" : "Print Invoice"}</button></div>
 </div>`;
   document.body.appendChild(root);
+  attachTaxForm(root.querySelector<HTMLElement>("#inv-tax")!, inv, (fresh) => showInvoicePopup(fresh, opts));
   const close = () => root.remove();
   root.addEventListener("click", e => { if (e.target === root) close(); });
   root.querySelector("#inv-x")?.addEventListener("click", close);
