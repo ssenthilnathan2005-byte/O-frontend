@@ -1,6 +1,7 @@
 import { Capacitor } from "@capacitor/core";
 import { downloadFile } from "./downloadFile";
-import { attachTaxForm } from "./billTax";
+// HSN / GST details are kept off the bill for now. Set to true to bring back the GST tax invoice.
+const SHOW_TAX_ON_BILL = false;
 
 export type InvoiceData = {
   patientCopy?: boolean;
@@ -64,7 +65,7 @@ const money = (n: number) => (Math.round(n * 100) / 100).toFixed(2);
 const qtyOf = (l: { name: string; tablets: number; manual?: boolean }) => { const pk = l.manual ? 1 : packMl(l.name); return pk > 1 ? r2(l.tablets / pk) + " " + packWordOf(l.name) + "(s)" : String(l.tablets); };
 
 function taxView(inv: InvoiceData) {
-  if (inv.gstType !== "registered" || !inv.taxInvoiceNo) return null;
+  if (!SHOW_TAX_ON_BILL || inv.gstType !== "registered" || !inv.taxInvoiceNo) return null;
   if ((Number(inv.cgstPct) || 0) + (Number(inv.sgstPct) || 0) > 0) return null;
   const sum = inv.lines.reduce((s, l) => s + (Number(l.amount) || 0), 0);
   const total = Number(inv.total) || 0;
@@ -130,7 +131,7 @@ ${dirs}
 }
 
 // A patient's copy without tax details is called a bill, not an invoice.
-const billTitle = (inv: InvoiceData) => [inv.hospitalName, inv.patientCopy && !inv.taxInvoiceNo ? "Pharmacy Bill" : "Pharmacy Invoice"].filter(Boolean).join(" - ");
+const billTitle = (inv: InvoiceData) => [inv.hospitalName, inv.patientCopy ? "Pharmacy Bill" : "Pharmacy Invoice"].filter(Boolean).join(" - ");
 
 // The phone app cannot open a print window, so it saves or shares the bill as a file instead.
 function appWindow(fileName: string) {
@@ -213,8 +214,7 @@ export function showInvoicePopup(inv: InvoiceData, opts?: { heading?: string }):
 <button id="inv-x" style="border:none;background:none;font-size:22px;cursor:pointer;color:#666;line-height:1">&times;</button></div>
 <div style="margin-top:10px;font-size:13px;line-height:1.6">
 <div><b>Bill No:</b> ${esc(billLabel)}</div>
-${inv.taxInvoiceNo ? "<div><b>Tax Invoice No:</b> " + esc(inv.taxInvoiceNo) + "</div>" : ""}
-<div id="inv-tax"></div>
+
 <div><b>Date:</b> ${esc(when)}</div>
 <div><b>Patient:</b> ${esc(inv.patientName)}</div>
 <div><b>Prescribed by:</b> Dr. ${esc(inv.doctorName)}</div>
@@ -228,7 +228,6 @@ ${invoiceSummary(inv).map(r => `<div style="display:flex;justify-content:space-b
 <button id="inv-print" style="flex:2;padding:10px;border:none;background:#0d9488;color:#fff;border-radius:8px;cursor:pointer;font-size:14px;font-weight:bold">${inv.patientCopy ? "Print bill" : "Print Invoice"}</button></div>
 </div>`;
   document.body.appendChild(root);
-  attachTaxForm(root.querySelector<HTMLElement>("#inv-tax")!, inv, (fresh) => showInvoicePopup(fresh, opts));
   const close = () => root.remove();
   root.addEventListener("click", e => { if (e.target === root) close(); });
   root.querySelector("#inv-x")?.addEventListener("click", close);
