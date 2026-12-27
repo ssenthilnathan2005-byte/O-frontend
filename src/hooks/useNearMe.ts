@@ -15,7 +15,7 @@ type State =
   | { status: "unsupported" }
   | { status: "done"; lat: number; lng: number };
 
-function parseCoords(str?: string): { lat: number; lng: number } | null {
+export function parseCoords(str?: string): { lat: number; lng: number } | null {
   if (!str) return null;
   const m = str.match(/(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)/);
   if (!m) return null;
@@ -26,7 +26,7 @@ function parseCoords(str?: string): { lat: number; lng: number } | null {
   return { lat, lng };
 }
 
-function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const R = 6371;
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
   const dLng = ((lng2 - lng1) * Math.PI) / 180;

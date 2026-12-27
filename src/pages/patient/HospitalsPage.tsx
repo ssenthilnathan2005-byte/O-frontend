@@ -199,7 +199,7 @@ export default function HospitalsPage({ city, q }: { city?: string; q?: string }
         <button type="button" onClick={() => { setMode("specialty"); setSearch(""); }} className={"px-4 py-1.5 rounded-full " + (mode === "specialty" ? "bg-teal-700 text-white" : "text-gray-600")}>Doctors by specialty</button>
       </div>
 
-      {finderOn && <SmartFinder query={typed} hospitals={cityScoped} />}
+      {finderOn && <SmartFinder query={typed} hospitals={city ? hospitals.filter((h) => norm(h.area) === norm(city)) : hospitals} nearPoint={nearState.status === "done" ? { lat: nearState.lat, lng: nearState.lng } : null} nearDenied={nearState.status === "denied" || nearState.status === "gps-off"} />}
 
       {showSpecGrid && (() => {
         const spCounts = new Map<string, number>();

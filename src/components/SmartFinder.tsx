@@ -6,6 +6,12 @@ import { resolveSessionTiming, makeSessionId } from "../data/seed";
 import { matchSymptom, doctorMatches } from "../lib/symptomFinder";
 import { fetchLiveWait } from "../lib/liveWait";
 import BookingDialog from "./booking/BookingDialog";
+import { parseCoords, haversineKm } from "../hooks/useNearMe";
+import { alreadyAllowed, currentPoint, geocodeArea, savedPlace, savePlace, type Place, type Point } from "../lib/userLocation";
+
+const NEARBY_KM = 20;
+// How much each factor counts in the order. Change these three numbers to tune it.
+const WEIGHT = { distance: 0.4, wait: 0.4, rating: 0.2 };
 
 // minutes = what the patient sees (same as every other screen); rank also counts the time until the session opens.
 type Wait = { waiting: number; minutes: number; rank: number; startsAt: string } | null;
@@ -35,13 +41,61 @@ function WaitInfo({ wait }: { wait: Wait }) {
 }
 
 // Works from the page's own search box: it gets the typed words and the hospitals in the chosen city or "Near me" list.
-export default function SmartFinder({ query, hospitals }: { query: string; hospitals: any[] }) {
+export default function SmartFinder({ query, hospitals, nearPoint, nearDenied }: { query: string; hospitals: any[]; nearPoint: Point | null; nearDenied: boolean }) {
   const { doctors, hospitals: allHospitals, user, isSessionCancelled } = useStore();
   const [booking, setBooking] = useState<{ doctorId: string; hospitalId: string } | null>(null);
   const { navigate } = useRouter();
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ specialty: string; note: string; rows: Row[] } | null>(null);
   const match = matchSymptom(query);
+  const [place, setPlace] = useState<Place | null>(savedPlace);
+  const [locating, setLocating] = useState(false);
+  const [manual, setManual] = useState(false);
+  const [area, setArea] = useState("");
+  const [locError, setLocError] = useState("");
+  const [nearOnly, setNearOnly] = useState(false);
+
+  const choose = (p: Place | null) => {
+    savePlace(p);
+    setResult(null);
+    setLocError("");
+    setManual(false);
+    setPlace(p);
+  };
+
+  async function turnOn() {
+    setLocating(true);
+    setLocError("");
+    try {
+      choose({ point: await currentPoint(), label: "" });
+    } catch {
+      setManual(true);
+      setLocError("We could not get your location. Type your district or area instead. To use location, allow it from the lock icon beside the web address (or in the app's permissions), then tap Turn on location again.");
+    } finally {
+      setLocating(false);
+    }
+  }
+
+  async function submitArea(e: React.FormEvent) {
+    e.preventDefault();
+    const label = area.trim();
+    if (label.length < 3) return;
+    setLocating(true);
+    choose({ point: await geocodeArea(label), label });
+    setLocating(false);
+  }
+
+  // The page's own "Near me" button switches the finder to the 20 km view too.
+  useEffect(() => {
+    if (nearPoint) { setNearOnly(true); choose({ point: nearPoint, label: "" }); }
+    else if (nearDenied) { setNearOnly(true); setManual(true); }
+    else setNearOnly(false);
+  }, [nearPoint?.lat, nearPoint?.lng, nearDenied]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // No need to ask again if the patient has already allowed location.
+  useEffect(() => {
+    if (!place) alreadyAllowed().then((ok) => { if (ok) turnOn(); });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Patients waiting in the doctor's current or next session today (same count as the booking screen).
   async function waitFor(d: any): Promise<Wait> {
@@ -76,6 +130,7 @@ export default function SmartFinder({ query, hospitals }: { query: string; hospi
   }
 
   async function search(isStale: () => boolean) {
+    if (nearOnly && !place) { setBusy(false); return; }
     const m = matchSymptom(query);
     setBusy(true);
     let specialty = m.specialty;
@@ -88,23 +143,41 @@ export default function SmartFinder({ query, hospitals }: { query: string; hospi
       found = active.filter((d) => doctorMatches(d.specialty, specialty));
     }
     if (!found.length) found = active;
+    // All hospitals by default; "Near me" keeps only those within 20 km.
+    const withDoctors = hospitals
+      .filter((h) => found.some((d) => d.hospitalId === h.id))
+      .map((h) => {
+        const c = parseCoords(h.address) || parseCoords(h.area);
+        const km = place?.point && c ? haversineKm(place.point.lat, place.point.lng, c.lat, c.lng) : null;
+        const named = !!place?.label && `${h.area} ${h.address || ""}`.toLowerCase().includes(place.label.toLowerCase());
+        return { h, km, named };
+      });
+    // A typed district also includes hospitals saved under that name, even without map coordinates.
+    const near = nearOnly ? withDoctors.filter((x) => (x.km != null && x.km <= NEARBY_KM) || x.named) : withDoctors;
+    const nearIds = new Set(near.map((x) => x.h.id));
+    found = found.filter((d) => nearIds.has(d.hospitalId));
     const withWait = await Promise.all(found.map(async (d) => ({ hid: d.hospitalId, id: d.id, name: d.name, specialty: d.specialty || "", experience: String(d.yearsOfExperience || "").trim(), fee: d.doctorFee ?? null, wait: await waitFor(d) })));
-    const rows: Row[] = hospitals.flatMap((h) => {
+    const rows: Row[] = near.flatMap(({ h, km }) => {
       const list = withWait.filter((d) => d.hid === h.id).sort((a, b) => (a.wait?.rank ?? 1e9) - (b.wait?.rank ?? 1e9));
       if (!list.length) return [];
-      return [{ id: h.id, name: h.name, area: h.area || "", photo: photoSrc(h.photoUrl), km: h.distanceKm ?? null, rating: h.reviewRating ?? null, reviews: h.reviewCount ?? 0, doctors: list, wait: list[0].wait }];
+      return [{ id: h.id, name: h.name, area: h.area || "", photo: photoSrc(h.photoUrl), km, rating: h.reviewRating ?? null, reviews: h.reviewCount ?? 0, doctors: list, wait: list[0].wait }];
     });
     const rated = rows.filter((r) => r.rating);
     const mean = rated.reduce((a, r) => a + r.rating!, 0) / (rated.length || 1);
     const score = (r: Row) => (r.reviews * (r.rating ?? 0) + 5 * mean) / (r.reviews + 5);
-    rows.sort((a, b) => (m.urgent ? (a.km ?? 1e9) - (b.km ?? 1e9) : 0) || band(a.wait) - band(b.wait) || score(b) - score(a) || (a.km ?? 1e9) - (b.km ?? 1e9));
+    // One score out of distance, waiting time and rating (0 to 1 each). Distance is left out until we know where the patient is.
+    const total = (r: Row) =>
+      (place?.point && r.km != null ? WEIGHT.distance / (1 + r.km / 10) : 0) +
+      (r.wait ? WEIGHT.wait / (1 + r.wait.rank / 30) : 0) +
+      (WEIGHT.rating * score(r)) / 5;
+    rows.sort((a, b) => total(b) - total(a) || (a.km ?? 1e9) - (b.km ?? 1e9));
     if (isStale()) return;
     setResult({ specialty, note, rows });
     setBusy(false);
   }
 
   // Wait until the patient stops typing, and ignore answers for older words.
-  const key = `${query.trim()}|${hospitals.map((h) => h.id).join()}|${doctors.length}`;
+  const key = `${query.trim()}|${hospitals.map((h) => h.id).join()}|${doctors.length}|${place?.point?.lat},${place?.point?.lng},${place?.label}|${nearOnly}`;
   useEffect(() => {
     let stale = false;
     setResult(null);
@@ -129,13 +202,46 @@ export default function SmartFinder({ query, hospitals }: { query: string; hospi
         </div>
       )}
 
+      <div className="mt-3 inline-flex rounded-full border border-gray-200 bg-white p-1 text-sm font-medium">
+        {[false, true].map((near) => (
+          <button key={String(near)} type="button" aria-pressed={nearOnly === near} onClick={() => { setResult(null); setNearOnly(near); if (!near) setManual(false); }} className={`rounded-full px-4 py-1.5 ${nearOnly === near ? "bg-teal-700 text-white" : "text-gray-600"}`}>
+            {near ? `Near me (${NEARBY_KM} km)` : "All hospitals"}
+          </button>
+        ))}
+      </div>
+
+      {((nearOnly && !place) || manual) && (
+        <div className="mt-3 rounded-lg border border-teal-600 bg-white p-4">
+          <p className="text-sm font-semibold">Where are you? We will show hospitals within 20 km.</p>
+          <button type="button" onClick={turnOn} disabled={locating} className="mt-3 h-10 rounded-md bg-teal-700 px-4 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-60">
+            {locating ? "Finding you…" : "Turn on location"}
+          </button>
+          {!manual ? (
+            <button type="button" onClick={() => setManual(true)} className="ml-4 text-sm font-semibold text-teal-700 hover:underline">Enter district or area</button>
+          ) : (
+            <form onSubmit={submitArea} className="mt-3 flex gap-2">
+              <input value={area} onChange={(e) => setArea(e.target.value)} aria-label="District or main area" placeholder="District or main area" className="h-10 min-w-0 flex-1 rounded-md border border-gray-300 px-3 text-base" />
+              <button type="submit" disabled={locating || area.trim().length < 3} className="h-10 rounded-md border border-teal-700 px-4 text-sm font-semibold text-teal-700 disabled:opacity-50">Search</button>
+            </form>
+          )}
+          {locError && <p role="alert" className="mt-2 text-sm text-red-700">{locError}</p>}
+        </div>
+      )}
+
+      {nearOnly && place && !manual && (
+        <p className="mt-3 text-sm text-gray-600">
+          {place.label ? `Near ${place.label}` : "Near your location"}
+          <button type="button" onClick={() => { choose(null); setManual(true); }} className="ml-3 font-semibold text-teal-700 hover:underline">Change</button>
+        </p>
+      )}
+
       {busy && !result && <p className="mt-2 text-sm text-gray-500">Finding the best hospital…</p>}
 
       {result && (
         <div className="mt-4">
           <h2 className="text-xl font-bold">{result.specialty} doctors{match.known && <> for {match.label.toLowerCase()}</>}</h2>
           <p className="mt-1 text-sm text-gray-600">
-            {match.corrected && "Spelling corrected. "}{result.note} {best ? "Ranked by waiting time and rating. This is not a diagnosis." : "No matching hospital is listed now."}
+            {match.corrected && "Spelling corrected. "}{result.note} {best ? (place?.point ? "Ranked by distance, waiting time and rating." : "Ranked by waiting time and rating.") + " This is not a diagnosis." : nearOnly ? `No matching hospital within ${NEARBY_KM} km. Choose All hospitals to see others.` : "No matching hospital is listed now."}
           </p>
 
           <div className="mt-3 space-y-3">
@@ -148,9 +254,9 @@ export default function SmartFinder({ query, hospitals }: { query: string; hospi
                     <div aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-teal-100 font-bold text-teal-800">{r.name.charAt(0)}</div>
                   )}
                   <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-sm font-bold">{r.name}</h3>
+                    <h3 className="truncate text-sm font-bold">{i + 1}. {r.name}</h3>
                     <p className="text-xs text-gray-600">
-                      {[r.area, r.km != null ? `${r.km.toFixed(1)} km` : "", r.rating != null ? `★ ${r.rating} (${r.reviews})` : ""].filter(Boolean).join(", ")}
+                      {[r.area, r.km != null ? `${r.km.toFixed(1)} km away` : "", r.rating != null ? `★ ${r.rating} (${r.reviews})` : ""].filter(Boolean).join(", ")}
                     </p>
                   </div>
                   {i === 0 && <span className="shrink-0 rounded bg-teal-700 px-2 py-0.5 text-xs font-semibold text-white">Suggested</span>}
