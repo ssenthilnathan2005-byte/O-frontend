@@ -1,4 +1,8 @@
+import { Capacitor } from "@capacitor/core";
+import { downloadFile } from "./downloadFile";
+
 export type InvoiceData = {
+  patientCopy?: boolean;
   supplyType?: "intra" | "inter"; buyerGstin?: string; buyerStateCode?: string | null; buyerGstinInvalid?: boolean;
   subtotal?: number | null; roundOff?: number; discountPct?: number; discountAmount?: number; cgstPct?: number; sgstPct?: number; cgstAmount?: number; sgstAmount?: number; invoiceNo?: string; gstType?: string; taxInvoiceNo?: string | null; seller?: { name: string; address: string; gstin: string; drugLicence: string }; billNo?: number | null; hospitalName: string; patientId: string; patientName: string; doctorName: string; issuedAt: string | null;
   paymentMode: string | null; lines: { name: string; tablets: number; unitPrice: number; amount: number; note?: string; manual?: boolean; hsn?: string | null; gstPercent?: number | null; adjustment?: boolean }[]; total: number | null; status: string;
@@ -60,7 +64,8 @@ const qtyOf = (l: { name: string; tablets: number; manual?: boolean }) => { cons
 
 // Red notice on a normal bill when it cannot be issued as a tax invoice yet.
 function taxWarn(inv: InvoiceData): string {
-  if (inv.gstType !== "registered" || inv.taxInvoiceNo || inv.status !== "Billed") return "";
+  // The note is for pharmacy staff to fix; patients never see it.
+  if (inv.patientCopy || inv.gstType !== "registered" || inv.taxInvoiceNo || inv.status !== "Billed") return "";
   if ((Number(inv.cgstPct) || 0) + (Number(inv.sgstPct) || 0) > 0) return "";
   const bad = inv.lines.filter(l => !l.adjustment && (!l.hsn || l.gstPercent == null)).map(l => l.name);
   const msg = !(inv.seller && inv.seller.gstin) ? "GSTIN is not saved (GST Invoice page > Pharmacy details)" : bad.length ? "HSN code / GST % missing for: " + bad.join(", ") + ". Add them in Pharmacy > Inventory Management" : "";
@@ -132,8 +137,21 @@ ${dirs}
 </body></html>`;
 }
 
+// A patient's copy without tax details is called a bill, not an invoice.
+const billTitle = (inv: InvoiceData) => [inv.hospitalName, inv.patientCopy && !inv.taxInvoiceNo ? "Pharmacy Bill" : "Pharmacy Invoice"].filter(Boolean).join(" - ");
+
+// The phone app cannot open a print window, so it saves or shares the bill as a file instead.
+function appWindow(fileName: string) {
+  let html = "";
+  return {
+    document: { write: (h: string) => { html = h; }, close: () => {} },
+    focus: () => {},
+    print: () => { downloadFile(new Blob([html], { type: "text/html" }), fileName); },
+  };
+}
+
 export function printInvoice(inv: InvoiceData): boolean {
-  const w = window.open("", "_blank", "width=760,height=900");
+  const w = Capacitor.isNativePlatform() ? appWindow(`pharmacy-bill-${inv.billNo ?? ""}.html`) : window.open("", "_blank", "width=760,height=900");
   if (!w) return false;
   const tv = taxView(inv);
   if (tv) { w.document.write(taxHtml(inv, tv)); w.document.close(); w.focus(); setTimeout(() => w.print(), 300); return true; }
@@ -165,7 +183,7 @@ table.ik b{font-size:14px}
 .sum{display:flex;justify-content:space-between;font-size:14px;margin-top:6px}
 .total{display:flex;justify-content:space-between;font-size:16px;font-weight:bold;border-top:2px solid #111;margin-top:10px;padding-top:8px}
 </style></head><body>
-<h1>${esc(inv.hospitalName)} - Pharmacy Invoice</h1>
+<h1>${esc(billTitle(inv))}</h1>
 <p class="billno">Bill No: ${esc(billLabel)}</p>
 <p class="muted">${esc(when)}</p>
 ${taxWarn(inv)}
@@ -199,7 +217,7 @@ export function showInvoicePopup(inv: InvoiceData, opts?: { heading?: string }):
   root.innerHTML = `<div style="background:#fff;color:#111;border-radius:14px;width:100%;max-width:460px;max-height:92vh;overflow:auto;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.3)">
 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
 <div><div style="font-size:12px;color:#0d9488;font-weight:bold">${esc(opts?.heading ?? "Marked as given")}</div>
-<div style="font-size:17px;font-weight:bold">${esc(inv.hospitalName)} - Pharmacy Invoice</div></div>
+<div style="font-size:17px;font-weight:bold">${esc(billTitle(inv))}</div></div>
 <button id="inv-x" style="border:none;background:none;font-size:22px;cursor:pointer;color:#666;line-height:1">&times;</button></div>
 <div style="margin-top:10px;font-size:13px;line-height:1.6">
 <div><b>Bill No:</b> ${esc(billLabel)}</div>
@@ -214,7 +232,7 @@ ${inv.taxInvoiceNo ? "<div><b>Tax Invoice No:</b> " + esc(inv.taxInvoiceNo) + "<
 ${invoiceSummary(inv).map(r => `<div style="display:flex;justify-content:space-between;font-size:13px;margin-top:6px"><span>${esc(r.label)}</span><span>${r.amount}</span></div>`).join("")}<div style="display:flex;justify-content:space-between;font-size:16px;font-weight:bold;border-top:2px solid #111;margin-top:10px;padding-top:8px"><span>Total</span><span>${inr(inv.total)}</span></div>
 <div style="display:flex;gap:8px;margin-top:16px">
 <button id="inv-close" style="flex:1;padding:10px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer;font-size:14px">Close</button>
-<button id="inv-print" style="flex:2;padding:10px;border:none;background:#0d9488;color:#fff;border-radius:8px;cursor:pointer;font-size:14px;font-weight:bold">Print Invoice</button></div>
+<button id="inv-print" style="flex:2;padding:10px;border:none;background:#0d9488;color:#fff;border-radius:8px;cursor:pointer;font-size:14px;font-weight:bold">${inv.patientCopy ? "Print bill" : "Print Invoice"}</button></div>
 </div>`;
   document.body.appendChild(root);
   const close = () => root.remove();
