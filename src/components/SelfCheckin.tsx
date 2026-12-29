@@ -116,6 +116,7 @@ export default function SelfCheckin({ enabled }: { enabled: boolean }) {
                 </div>
                 {b.checked_in_at
                   ? <span className="text-xs font-semibold text-emerald-700">Checked in ✓</span>
+                  : b.open === false ? <span className="text-xs font-semibold text-amber-700">Opens at {b.opens_at}</span>
                   : <button type="button" disabled={!!busy} onClick={() => checkIn(b.id)} className="shrink-0 rounded-full bg-teal-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{busy === b.id ? "Checking..." : "Check In"}</button>}
               </div>
             ))}
