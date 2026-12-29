@@ -620,14 +620,14 @@ function Outpatients({ canVitals = true }: { canVitals?: boolean }) {
                       </div>
                     );
                   })()}
-                  <div className="flex gap-2">
+                  <div className="flex justify-end gap-2">
                     <Button size="sm" disabled={!intake} onClick={() => saveVitals(b.id)}>Save vitals</Button>
                     <Button size="sm" variant="ghost" onClick={() => setVitalsId(null)}>Cancel</Button>
                   </div>
                 </div>
               )}
               {feeId === b.id && (
-                <div className="mt-3 flex flex-wrap items-center gap-2">
+                <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
                   <Input className="w-28" placeholder="Amount" value={feeAmt} onChange={e => setFeeAmt(e.target.value)} />
                   <select className="h-10 rounded-md border border-gray-200 bg-white px-2 text-sm" value={feeMode} onChange={e => setFeeMode(e.target.value)}>
                     <option value="cash">Cash</option><option value="upi">UPI</option><option value="card">Card</option>
