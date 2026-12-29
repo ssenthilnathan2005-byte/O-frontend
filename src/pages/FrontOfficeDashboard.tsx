@@ -485,7 +485,7 @@ function Outpatients({ canVitals = true }: { canVitals?: boolean }) {
                 ) : <span className="text-xs text-gray-500">{cap(b.status)}</span>)
                 ) : b.checked_in_at ? (
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-md px-2 py-1">Checked in</span>
+                    <span className="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-md px-2 py-1">{(b as any).checked_in_by === "self" ? "Self check-in" : "Checked in"}</span>
                     {canVitals && <Button size="sm" variant="outline" onClick={() => startVitals(b)}><Activity className="w-4 h-4 mr-1" />{b.vitals ? "Edit vitals" : "Vitals"}</Button>}
                     {b.fee_paid_at
                       ? <span className="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-md px-2 py-1">Paid {"\u20B9"}{b.fee_amount} ({b.fee_mode})</span>
