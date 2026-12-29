@@ -3,6 +3,7 @@ import { Copy, KeyRound, Power, Trash2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { getToken } from "../../api";
+import CheckinQr from "../../components/CheckinQr";
 
 const BASE = (import.meta.env.VITE_API_URL as string) || "http://localhost:4000/api";
 type Staff = { id: string; name: string; phone: string | null; code: string; is_active: number; first_login: number };
@@ -76,6 +77,7 @@ export default function HAFrontOfficeStaff({ hospitalId }: { hospitalId?: string
 
   return (
     <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <CheckinQr />
       <div className="border-b border-gray-100 px-4 py-3 md:px-5">
         <p className="text-sm font-semibold text-gray-900">Front office logins ({list.length})</p>
         <p className="text-xs text-gray-500">Staff who check in patients and admit inpatients</p>

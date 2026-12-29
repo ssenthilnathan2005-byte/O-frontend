@@ -1,3 +1,5 @@
+import { Camera } from "lucide-react";
+import { openScanner } from "../../components/SelfCheckin";
 import HospitalRating from "@/components/HospitalRating";
 import FollowUpNavIcon from "@/components/FollowUpNavIcon";
 import { Calendar, ChevronRight, Clock, FileText, FlaskConical, Building2, MapPin, Search, Navigation, Loader2, XCircle, Bell, Hospital, BookOpen, Pill, Ambulance, Maximize2, Minimize2 } from "lucide-react";
@@ -244,10 +246,17 @@ useEffect(() => {
             <img src="/assets/Logo.jpg" alt="Doctor Booked" className="w-8 h-8 rounded-full object-cover ring-2 ring-white/40" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }} />
             <span className="text-sm font-bold tracking-wide text-white" translate="no">Doctor Booked</span>
           </div>
+          <div className="flex items-center gap-2">
           {uhid
             ? <span className="text-[10px] font-bold bg-white/15 text-white px-2.5 py-1 rounded-full tracking-widest border border-white/30">{uhid}</span>
             : (!user ? <LanguageSwitcher /> : null)
           }
+          {user?.role === "patient" && (
+            <button type="button" onClick={openScanner} aria-label="Scan check-in QR" className="rounded-full border border-white/30 bg-white/15 p-2 text-white">
+              <Camera className="w-4 h-4" />
+            </button>
+          )}
+          </div>
         </div>
         <h1 className="relative text-4xl font-extrabold leading-tight">
           {(() => {
