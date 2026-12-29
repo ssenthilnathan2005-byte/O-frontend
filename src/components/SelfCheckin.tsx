@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Geolocation } from "@capacitor/geolocation";
 import jsQR from "jsqr";
 import { getToken } from "../api";
 
@@ -87,11 +86,10 @@ export default function SelfCheckin({ enabled }: { enabled: boolean }) {
   async function checkIn(bookingId: string) {
     setBusy(bookingId); setError("");
     try {
-      const p = await Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout: 15000 });
-      await call(encodeURIComponent(hid!), "POST", { bookingId, lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy });
+      await call(encodeURIComponent(hid!), "POST", { bookingId });
       await load(hid!);
     } catch (e: any) {
-      setError(e?.code !== undefined ? "Turn on location to check in, or go to the front office." : e.message);
+      setError(e.message);
     }
     setBusy("");
   }
