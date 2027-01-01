@@ -318,7 +318,7 @@ export default function DirectoryPage() {
         if (hasBeds) p.set("hasBeds", "1");
         if (speciality) p.set("speciality", speciality);
         if (openNow) p.set("openNow", "1");
-        if (userPos) { p.set("lat", String(userPos.lat)); p.set("lng", String(userPos.lng)); }
+        if (userPos) { p.set("lat", String(userPos.lat)); p.set("lng", String(userPos.lng)); p.set("radius", "20"); }
         const r = await fetch(BASE + "/directory/search?" + p.toString());
         if (!r.ok) throw new Error("bad");
         const d = await r.json();
@@ -341,51 +341,20 @@ export default function DirectoryPage() {
 
   const pages = Math.max(1, Math.ceil(total / limit));
   const sel_cls = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm";
-  const pickRadius = (km: number) => {
-    if (!km) { setNear(null); setLocMsg(""); return; }
-    setRadiusKm(km);
-    if (near) return;
+  const findNearMe = () => {
     if (!navigator.geolocation) { setLocMsg("Location is not supported on this device."); return; }
     setLocMsg("Finding your location...");
     navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        let st = "";
-        try {
-          const g = await fetch("https://nominatim.openstreetmap.org/reverse?format=json&zoom=5&lat=" + pos.coords.latitude + "&lon=" + pos.coords.longitude);
-          st = (await g.json()).address?.state || "";
-        } catch { /* ignore */ }
-        setLocMsg("Only hospitals with a map point are shown here.");
-        setNear({ lat: pos.coords.latitude, lng: pos.coords.longitude, state: st });
+      (pos) => {
+        setNear(null);
+        setQ("");
+        setState("");
+        setDistrict("");
+        setPage(1);
+        setUserPos({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setLocMsg("Showing hospitals within 20 km of you, nearest first.");
       },
       () => setLocMsg("Location is blocked. Please allow location access."),
-      { enableHighAccuracy: true, timeout: 15000 }
-    );
-  };
-  const findNearMe = () => {
-    if (!navigator.geolocation) { setLocMsg("Please choose your state and district below."); return; }
-    setLocMsg("Finding your location...");
-    const norm = (v: string) => (v || "").toLowerCase().replace(/district/g, "").replace(/[^a-z]/g, "").replace(/th/g, "t").replace(/ee/g, "i");
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        try {
-          const g = await fetch("https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&lat=" + pos.coords.latitude + "&lon=" + pos.coords.longitude);
-          const a = (await g.json()).address || {};
-          const st = states.find((x) => norm(x.state) === norm(a.state));
-          if (!st) throw new Error("state");
-          const r = await fetch(BASE + "/directory/districts?state=" + encodeURIComponent(st.state) + "&type=hospital");
-          const list: DistRow[] = await r.json();
-          const names = [a.state_district, a.county, a.city, a.city_district].filter(Boolean).map((n: string) => norm(n));
-          const d = list.find((x) => names.includes(norm(x.district)));
-          setQ("");
-          setUserPos({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-          if (state === st.state) setDistrict(d ? d.district : "");
-          else { pendingDistrict.current = d ? d.district : ""; setState(st.state); }
-          setLocMsg("Showing " + (d ? d.district + ", " : "") + st.state + ". Wrong place? Change it below.");
-        } catch {
-          setLocMsg("Could not find your area. Please choose your state and district below.");
-        }
-      },
-      () => setLocMsg("Location is blocked. Please choose your state and district below."),
       { enableHighAccuracy: true, timeout: 15000 }
     );
   };
@@ -398,15 +367,11 @@ export default function DirectoryPage() {
       <h1 className="text-xl font-semibold text-slate-900">Hospital Directory</h1>
       <p className="mb-3 text-sm text-slate-500">Hospitals across India. Tap a hospital for beds, phone and directions.</p>
 
-      <button type="button" onClick={near ? () => setNear(null) : findNearMe}
+      <button type="button" onClick={userPos ? () => { setUserPos(null); setLocMsg(""); } : findNearMe}
         className="mb-2 flex w-full items-center justify-center gap-2 rounded-lg bg-teal-600 py-2 text-sm font-medium text-white">
-        <Navigation className="h-4 w-4" /> {near ? "Show all hospitals" : "Hospitals near me"}
+        <Navigation className="h-4 w-4" /> {userPos ? "Show all hospitals" : "Hospitals near me"}
       </button>
       {locMsg && <p className="mb-2 text-xs text-slate-500">{locMsg}</p>}
-      <select className={sel_cls + " mb-2"} value={near ? radiusKm : 0} onChange={(e) => pickRadius(Number(e.target.value))}>
-        <option value={0}>Distance: any</option>
-        {[10, 25, 50, 100].map((k) => <option key={k} value={k}>Within {k} km of me</option>)}
-      </select>
       <div className="relative mb-2">
         <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
         <input
@@ -447,7 +412,7 @@ export default function DirectoryPage() {
         </label>
       </div>
 
-      <p className="mb-2 text-xs text-slate-500">{loading ? "Searching..." : total.toLocaleString("en-IN") + (near ? " hospitals within " + nearKm + " km of you" : " hospitals")}</p>
+      <p className="mb-2 text-xs text-slate-500">{loading ? "Searching..." : total.toLocaleString("en-IN") + (userPos ? " hospitals within 20 km of you, nearest first" : near ? " hospitals within " + nearKm + " km of you" : " hospitals")}</p>
       {error && <p className="mb-2 text-sm text-red-600">{error}</p>}
 
       <div className="space-y-3">
