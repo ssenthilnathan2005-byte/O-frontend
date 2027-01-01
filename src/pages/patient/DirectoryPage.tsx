@@ -429,7 +429,7 @@ export default function DirectoryPage() {
               <div className="min-w-0">
                 <p className="font-medium text-slate-900">{cleanName(h.name)}</p>
                 {h.category && <p className="text-xs text-slate-500">{h.category}</p>}
-                {h.speciality && <p className="text-xs text-slate-500">{h.speciality}</p>}
+                {(h.speciality || h.specialties) && <p className="line-clamp-1 text-xs text-slate-500">{h.speciality || h.specialties}</p>}
                 {h.rating != null && <p className="text-xs text-amber-600">Rating {Number(h.rating).toFixed(1)}{h.ratingCount ? " (" + h.ratingCount + " reviews)" : ""}</p>}
               </div>
               {h.onPlatform && (
