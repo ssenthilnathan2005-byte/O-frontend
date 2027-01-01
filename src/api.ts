@@ -118,7 +118,7 @@ async function req<T>(
   let lastErr: unknown;
   let serverWasAsleep = false;
 
-  for (let attempt = 1; attempt <= MAX_RETRY; attempt++) {
+  for (let attempt = 1; attempt <= (method === "GET" ? MAX_RETRY : 1); attempt++) {
     // Pre-attempt delay (attempt 1 = 0ms, attempt 2 = 1000ms, etc.)
     if (DELAYS[attempt - 1] > 0) {
       await new Promise(r => setTimeout(r, DELAYS[attempt - 1]));
