@@ -67,6 +67,22 @@ function doctorsFor(h: Item) {
   });
 }
 
+const SPECIALITIES: { label: string; key: string }[] = [
+  { label: "Multispeciality", key: "multi" },
+  { label: "Maternity", key: "matern" },
+  { label: "Gynaecology", key: "gyn" },
+  { label: "Orthopaedics", key: "orthop" },
+  { label: "Paediatrics", key: "paediatric|pediatric" },
+  { label: "ENT", key: "ent" },
+  { label: "Eye", key: "eye|ophthal" },
+  { label: "Cardiac", key: "cardi" },
+  { label: "Urology", key: "urolog" },
+  { label: "Surgery", key: "surg|laparoscop" },
+  { label: "Dental", key: "dental" },
+  { label: "Elderly care", key: "elder|geriatric" },
+  { label: "Plastic surgery", key: "plastic" },
+];
+
 function HospitalDetail({ h, onBack }: { h: Item; onBack: () => void }) {
   const { navigate } = useRouter();
   const addr = fullAddress(h);
@@ -228,6 +244,9 @@ export default function DirectoryPage() {
   const [near, setNear] = useState<{ lat: number; lng: number; state: string } | null>(null);
   const [locMsg, setLocMsg] = useState("");
   const [nearKm, setNearKm] = useState(25);
+  const [speciality, setSpeciality] = useState("");
+  const [openNow, setOpenNow] = useState(false);
+  const [userPos, setUserPos] = useState<{ lat: number; lng: number } | null>(null);
   const seq = useRef(0);
   const [radiusKm, setRadiusKm] = useState(25);
   const pendingDistrict = useRef("");
@@ -252,7 +271,7 @@ export default function DirectoryPage() {
       .catch(() => {});
   }, [state]);
 
-  useEffect(() => { setPage(1); }, [state, district, q, onPlatform, hasBeds, near]);
+  useEffect(() => { setPage(1); }, [state, district, q, onPlatform, hasBeds, near, speciality, openNow, userPos]);
 
   useEffect(() => {
     const my = ++seq.current;
@@ -297,6 +316,9 @@ export default function DirectoryPage() {
         if (q.trim()) p.set("q", q.trim());
         if (onPlatform) p.set("onPlatform", "1");
         if (hasBeds) p.set("hasBeds", "1");
+        if (speciality) p.set("speciality", speciality);
+        if (openNow) p.set("openNow", "1");
+        if (userPos) { p.set("lat", String(userPos.lat)); p.set("lng", String(userPos.lng)); }
         const r = await fetch(BASE + "/directory/search?" + p.toString());
         if (!r.ok) throw new Error("bad");
         const d = await r.json();
@@ -310,7 +332,7 @@ export default function DirectoryPage() {
       }
     }, 300);
     return () => clearTimeout(t);
-  }, [state, district, q, onPlatform, hasBeds, page, near, radiusKm]);
+  }, [state, district, q, onPlatform, hasBeds, page, near, radiusKm, speciality, openNow, userPos]);
 
   // Scroll to top when a hospital is opened or closed.
   useEffect(() => { window.scrollTo(0, 0); }, [sel]);
@@ -355,6 +377,7 @@ export default function DirectoryPage() {
           const names = [a.state_district, a.county, a.city, a.city_district].filter(Boolean).map((n: string) => norm(n));
           const d = list.find((x) => names.includes(norm(x.district)));
           setQ("");
+          setUserPos({ lat: pos.coords.latitude, lng: pos.coords.longitude });
           if (state === st.state) setDistrict(d ? d.district : "");
           else { pendingDistrict.current = d ? d.district : ""; setState(st.state); }
           setLocMsg("Showing " + (d ? d.district + ", " : "") + st.state + ". Wrong place? Change it below.");
@@ -411,6 +434,16 @@ export default function DirectoryPage() {
         </label>
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={hasBeds} onChange={(e) => { setNear(null); setHasBeds(e.target.checked); }} /> Beds available
+        </label>
+      </div>
+
+      <div className="mb-3 grid grid-cols-2 gap-2">
+        <select className={sel_cls} value={speciality} onChange={(e) => { setNear(null); setSpeciality(e.target.value); }}>
+          <option value="">All specialities</option>
+          {SPECIALITIES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+        </select>
+        <label className="flex items-center gap-2 text-sm text-slate-700">
+          <input type="checkbox" checked={openNow} onChange={(e) => { setNear(null); setOpenNow(e.target.checked); }} /> Open now (if hours known)
         </label>
       </div>
 
