@@ -1,3 +1,4 @@
+import { escapeHtml } from "../../lib/escapeHtml";
 import { Camera } from "lucide-react";
 import { openScanner } from "../../components/SelfCheckin";
 import HospitalRating from "@/components/HospitalRating";
@@ -126,7 +127,7 @@ export default function PatientHomePage() {
           anchor: new google.maps.Point(18, 18),
         },
       });
-      const iw = new google.maps.InfoWindow({ content: `<div style="font-family:sans-serif;font-size:13px;font-weight:700">${h.name}</div><div style="font-size:11px;color:#6b7280">${h.area}</div>` });
+      const iw = new google.maps.InfoWindow({ content: `<div style="font-family:sans-serif;font-size:13px;font-weight:700">${escapeHtml(h.name)}</div><div style="font-size:11px;color:#6b7280">${escapeHtml(h.area)}</div>` });
       marker.addListener("click", () => iw.open(mapObj.current, marker));
       markersRef.current.push(marker);
     });

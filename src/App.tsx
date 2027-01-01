@@ -1,3 +1,4 @@
+import { escapeHtml } from "./lib/escapeHtml";
 import ProfileGate from "./components/ProfileGate";
 import { Toaster } from "@/components/ui/sonner";
 import SplashScreen from "./components/SplashScreen";
@@ -173,7 +174,7 @@ function MobileLanding() {
         position: coords, map: mapObj.current, title: h.name,
         icon: { path: google.maps.SymbolPath.CIRCLE, scale: 8, fillColor: "#14b8a6", fillOpacity: 1, strokeColor: "#ffffff", strokeWeight: 2 },
       });
-      const iw = new google.maps.InfoWindow({ content: `<div style="font-family:sans-serif;font-size:13px;font-weight:700">${h.name}</div><div style="font-size:11px;color:#6b7280">${h.area}</div>` });
+      const iw = new google.maps.InfoWindow({ content: `<div style="font-family:sans-serif;font-size:13px;font-weight:700">${escapeHtml(h.name)}</div><div style="font-size:11px;color:#6b7280">${escapeHtml(h.area)}</div>` });
       marker.addListener("click", () => iw.open(mapObj.current, marker));
       markersRef.current.push(marker);
     });

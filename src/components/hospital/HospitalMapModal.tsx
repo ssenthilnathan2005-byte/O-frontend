@@ -1,3 +1,4 @@
+import { escapeHtml } from "../../lib/escapeHtml";
 /// <reference types="vite/client" />
 // ============================================================
 // FILE: src/frontend/src/components/hospital/HospitalMapModal.tsx
@@ -101,9 +102,9 @@ export default function HospitalMapModal({ hospital, onClose }: Props) {
           const infoWindow = new google.maps.InfoWindow({
             content: `
               <div style="font-family:sans-serif;padding:2px">
-                <div style="font-weight:700;font-size:14px">${hospital.name}</div>
+                <div style="font-weight:700;font-size:14px">${escapeHtml(hospital.name)}</div>
                 <div style="font-size:12px;color:#6b7280;margin-top:2px">
-                  ${hospital.address || hospital.area || ""}
+                  ${escapeHtml(hospital.address || hospital.area || "")}
                 </div>
               </div>`,
           });
