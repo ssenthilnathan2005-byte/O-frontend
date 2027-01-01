@@ -38,6 +38,7 @@ export default function HospitalAdminLogin() {
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState<"login" | "set-password">("login");
+  const [setupCode, setSetupCode] = useState("");
   const [hospitalName, setHospitalName] = useState("");
 
   async function handleContinue() {
@@ -74,9 +75,13 @@ export default function HospitalAdminLogin() {
   }
 
   async function handleSetPassword(newPw: string) {
+    if (!setupCode.trim()) {
+      toast.error("Enter the setup code");
+      return;
+    }
     setLoading(true);
     try {
-      const res = await api.auth.hospitalSetPassword(loginId.trim(), newPw);
+      const res = await api.auth.hospitalSetPassword(loginId.trim(), newPw, setupCode.trim());
       const normalizedUser = normalizeHospitalAdminUser(res as any);
       if (!normalizedUser || normalizedUser.role !== "hospital_admin") {
         toast.error("Hospital admin access required for this account");
@@ -144,7 +149,13 @@ export default function HospitalAdminLogin() {
               </Button>
             </>
           ) : (
-            <FirstLoginPasswordForm minLength={6} loading={loading} onSubmit={handleSetPassword} />
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <Label>Setup code</Label>
+                <Input value={setupCode} onChange={(e) => setSetupCode(e.target.value.toUpperCase())} placeholder="Code from DoctorBooked" autoComplete="off" />
+              </div>
+              <FirstLoginPasswordForm minLength={6} loading={loading} onSubmit={handleSetPassword} />
+            </div>
           )}
 
           <button

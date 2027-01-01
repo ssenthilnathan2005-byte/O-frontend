@@ -268,8 +268,8 @@ export const auth = {
     post<{ firstLogin?: boolean; loginId?: string; hospitalId?: string; hospitalName?: string; token?: string; user?: AppUser }>(
       "/auth/hospital/login", { loginId, password }
     ),
-  hospitalSetPassword: (loginId: string, newPassword: string) =>
-    post<{ token: string; user: AppUser }>("/auth/hospital/set-password", { loginId, newPassword }),
+  hospitalSetPassword: (loginId: string, newPassword: string, setupCode: string) =>
+    post<{ token: string; user: AppUser }>("/auth/hospital/set-password", { loginId, newPassword, setupCode }),
   pharmacyLogin: (code: string, password: string) =>
     post<{ token: string; user: AppUser; firstLogin?: boolean }>("/auth/pharmacy/login", { code, password }),
   pharmacySetPassword: (code: string, currentPassword: string, newPassword: string) =>
@@ -282,8 +282,8 @@ export const auth = {
     post<{ firstLogin?: boolean; loginId?: string; labId?: string; labName?: string; token?: string; user?: AppUser }>(
       "/auth/lab/login", { loginId, password }
     ),
-  labSetPassword: (loginId: string, newPassword: string) =>
-    post<{ token: string; user: AppUser }>("/auth/lab/set-password", { loginId, newPassword }),
+  labSetPassword: (loginId: string, newPassword: string, setupCode: string) =>
+    post<{ token: string; user: AppUser }>("/auth/lab/set-password", { loginId, newPassword, setupCode }),
 };
 
 
@@ -308,7 +308,7 @@ export const hospitals = {
   getAdminInfo: (id: string) =>
     get<{ loginId: string | null; hasAdminAccount: boolean; firstLogin: boolean }>(`/hospitals/${id}/admin-info`),
   resetLogin: (id: string, newLoginId?: string) =>
-    post<{ loginId: string | null; hasAdminAccount: boolean }>(`/hospitals/${id}/reset-login`, newLoginId ? { newLoginId } : undefined),
+    post<{ loginId: string | null; hasAdminAccount: boolean; setupCode?: string }>(`/hospitals/${id}/reset-login`, newLoginId ? { newLoginId } : undefined),
 };
 
 // ── Doctors ───────────────────────────────────────────────────────────────────
@@ -706,7 +706,7 @@ export const labs = {
   getAdminInfo: (id: string) =>
     get<{ loginId: string | null; hasAdminAccount: boolean; firstLogin: boolean }>(`/labs/${id}/admin-info`),
   resetLogin: (id: string, newLoginId?: string) =>
-    post<{ loginId: string | null; hasAdminAccount: boolean }>(`/labs/${id}/reset-login`, newLoginId ? { newLoginId } : undefined),
+    post<{ loginId: string | null; hasAdminAccount: boolean; setupCode?: string }>(`/labs/${id}/reset-login`, newLoginId ? { newLoginId } : undefined),
 
   // Lab self-management (logged in as lab_admin)
   myTests: () => get<LabTest[]>("/labs/me/tests"),

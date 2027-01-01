@@ -33,6 +33,7 @@ export default function AdminLabs() {
   const [loginInfoLoading, setLoginInfoLoading] = useState(false);
   const [newLoginIdInput, setNewLoginIdInput] = useState("");
   const [resetting, setResetting] = useState(false);
+  const [setupCode, setSetupCode] = useState("");
   const [deleteLab, setDeleteLab] = useState<Lab | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -52,8 +53,9 @@ export default function AdminLabs() {
         address: form.address || undefined, phone: form.phone || undefined, mapLocation: locOrThrow(form.mapLocation) || undefined,
       });
       if (form.loginId.trim()) {
-        await api.labs.resetLogin(newLab.id, form.loginId.trim());
+        const r = await api.labs.resetLogin(newLab.id, form.loginId.trim());
         toast.success(`Lab "${form.name}" added — share login ID "${form.loginId.trim()}" with their staff`);
+        toast.message(`Setup code: ${r.setupCode}`, { duration: 600000 });
       } else {
         toast.success(`Lab "${form.name}" added`);
       }
@@ -91,7 +93,7 @@ export default function AdminLabs() {
   // ── Login management ────────────────────────────────────────────────────
   async function openLoginDialog(lab: Lab) {
     setLoginDialogLab(lab);
-    setLoginInfo(null);
+    setLoginInfo(null); setSetupCode("");
     setNewLoginIdInput("");
     setLoginInfoLoading(true);
     try {
@@ -109,6 +111,7 @@ export default function AdminLabs() {
     try {
       const res = await api.labs.resetLogin(loginDialogLab.id, newLoginIdInput.trim() || undefined);
       setLoginInfo({ loginId: res.loginId, hasAdminAccount: res.hasAdminAccount, firstLogin: true });
+      setSetupCode(res.setupCode || "");
       setNewLoginIdInput("");
       toast.success("Lab staff will need to set a new password on next login");
     } catch (err: any) {
@@ -292,7 +295,7 @@ export default function AdminLabs() {
       </Dialog>
 
       {/* Login Dialog */}
-      <Dialog open={!!loginDialogLab} onOpenChange={open => { if (!open) { setLoginDialogLab(null); setLoginInfo(null); setNewLoginIdInput(""); } }}>
+      <Dialog open={!!loginDialogLab} onOpenChange={open => { if (!open) { setLoginDialogLab(null); setLoginInfo(null); setSetupCode(""); setNewLoginIdInput(""); } }}>
         <DialogContent>
           <DialogHeader><DialogTitle>Staff Login: {loginDialogLab?.name}</DialogTitle></DialogHeader>
           <div className="space-y-4">
@@ -311,6 +314,12 @@ export default function AdminLabs() {
                       : "This lab's staff have already set their password."}
                   </p>
                 </div>
+                {setupCode && (
+                  <div className="rounded-xl border border-amber-300 bg-amber-50 p-3">
+                    <p className="text-xs font-semibold text-amber-700 mb-1">Setup code (shown once, valid 3 days)</p>
+                    <code className="text-lg font-bold text-amber-800 select-all">{setupCode}</code>
+                  </div>
+                )}
                 <div className="space-y-1.5 pt-2 border-t border-border">
                   <Label>Reset login (forces a new password to be set)</Label>
                   <Input placeholder="New login ID (optional — leave blank to keep current)"

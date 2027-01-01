@@ -49,6 +49,7 @@ export default function AdminHospitals() {
   const [loginInfoLoading, setLoginInfoLoading] = useState(false);
   const [newLoginIdInput, setNewLoginIdInput] = useState("");
   const [resetting, setResetting] = useState(false);
+  const [setupCode, setSetupCode] = useState("");
 
   const existingLocations = Array.from(new Set(hospitals.map((x) => (x.area || "").trim()).filter(Boolean))).sort((x, y) => x.localeCompare(y));
 
@@ -93,7 +94,7 @@ export default function AdminHospitals() {
   // ── Hospital admin login (view / create / reset) ────────────────────────────
   async function openLoginDialog(hospital: Hospital) {
     setLoginDialogHospital(hospital);
-    setLoginInfo(null);
+    setLoginInfo(null); setSetupCode("");
     setNewLoginIdInput("");
     setLoginInfoLoading(true);
     try {
@@ -112,6 +113,7 @@ export default function AdminHospitals() {
     try {
       const res = await api.hospitals.resetLogin(loginDialogHospital.id, newLoginIdInput.trim() || undefined);
       setLoginInfo({ loginId: res.loginId, hasAdminAccount: res.hasAdminAccount, firstLogin: true });
+      setSetupCode(res.setupCode || "");
       setNewLoginIdInput("");
       toast.success("Hospital staff will need to set a new password on next login");
     } catch (err: any) {
@@ -570,7 +572,7 @@ export default function AdminHospitals() {
       </Dialog>
 
       {/* Hospital Staff Login Dialog */}
-      <Dialog open={!!loginDialogHospital} onOpenChange={open => { if (!open) { setLoginDialogHospital(null); setLoginInfo(null); setNewLoginIdInput(""); } }}>
+      <Dialog open={!!loginDialogHospital} onOpenChange={open => { if (!open) { setLoginDialogHospital(null); setLoginInfo(null); setSetupCode(""); setNewLoginIdInput(""); } }}>
         <DialogContent data-ocid="admin.dialog">
           <DialogHeader><DialogTitle>Hospital Admin Login: {loginDialogHospital?.name}</DialogTitle></DialogHeader>
           <div className="space-y-4">
@@ -589,6 +591,12 @@ export default function AdminHospitals() {
                       : "This hospital's staff have already set their password."}
                   </p>
                 </div>
+                {setupCode && (
+                  <div className="rounded-xl border border-amber-300 bg-amber-50 p-3">
+                    <p className="text-xs font-semibold text-amber-700 mb-1">Setup code (shown once, valid 3 days)</p>
+                    <code className="text-lg font-bold text-amber-800 select-all">{setupCode}</code>
+                  </div>
+                )}
                 <div className="space-y-1.5 pt-2 border-t border-border">
                   <Label>Reset login (forces a new password to be set)</Label>
                   <Input placeholder="New login ID (optional — leave blank to keep current)"

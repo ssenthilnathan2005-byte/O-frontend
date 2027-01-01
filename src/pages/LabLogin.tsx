@@ -26,6 +26,7 @@ export default function LabLogin() {
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState<"login" | "set-password">("login");
+  const [setupCode, setSetupCode] = useState("");
   const [labName, setLabName] = useState("");
 
   async function handleContinue() {
@@ -62,9 +63,13 @@ export default function LabLogin() {
   }
 
   async function handleSetPassword(newPw: string) {
+    if (!setupCode.trim()) {
+      toast.error("Enter the setup code");
+      return;
+    }
     setLoading(true);
     try {
-      const res = await api.auth.labSetPassword(loginId.trim(), newPw);
+      const res = await api.auth.labSetPassword(loginId.trim(), newPw, setupCode.trim());
       const normalizedUser = normalizeLabAdminUser(res as any);
       if (!normalizedUser || normalizedUser.role !== "lab_admin") {
         toast.error("Lab admin access required for this account");
@@ -132,7 +137,13 @@ export default function LabLogin() {
               </Button>
             </>
           ) : (
-            <FirstLoginPasswordForm minLength={6} loading={loading} onSubmit={handleSetPassword} />
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <Label>Setup code</Label>
+                <Input value={setupCode} onChange={(e) => setSetupCode(e.target.value.toUpperCase())} placeholder="Code from DoctorBooked" autoComplete="off" />
+              </div>
+              <FirstLoginPasswordForm minLength={6} loading={loading} onSubmit={handleSetPassword} />
+            </div>
           )}
 
           <button
