@@ -29,6 +29,10 @@ interface Item {
   hospitalId: string | null;
   liveBeds: { available: number; total: number; updatedAt: string | null } | null;
   distanceKm?: number;
+  workingHours?: string | null;
+  rating?: number | string | null;
+  ratingCount?: number | null;
+  speciality?: string | null;
 }
 interface StateRow { state: string; hospital: number; blood_bank: number }
 interface DistRow { district: string; count: number }
@@ -92,6 +96,14 @@ function HospitalDetail({ h, onBack }: { h: Item; onBack: () => void }) {
           </span>
         )}
       </div>
+
+      {(h.rating != null || h.workingHours || h.speciality) && (
+        <div className="mt-3 rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-700">
+          {h.rating != null && <p className="mb-1"><span className="font-medium">Rating:</span> {Number(h.rating).toFixed(1)} / 5{h.ratingCount ? " (" + h.ratingCount + " reviews)" : ""}</p>}
+          {h.workingHours && <p className="mb-1"><span className="font-medium">Hours:</span> {h.workingHours}</p>}
+          {h.speciality && <p><span className="font-medium">Speciality:</span> {h.speciality}</p>}
+        </div>
+      )}
 
       {h.onPlatform && h.hospitalId && (
         <button
@@ -419,6 +431,8 @@ export default function DirectoryPage() {
               <div className="min-w-0">
                 <p className="font-medium text-slate-900">{cleanName(h.name)}</p>
                 {h.category && <p className="text-xs text-slate-500">{h.category}</p>}
+                {h.speciality && <p className="text-xs text-slate-500">{h.speciality}</p>}
+                {h.rating != null && <p className="text-xs text-amber-600">Rating {Number(h.rating).toFixed(1)}{h.ratingCount ? " (" + h.ratingCount + " reviews)" : ""}</p>}
               </div>
               {h.onPlatform && (
                 <span className="flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-700">
